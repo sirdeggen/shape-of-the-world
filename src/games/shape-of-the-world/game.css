@@ -1,0 +1,1754 @@
+.sow.screen {
+  --card: #fffaf3;
+  --paper: #f5efe4;
+  --birch: #e6d5b8;
+  --walnut: #5e4632;
+  --ochre: #d4a857;
+  --ink: #5b4728;
+  --lift: 0 14px 30px rgba(43, 31, 26, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding:
+    calc(env(safe-area-inset-top) + 16px)
+    calc(env(safe-area-inset-right) + 18px)
+    calc(env(safe-area-inset-bottom) + 16px)
+    calc(env(safe-area-inset-left) + 18px);
+  background: #f3ead9;
+  color: var(--walnut);
+}
+
+.sow h1,
+.sow h2,
+.sow p {
+  color: var(--walnut);
+  text-shadow: none;
+}
+
+.sow-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.sow-backdrop svg,
+.sow-backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.sow-bar,
+.sow-loading,
+.sow-chapters,
+.sow-board,
+.sow-play,
+.sow-finish,
+.sow-passport {
+  position: relative;
+  z-index: 1;
+}
+
+/* top bar ------------------------------------------------------------ */
+
+.sow-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+
+.sow-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.sow-title h1 {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(22px, 3vw, 38px);
+  letter-spacing: 0;
+}
+
+.sow-trail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sow-trail:empty {
+  display: none;
+}
+
+.sow-trail i {
+  width: 13px;
+  height: 13px;
+  display: block;
+  border-radius: 50%;
+  border: 2px solid rgba(94, 70, 50, 0.35);
+  background: rgba(255, 250, 243, 0.7);
+}
+
+.sow-trail i.is-on {
+  border-color: #6a4a26;
+  background: radial-gradient(circle at 35% 35%, #b07a52, #8d5a40);
+}
+
+.sow-trail i.is-now {
+  border-color: #b48c3e;
+  background: #f6e3b0;
+}
+
+.sow-trail b {
+  font-size: 15px;
+  color: #8d5a40;
+}
+
+.sow .home-btn,
+.sow .sow-icon-btn {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: none;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border-radius: 26px;
+  color: var(--walnut);
+  background: var(--card);
+  box-shadow: 0 6px 0 var(--birch), var(--lift);
+}
+
+.sow .home-btn:active,
+.sow .sow-icon-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--birch);
+}
+
+.sow-icon-btn svg,
+.sow .home-btn svg {
+  width: 48px;
+  height: 48px;
+}
+
+.sow-lantern svg {
+  width: 44px;
+  height: 44px;
+  margin-top: -8px;
+}
+
+.sow-lantern-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  display: flex;
+  gap: 5px;
+  transform: translateX(-50%);
+}
+
+.sow-lantern-dots i {
+  width: 9px;
+  height: 9px;
+  display: block;
+  border-radius: 50%;
+  background: var(--birch);
+}
+
+.sow-lantern[data-level='1'] i:nth-child(-n + 1),
+.sow-lantern[data-level='2'] i:nth-child(-n + 2),
+.sow-lantern[data-level='3'] i {
+  background: var(--ochre);
+}
+
+.sow-book-btn.is-fresh {
+  animation: sow-press 0.7s ease;
+}
+
+/* guide -------------------------------------------------------------- */
+
+.sow-guide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  flex: none;
+}
+
+.sow-hero {
+  width: 96px;
+  height: 116px;
+  flex: none;
+}
+
+.sow-hero-lg {
+  width: 150px;
+  height: 180px;
+}
+
+.sow-hero svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.sow-hero .lids {
+  opacity: 0;
+  animation: sow-blink 5.4s linear infinite;
+}
+
+.sow-hero .lamp {
+  display: none;
+}
+
+.sow[data-time='moon'] .sow-hero .lamp {
+  display: inline;
+}
+
+.sow[data-time='moon'] .sow-hero .compass {
+  display: none;
+}
+
+.sow-bubble {
+  flex: 1;
+  min-width: 0;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 4px 0 var(--birch), var(--lift);
+}
+
+.sow-bubble-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.sow-say,
+.sow-fact {
+  margin: 0;
+}
+
+.sow-say {
+  font-size: clamp(21px, 2.6vw, 31px);
+  line-height: 1.15;
+}
+
+.sow-fact {
+  margin-top: 4px;
+  font-size: clamp(17px, 2vw, 23px);
+  line-height: 1.25;
+}
+
+.sow-fact:empty {
+  display: none;
+}
+
+.sow-speak {
+  width: 80px;
+  height: 80px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  color: var(--walnut);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 3px var(--birch);
+}
+
+.sow-speak .sow-wave {
+  width: 40px;
+  height: 40px;
+}
+
+.sow-speak:active {
+  transform: scale(0.96);
+}
+
+.sow-extras {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+
+.sow-extras:empty {
+  display: none;
+}
+
+.sow-extra {
+  min-width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 10px;
+  border-radius: 22px;
+  color: var(--walnut);
+  background: var(--paper);
+  box-shadow: 0 5px 0 var(--birch);
+  font-size: clamp(17px, 1.9vw, 21px);
+}
+
+.sow-extra svg {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.sow-extra.is-on {
+  background: var(--card);
+  box-shadow: 0 5px 0 #c9a77c, 0 0 0 3px var(--ochre);
+}
+
+.sow-turn {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1;
+  color: #7a6048;
+}
+
+.sow-turn svg {
+  width: 52px;
+  height: 68px;
+  display: block;
+  background: none;
+  box-shadow: none;
+}
+
+.sow-turn[data-player='1'] svg {
+  background: none;
+  box-shadow: none;
+}
+
+.sow-extra:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--birch);
+}
+
+/* loading ------------------------------------------------------------ */
+
+.sow-loading {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.sow-loading p {
+  margin: 0;
+  padding: 6px 18px;
+  border-radius: 16px;
+  background: rgba(255, 250, 243, 0.86);
+  font-size: clamp(22px, 3vw, 32px);
+}
+
+.sow-retry {
+  flex: none;
+  padding: 0 28px;
+}
+
+/* shared buttons ----------------------------------------------------- */
+
+.sow-btn {
+  min-height: 84px;
+  min-width: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 20px;
+  border-radius: 24px;
+  color: var(--walnut);
+  background: var(--card);
+  box-shadow: 0 6px 0 var(--birch), var(--lift);
+  font-size: clamp(22px, 2.6vw, 32px);
+}
+
+.sow-btn svg {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+.sow-btn-primary {
+  background: var(--ochre);
+  box-shadow: 0 6px 0 #b48c3e, var(--lift);
+}
+
+.sow-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--birch);
+}
+
+.sow-btn-primary:active {
+  box-shadow: 0 2px 0 #b48c3e;
+}
+
+/* chapter and journey postcards --------------------------------------- */
+
+.sow-chapters {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.sow-chapter-list {
+  min-height: 0;
+  margin-bottom: clamp(40px, 13vh, 190px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (orientation: landscape) {
+  .sow-chapter .sow-card-copy {
+    min-height: 104px;
+    justify-content: flex-start;
+  }
+}
+
+.sow-credit {
+  justify-self: center;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(255, 250, 243, 0.86);
+  text-align: center;
+  font-size: clamp(13px, 1.5vw, 16px);
+}
+
+.sow-card {
+  position: relative;
+  min-width: 0;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 8px 12px;
+  border-radius: 24px;
+  text-align: center;
+  color: var(--walnut);
+  background: var(--card);
+  box-shadow: 0 7px 0 var(--birch), var(--lift);
+}
+
+button.sow-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 3px 0 var(--birch);
+}
+
+.sow-card-art {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #d6ddd4, #e8dab6 60%, #b8a36a);
+}
+
+.sow-card-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.sow-card-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(91, 71, 40, 0.5), inset 0 0 0 5px rgba(255, 250, 243, 0.28);
+}
+
+.sow-card.is-done .sow-card-art::after {
+  box-shadow: inset 0 0 0 3px #c9a045, inset 0 0 0 6px rgba(251, 241, 220, 0.55);
+}
+
+.sow-card-copy {
+  flex: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.sow-card-name {
+  max-width: 100%;
+  font-size: clamp(19px, 2.2vw, 30px);
+  line-height: 1.05;
+}
+
+.sow-card-line,
+.sow-lock {
+  font-size: clamp(14px, 1.5vw, 18px);
+  line-height: 1.2;
+  color: #7a6048;
+}
+
+.sow-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sow-lock svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.sow-card.is-locked {
+  background: #f3ebdc;
+  box-shadow: 0 7px 0 rgba(230, 213, 184, 0.75);
+}
+
+.sow-card.is-locked .sow-card-name {
+  color: #8a7560;
+}
+
+.sow-card.is-new {
+  box-shadow: 0 7px 0 var(--birch), 0 0 0 4px var(--ochre), var(--lift);
+}
+
+.sow-card-ribbon {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: var(--ochre);
+  box-shadow: 0 3px 0 #b48c3e;
+  font-size: 17px;
+}
+
+.sow-seal {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #efd28a, #c1913c);
+  box-shadow: 0 0 0 3px #fbf1dc, 0 3px 6px rgba(43, 31, 26, 0.25);
+}
+
+.sow-seal::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 8px;
+  width: 9px;
+  height: 15px;
+  border: solid #5e4632;
+  border-width: 0 4px 4px 0;
+  transform: rotate(40deg);
+}
+
+.sow-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.sow-dots i {
+  width: 14px;
+  height: 14px;
+  display: block;
+  border-radius: 50%;
+  border: 2px solid rgba(94, 70, 50, 0.3);
+}
+
+.sow-dots i.is-on {
+  border-color: #6a4a26;
+  background: radial-gradient(circle at 35% 35%, #b07a52, #8d5a40);
+}
+
+.sow-board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.sow-journey-grid {
+  --cols: 4;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.sow-journey-grid[data-count='6'],
+.sow-journey-grid[data-count='3'] {
+  --cols: 3;
+}
+
+.sow-journey-grid[data-count='2'] {
+  --cols: 2;
+}
+
+.sow-journey-grid[data-count='2'] .sow-post,
+.sow-journey-grid[data-count='3'] .sow-post {
+  max-height: 460px;
+  align-self: center;
+  height: 100%;
+}
+
+/* play ----------------------------------------------------------------- */
+
+.sow-play {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.sow-play > .sow-guide {
+  grid-column: 1 / -1;
+}
+
+.sow-stage {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  position: relative;
+  min-height: 0;
+  margin: 6px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #e8dab6;
+  box-shadow: 0 0 0 6px var(--card), 0 0 0 8px rgba(94, 70, 50, 0.22), 0 10px 0 8px var(--birch), var(--lift);
+  isolation: isolate;
+}
+
+.sow-scene,
+.sow-atlas-host,
+.sow-fx {
+  position: absolute;
+  inset: 0;
+}
+
+.sow-scene {
+  z-index: 1;
+}
+
+.sow-atlas-host {
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity;
+}
+
+.sow-stage[data-mode='atlas'] .sow-atlas-host {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s var(--ease);
+}
+
+/* The lantern's peek: the map at full strength, the painting and the shape out of its way. */
+.sow-stage.is-peek .sow-atlas-host {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s var(--ease);
+}
+
+.sow-stage.is-peek .sow-scene {
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+
+.sow-stage.is-peek .sow-sil-wrap {
+  transform: translate(-34%, -32%) scale(0.32);
+}
+
+.sow-stage.is-peek[data-peek='tr'] .sow-sil-wrap {
+  transform: translate(34%, -32%) scale(0.32);
+}
+
+.sow-stage.is-peek[data-peek='bl'] .sow-sil-wrap {
+  transform: translate(-34%, 30%) scale(0.32);
+}
+
+.sow-stage.is-peek[data-peek='br'] .sow-sil-wrap {
+  transform: translate(34%, 30%) scale(0.32);
+}
+
+.sow-stage.is-peek .sow-tag {
+  top: 14px;
+  right: auto;
+  bottom: auto;
+  left: 14px;
+  max-width: 60%;
+  transform: none;
+  font-size: clamp(24px, 3vw, 34px);
+}
+
+.sow-stage.is-peek[data-peek='tr'] .sow-tag {
+  right: 14px;
+  left: auto;
+}
+
+.sow-stage.is-peek[data-peek^='b'] .sow-tag {
+  top: auto;
+  bottom: 14px;
+}
+
+.sow-stage.is-peek[data-peek='br'] .sow-tag {
+  right: 14px;
+  left: auto;
+}
+
+.sow-stage[data-mode='atlas'] .sow-scene {
+  visibility: hidden;
+  transition: visibility 0s linear 0.5s;
+}
+
+.sow-sil-wrap {
+  position: absolute;
+  z-index: 3;
+  left: 9%;
+  right: 9%;
+  top: 6%;
+  bottom: 18%;
+  transition: opacity 0.2s ease, transform 0.5s var(--ease);
+  pointer-events: none;
+}
+
+.sow-sil-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.sow-sil-wrap.is-gone,
+.sow-stage[data-mode='atlas'] .sow-sil-wrap,
+.sow-stage[data-mode='atlas'] .sow-tag {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sow-choice.is-away .sow-sil,
+.sow-tray.is-away .sow-sil {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.sow-tag {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 38%;
+  max-width: 86%;
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 26px;
+  border-radius: 28px;
+  transform: translate(-50%, -50%);
+  color: var(--walnut);
+  background: var(--card);
+  box-shadow: 0 8px 0 var(--birch), 0 0 0 7px rgba(251, 241, 220, 0.55), var(--lift);
+  font-size: clamp(30px, 4.6vw, 54px);
+  line-height: 1.05;
+  text-align: center;
+}
+
+.sow-tag .sow-wave {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+.sow-fx {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.sow-choices {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.sow-choices[data-count='3'] {
+  grid-template-columns: 1fr;
+}
+
+.sow-choices[data-kind='place'] {
+  grid-template-columns: 1fr;
+}
+
+/* Three shapes to find: two side by side and one across, so each stays big. */
+.sow-choices[data-kind='find'][data-count='3'] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.sow-choices[data-kind='find'][data-count='3'] .sow-choice:last-child {
+  grid-column: 1 / -1;
+}
+
+.sow-choice {
+  min-width: 68px;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 22px;
+  color: var(--walnut);
+  background:
+    repeating-linear-gradient(96deg, rgba(94, 70, 50, 0.045) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, #f7f1e4 0%, #e6d5b8 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 7px 0 #c9a77c,
+    0 8px 0 #5e4632;
+  font-size: clamp(20px, min(3.1vmin, 2.4vw), 34px);
+  line-height: 1.05;
+  text-align: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1.2, 0.36, 1), box-shadow 0.28s ease;
+}
+
+.sow-choice .sow-wave {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+
+.sow-choice-name {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sow-choice.is-lifted {
+  transform: translateY(-10px);
+  background:
+    repeating-linear-gradient(96deg, rgba(94, 70, 50, 0.04) 0 1px, transparent 1px 9px),
+    linear-gradient(180deg, #fff8ea 0%, #f0e2c4 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 14px 0 #c9a77c,
+    0 16px 0 #5e4632,
+    0 0 0 4px var(--ochre);
+}
+
+.sow-choice.is-done,
+.sow-choice.is-faded {
+  pointer-events: none;
+}
+
+.sow-choice.is-match {
+  background: linear-gradient(180deg, #fbf3dc, #eed59a);
+  box-shadow: 0 6px 0 #c9a45a, 0 0 0 3px #fbf1dc, var(--lift);
+}
+
+.sow-choice.is-picked {
+  background: linear-gradient(180deg, #f7f0e3, #e9dcc5);
+}
+
+/* Finished and faded choices dim by colour, never opacity: the painting must not ghost through. */
+.sow-choice.is-dim,
+.sow-choice.is-faded {
+  color: #a39079;
+  background: #e7dcc8;
+  box-shadow: 0 6px 0 #d2c3ab, 0 7px 0 #b7a48c;
+}
+
+.sow-choices[data-kind='find'] .sow-choice {
+  gap: 2px;
+  padding: 10px;
+}
+
+.sow-choice-art {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.sow-choice-art svg,
+.sow-tray-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sow-choice.is-dim .piece-face,
+.sow-choice.is-faded .piece-face,
+.sow-tray.is-done .piece-face {
+  fill: #d9ccb6;
+}
+
+.sow-choice.is-dim .piece-grain,
+.sow-choice.is-faded .piece-grain,
+.sow-choice.is-dim .piece-sheen,
+.sow-choice.is-faded .piece-sheen,
+.sow-tray.is-done .piece-grain,
+.sow-tray.is-done .piece-sheen {
+  opacity: 0.25;
+}
+
+.sow-choices[data-kind='find'] .sow-choice-name {
+  font-size: clamp(16px, 1.8vw, 22px);
+}
+
+.sow-choices[data-kind='find'] .sow-choice-name:empty {
+  display: none;
+}
+
+.sow-tray {
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 26px;
+  background:
+    repeating-linear-gradient(90deg, rgba(94, 70, 50, 0.04) 0 1px, transparent 1px 10px),
+    linear-gradient(180deg, #f3e6cf, #e6d5b8);
+  box-shadow:
+    inset 0 0 0 8px #f6efe3,
+    inset 0 0 0 11px #c9a77c,
+    0 7px 0 #5e4632;
+}
+
+.sow-tray-art {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.sow-tray-name {
+  font-size: clamp(22px, 2.6vw, 34px);
+}
+
+.sow-tray.is-done .piece-rim {
+  fill: #efe6d4;
+  stroke: #efe6d4;
+}
+
+.sow-next-slot {
+  grid-column: 2;
+  grid-row: 3;
+  min-height: 84px;
+}
+
+.sow-next {
+  width: 100%;
+  height: 100%;
+  min-height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 24px;
+  color: var(--walnut);
+  background: var(--ochre);
+  box-shadow: 0 6px 0 #b48c3e, var(--lift);
+  font-size: clamp(26px, 3vw, 36px);
+}
+
+.sow-next svg {
+  width: 42px;
+  height: 42px;
+}
+
+.sow-next:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #b48c3e;
+}
+
+.sow-flyer {
+  position: absolute;
+  z-index: 30;
+  overflow: visible;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  transition: opacity 0.4s ease;
+}
+
+.sow-flyer.is-home {
+  opacity: 0;
+}
+
+/* the painted atlas ---------------------------------------------------- */
+
+.sow-atlas {
+  position: absolute;
+  inset: 0;
+  background: #e6d5b0;
+  touch-action: none;
+}
+
+.sow-atlas-maps,
+.sow-atlas-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sow-atlas-light,
+.sow-atlas-place,
+.sow-atlas-hint,
+.sow-atlas-locator,
+.sow-atlas-rose,
+.sow-frame-rect {
+  pointer-events: none;
+}
+
+.sow-atlas-light {
+  opacity: 0;
+  transition: opacity 1.8s var(--ease);
+  will-change: opacity;
+}
+
+.sow-atlas-place {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  will-change: opacity;
+}
+
+/* The map is painted once into its own layer; the light and the lit place fade over it. */
+.sow-atlas-maps {
+  will-change: transform;
+}
+
+.sow-atlas.is-lit .sow-atlas-light,
+.sow-atlas.is-lit .sow-atlas-place {
+  opacity: 1;
+}
+
+.sow-inset {
+  fill: none;
+  stroke: var(--ink);
+  opacity: 0.6;
+}
+
+.sow-atlas-glow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sow-atlas-glow.is-on {
+  opacity: 1;
+  animation: sow-glow 1.4s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+.tk-locator {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 124px;
+  height: 84px;
+}
+
+.sow-atlas-rose {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  width: 64px;
+  height: 64px;
+  opacity: 0.9;
+}
+
+.sow-atlas-rose svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* painted scenes and their light --------------------------------------- */
+
+.tk-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tk-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* Cloud layers are painted 4% wider on each side (CLOUD_BLEED), so drifting or parting never shows their edge. */
+.tk-layer.tk-clouds {
+  left: -4%;
+  right: auto;
+  width: 108%;
+}
+
+.tk-clouds {
+  animation: sow-drift 80s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.tk-water {
+  animation: tk-shimmer 5.5s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+.tk-beams {
+  opacity: 0;
+  transition: opacity 1.8s var(--ease);
+}
+
+.is-lit .tk-beams,
+.is-open .tk-beams {
+  opacity: 1;
+}
+
+.tk-bird {
+  position: absolute;
+  left: -6%;
+  top: 16%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-lit .tk-bird,
+.is-open .tk-bird {
+  animation: tk-bird 9s cubic-bezier(0.4, 0, 0.6, 1) 0.4s 1 forwards;
+}
+
+.tk-sweep {
+  opacity: 0;
+  transform: translate3d(-60%, 0, 0);
+}
+
+.is-open .tk-sweep {
+  animation: tk-sweep 3.4s var(--ease) 0.5s 1 forwards;
+}
+
+/* Repainted after a turn of the iPad: the scene shows its settled state. */
+.sow-finish-scene.is-settled .tk-sweep,
+.sow-finish-scene.is-settled .tk-bird {
+  animation: none;
+  opacity: 0;
+}
+
+/* journey finish -------------------------------------------------------- */
+
+.sow-finish {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.sow-finish-card {
+  position: relative;
+  min-height: 0;
+  margin: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 26px;
+  box-shadow: 0 0 0 6px var(--card), 0 0 0 8px rgba(94, 70, 50, 0.22), 0 10px 0 8px var(--birch), var(--lift);
+  isolation: isolate;
+}
+
+.sow-finish-scene .tk-clouds-left,
+.sow-finish-scene .tk-clouds-right {
+  animation: none;
+  transition: transform 2.8s var(--ease);
+}
+
+.sow-finish-scene.is-open .tk-clouds-left {
+  transform: translate3d(-18%, 0, 0);
+}
+
+.sow-finish-scene.is-open .tk-clouds-right {
+  transform: translate3d(18%, 0, 0);
+}
+
+.sow-evening {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 3.2s var(--ease);
+}
+
+.sow-finish-scene.is-evening .sow-evening {
+  opacity: 1;
+}
+
+.sow-finish-band {
+  position: relative;
+  z-index: 2;
+  margin: 0 14px 14px;
+  padding: 8px 12px 10px;
+  border-radius: 22px;
+  background: rgba(246, 236, 212, 0.95);
+  box-shadow: 0 0 0 3px rgba(141, 110, 68, 0.28), 0 8px 18px rgba(43, 31, 26, 0.2);
+}
+
+.sow-finish-band h2 {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: clamp(21px, 2.4vw, 30px);
+  color: var(--ink);
+}
+
+.sow-finish-stamps {
+  --cols: 6;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sow-finish-stamps[data-count='7'] {
+  --cols: 7;
+}
+
+.sow-finish-stamps[data-count='8'] {
+  --cols: 8;
+}
+
+.sow-finish-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.sow-finish-actions .sow-btn {
+  flex: 1;
+}
+
+.sow-slot {
+  min-width: 80px;
+  min-height: 80px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink);
+}
+
+/* The art fills its grid cell; the square stamp is drawn inside it at the
+   cell's smaller side (the SVG's own "meet"), so it never spills past the slot. */
+.sow-slot-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+}
+
+.sow-finish .sow-slot-art {
+  max-width: 124px;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.sow-slot-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* On the passport a stamp sits on its own patch of paper, so the fold's stitch never runs through it. */
+.sow-page .sow-slot-art {
+  background: radial-gradient(circle closest-side, rgba(246, 236, 212, 0.92) 0 90%, rgba(246, 236, 212, 0) 100%);
+}
+
+.sow-slot-name {
+  max-width: 100%;
+  font-size: clamp(14px, 1.6vw, 19px);
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sow-slot.is-pencil .sow-slot-name {
+  color: #6f6656;
+}
+
+.sow-finish .sow-slot.is-inked .sow-slot-art {
+  animation: sow-stamp 0.5s var(--ease) both;
+  animation-delay: calc(700ms + var(--i) * 320ms);
+}
+
+/* passport ------------------------------------------------------------- */
+
+.sow-passport {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.sow-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sow-tab {
+  min-width: 80px;
+  min-height: 80px;
+  max-width: 210px;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px 20px 12px 12px;
+  color: var(--walnut);
+  background: #efe3cc;
+  box-shadow: 0 5px 0 #d8c7a8;
+  font-size: clamp(15px, 2vw, 22px);
+  line-height: 1.05;
+}
+
+.sow-tab svg {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.sow-tab.is-on {
+  background: var(--card);
+  box-shadow: 0 5px 0 #c9a77c, 0 0 0 3px var(--ochre);
+}
+
+.sow-pass-body {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 12px;
+}
+
+.sow-book {
+  height: 100%;
+  min-height: 0;
+  padding: 10px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #6f5038, #553b27 60%, #4a3322);
+  box-shadow: 0 8px 0 #3d2a1c, var(--lift);
+}
+
+.sow-page {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f6ecd4;
+}
+
+.sow-page-paper,
+.sow-page-paper svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sow-page-inner {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 10px;
+}
+
+.sow-page-inner h2 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(22px, 2.6vw, 32px);
+  color: var(--ink);
+}
+
+.sow-page-sub,
+.sow-page-note {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(15px, 1.7vw, 19px);
+  color: #6a4a26;
+}
+
+.sow-page-note {
+  min-height: 1.3em;
+}
+
+.sow-slots {
+  --cols: 3;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.sow-slots[data-count='7'],
+.sow-slots[data-count='8'] {
+  --cols: 4;
+}
+
+.sow-pages {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sow-pages i {
+  width: 12px;
+  height: 12px;
+  display: block;
+  border-radius: 50%;
+  background: #d9c6a4;
+}
+
+.sow-pages i.is-on {
+  background: #8d5a40;
+}
+
+.sow-flip {
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  border-radius: 26px;
+  color: var(--walnut);
+  background: var(--card);
+  box-shadow: 0 6px 0 var(--birch), var(--lift);
+}
+
+.sow-flip svg {
+  width: 52px;
+  height: 52px;
+}
+
+.sow-flip:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--birch);
+}
+
+.sow-mapbar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.sow-mapbtn {
+  min-width: 110px;
+  min-height: 80px;
+  padding: 0 16px;
+  border-radius: 20px;
+  color: var(--walnut);
+  background: #efe3cc;
+  box-shadow: 0 5px 0 #d8c7a8;
+  font-size: clamp(17px, 1.9vw, 21px);
+}
+
+.sow-mapbtn.is-on {
+  background: var(--card);
+  box-shadow: 0 5px 0 #c9a77c, 0 0 0 3px var(--ochre);
+}
+
+.sow-mymap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 2px rgba(91, 71, 40, 0.4);
+}
+
+.sow-mymap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* portrait ------------------------------------------------------------- */
+
+@media (orientation: portrait) {
+  .sow-chapter-list {
+    margin-bottom: clamp(30px, 8vh, 110px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+
+  .sow-chapter,
+  .sow-journey-grid[data-count='8'] .sow-post,
+  .sow-journey-grid[data-count='6'] .sow-post {
+    flex-direction: row;
+    align-items: stretch;
+    padding: 8px 14px 8px 8px;
+    text-align: left;
+  }
+
+  .sow-chapter .sow-card-art {
+    flex: 0 0 46%;
+  }
+
+  .sow-journey-grid[data-count='8'] .sow-post .sow-card-art,
+  .sow-journey-grid[data-count='6'] .sow-post .sow-card-art {
+    flex: 0 0 44%;
+  }
+
+  .sow-chapter .sow-card-copy,
+  .sow-post .sow-card-copy {
+    flex: 1;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .sow-journey-grid[data-count='2'] .sow-post .sow-card-copy,
+  .sow-journey-grid[data-count='3'] .sow-post .sow-card-copy {
+    align-items: center;
+  }
+
+  .sow-chapter .sow-dots,
+  .sow-post .sow-dots {
+    justify-content: flex-start;
+  }
+
+  .sow-journey-grid[data-count='8'],
+  .sow-journey-grid[data-count='6'] {
+    --cols: 2;
+  }
+
+  .sow-journey-grid[data-count='3'],
+  .sow-journey-grid[data-count='2'] {
+    --cols: 1;
+  }
+
+  .sow-journey-grid[data-count='2'] .sow-post,
+  .sow-journey-grid[data-count='3'] .sow-post {
+    max-height: none;
+  }
+
+  .sow-play {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) minmax(176px, 0.5fr) auto;
+  }
+
+  .sow-stage {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .sow-choices {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .sow-choices[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sow-choices[data-kind='find'] {
+    grid-template-columns: repeat(var(--find-cols, 4), minmax(0, 1fr));
+  }
+
+  .sow-choices[data-kind='find'][data-count='3'] {
+    --find-cols: 3;
+  }
+
+  .sow-choices[data-kind='find'][data-count='3'] .sow-choice:last-child {
+    grid-column: auto;
+  }
+
+  .sow-next-slot {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .sow-finish-stamps[data-count='6'] {
+    --cols: 3;
+  }
+
+  .sow-finish-stamps[data-count='7'],
+  .sow-finish-stamps[data-count='8'] {
+    --cols: 4;
+  }
+
+  .sow-pass-body {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .sow-book {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .sow-flip-prev {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .sow-flip-next {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .sow-slots[data-count='6'] {
+    --cols: 2;
+  }
+
+  .sow-slots[data-count='7'],
+  .sow-slots[data-count='8'] {
+    --cols: 3;
+  }
+
+  /* Two or three postcards: the painting takes the room, the name sits under it. */
+  .sow-journey-grid[data-count='2'] .sow-post .sow-card-copy,
+  .sow-journey-grid[data-count='3'] .sow-post .sow-card-copy {
+    flex: none;
+    padding: 4px 0 2px;
+  }
+}
+
+@media (orientation: landscape) {
+  .sow-hero {
+    width: 72px;
+    height: 86px;
+  }
+}
+
+/* motion --------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing drifts, sweeps or flies: every light shows its final state at once. */
+  .sow.screen *,
+  .sow.screen *::after {
+    transition: none !important;
+  }
+
+  .tk-clouds,
+  .tk-water,
+  .sow-hero .lids,
+  .sow-atlas-glow.is-on,
+  .sow-book-btn.is-fresh,
+  .sow-finish .sow-slot.is-inked .sow-slot-art {
+    animation: none;
+  }
+
+  .tk-beams,
+  .is-lit .tk-bird,
+  .is-open .tk-bird,
+  .is-open .tk-sweep {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes sow-press {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes sow-blink {
+  0%, 93%, 100% { opacity: 0; }
+  95%, 97% { opacity: 1; }
+}
+
+@keyframes sow-glow {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@keyframes sow-stamp {
+  0% { opacity: 0; transform: scale(1.5) rotate(-6deg); }
+  60% { opacity: 1; transform: scale(0.94) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes sow-drift {
+  from { transform: translate3d(-2.5%, 0, 0); }
+  to { transform: translate3d(2.5%, 0, 0); }
+}
+
+@keyframes tk-shimmer {
+  from { opacity: 0.35; }
+  to { opacity: 0.95; }
+}
+
+@keyframes tk-bird {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  10% { opacity: 1; }
+  50% { transform: translate3d(55vw, -3vh, 0); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(112vw, 1vh, 0); }
+}
+
+@keyframes tk-sweep {
+  0% { opacity: 0; transform: translate3d(-60%, 0, 0); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(110%, 0, 0); }
+}
