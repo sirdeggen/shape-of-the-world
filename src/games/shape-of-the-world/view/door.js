@@ -36,7 +36,9 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
   const stEl = q('.stella-door');
   const card = q('.postcard');
   let heard = [...d.asked];
-  let queueNext = null;
+  const timers = [];
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+  const countDone = () => PUZZLES.filter((p) => p.chapter === puzzle.chapter && store.data.done[p.id]).length;
 
   const setPose = (kidPose, audPose, stPose) => {
     if (kidPose) kidEl.innerHTML = child(kid.look, kidPose);
@@ -78,7 +80,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     ctx.say('Sorry I peeked.', { who: 'audrey', at: bubbleSpot('stella') });
     ctx.speakText('Sorry I peeked.');
     tickets.innerHTML = '';
-    setTimeout(() => { setPose('glad', 'idle', 'glad'); const t = 'Thank you for telling me. The tape is a good fix.'; ctx.say(t, { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false }); ctx.speakText(t); setTimeout(() => { d.mended = true; stepHello(true); }, ctx.reduce ? 600 : 3600); }, 1500);
+    later(() => { setPose('glad', 'idle', 'glad'); const t = 'Thank you for telling me. The tape is a good fix.'; ctx.say(t, { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false }); ctx.speakText(t); later(() => { d.mended = true; stepHello(true); }, ctx.reduce ? 600 : 3600); }, 1500);
   };
 
   const stepHello = (afterMend = false) => {
@@ -87,7 +89,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     setPose('idle', 'idle', 'idle');
     ctx.sfx.knock();
     ctx.say(DOOR.opens(kid.name), { who: 'narrator', at: bubbleSpot('stella') });
-    setTimeout(() => { if (d.step === 'hello') stellaSays(DOOR.sayHello(kid.name)); }, ctx.reduce ? 200 : 1500);
+    later(() => { if (d.step === 'hello') stellaSays(DOOR.sayHello(kid.name)); }, ctx.reduce ? 200 : 1500);
     tickets.innerHTML = cards.map((c, i) => ticket({ word: c.text, icon: 'wave', ink: 'navy', id: `hello.${i}`, label: `Say ${c.text}` })).join('');
     cards.forEach((c, i) => ctx.bind(tickets.children[i], () => pickHello(i)));
     ctx.speech.prepare([...cards.map((c) => c.text), DOOR.greet(kid.hello[0]), replies.home, replies.day]);
@@ -102,7 +104,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
       setPose('glad', 'glad', 'glad');
       ctx.say(DOOR.greet(kid.hello[0]), { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false });
       ctx.speakText(DOOR.greet(kid.hello[0]));
-      setTimeout(() => { stepAsk(); if (closedKept) setTimeout(() => { const t = 'It is still closed! Thank you for waiting.'; ctx.say(t, { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false }); ctx.speakText(t); }, 900); }, ctx.reduce ? 300 : 1700);
+      later(() => { stepAsk(); if (closedKept) later(() => { const t = 'It is still closed! Thank you for waiting.'; ctx.say(t, { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false }); ctx.speakText(t); }, 900); }, ctx.reduce ? 300 : 1700);
     } else {
       ctx.sfx.aside();
       ctx.say(DOOR.again(kid.hello[0]), { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false });
@@ -162,22 +164,22 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     store.addMet(d.place);
     const info = doorsFor(puzzle, { found: d.place });
     const asked = { ...(store.data.done[id]?.asked || {}), [kidId]: [...heard] };
-    const count = () => PUZZLES.filter((p) => p.chapter === puzzle.chapter && store.data.done[p.id]).length;
-    if (cur.chapterBefore === undefined) cur.chapterBefore = count() - (store.data.done[id] ? 1 : 0);
+    const count = countDone;
+    if (cur.chapterBefore === undefined) cur.chapterBefore = count();
     store.finish(id, [d.place], asked, Boolean(d.peeked));
     const chapterComplete = cur.chapterBefore < 3 && count() === 3;
     showLabel(placeName);
     ctx.save();
     store.flush();
-    setTimeout(() => ctx.say(DOOR.label(placeName), { who: 'narrator', at: bubbleSpot('stella') }), 900);
-    setTimeout(() => nextStep(info, chapterComplete), ctx.reduce ? 1200 : 2600);
+    later(() => ctx.say(DOOR.label(placeName), { who: 'narrator', at: bubbleSpot('stella') }), 900);
+    later(() => nextStep(info, chapterComplete), ctx.reduce ? 1200 : 2600);
   };
   const showLabel = (name) => {
     const lab = document.createElement('div');
     lab.className = 'fly-label';
     lab.innerHTML = `<span>${ctx.esc(name)}</span>`;
     el.append(lab);
-    setTimeout(() => lab.remove(), 1600);
+    later(() => lab.remove(), 1600);
   };
 
   const nextStep = (info, chapterComplete) => {
@@ -230,7 +232,10 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
   };
   relayout(ctx.layout);
 
-  if (d.step === 'ask' && d.helloOk) setTimeout(stepAsk, 50);
+  if (d.step === 'bye') {
+    // reloaded after the label was stuck on: finish the leaving, never start the hello again
+    later(() => nextStep(doorsFor(puzzle, { found: d.place }), (cur.chapterBefore ?? 3) < 3 && countDone() === 3), 300);
+  } else if (d.step === 'ask' && d.helloOk) later(stepAsk, 50);
   else stepHello();
   void closedKept;
 
@@ -238,7 +243,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
   return {
     el, relayout,
     bubbleAt: (who) => bubbleSpot(who === 'stella' ? 'stella' : 'kid'),
-    destroy: () => clearTimeout(queueNext),
+    destroy: () => timers.forEach(clearTimeout),
     test: {
       state: () => ({ puzzleId: id, kind: puzzle.kind, phase: 'door', door: { place: d.place, kid: kidId, step: d.step, trueIndex, helloOk: d.helloOk, asked: [...heard] } }),
       rects: () => ({

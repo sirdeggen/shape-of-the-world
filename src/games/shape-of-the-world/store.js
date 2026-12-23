@@ -109,10 +109,13 @@ function sanitizeCurrent(c) {
     door = {
       place: c.door.place, step: ['hello', 'ask', 'bye'].includes(c.door.step) ? c.door.step : 'hello',
       helloOk: bool(c.door.helloOk), asked: uniq(c.door.asked, (x) => x === 'home' || x === 'day', 2), short: bool(c.door.short),
-      kid: typeof c.door.kid === 'string' && KID_IDS.has(c.door.kid) ? c.door.kid : null,
+      kid: typeof c.door.kid === 'string' && KID_IDS.has(c.door.kid) ? c.door.kid : null, mended: bool(c.door.mended),
     };
   }
-  return { id: c.id, phase: phase === 'door' && !door ? 'solved' : phase, state, door };
+  const out = { id: c.id, phase: (phase === 'door' || phase === 'flight') && !door ? 'solved' : phase, state, door };
+  // how many letters of the chapter were posted before this one (a reload between two doors must not lose the chapter's end)
+  if (Number.isInteger(c.chapterBefore) && c.chapterBefore >= 0 && c.chapterBefore <= 3) out.chapterBefore = c.chapterBefore;
+  return out;
 }
 
 function sanitizePoster(p) {

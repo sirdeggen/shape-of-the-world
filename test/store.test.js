@@ -89,3 +89,17 @@ test('labels are added once and only for known ids', () => {
   assert.equal(s.addLabel('AFRICA'), false);
   assert.equal(s.addLabel('MARS'), false);
 });
+
+test('a save taken in flight or at the door keeps its door, its step and the chapter count', () => {
+  const state = { at: { school: [1, 0], well: [2, 1], house: [1, 2] } };
+  const at = sanitize({ v: 2, current: { id: 'p2.1', phase: 'door', state, chapterBefore: 2, door: { place: 'PE', step: 'bye', helloOk: true, asked: ['home'], short: false, kid: 'pilar', mended: true } } }).current;
+  assert.equal(at.phase, 'door');
+  assert.equal(at.door.step, 'bye');
+  assert.equal(at.door.mended, true);
+  assert.equal(at.chapterBefore, 2);
+  // a door that cannot be restored falls back to the solved puzzle instead of a door that crashes
+  const lost = sanitize({ v: 2, current: { id: 'p2.1', phase: 'flight', state, door: { place: 'NOWHERE' } } }).current;
+  assert.equal(lost.phase, 'solved');
+  assert.equal(lost.door, null);
+  assert.equal(sanitize({ v: 2, current: { id: 'p2.1', phase: 'work', state, chapterBefore: 99 } }).current.chapterBefore, undefined);
+});

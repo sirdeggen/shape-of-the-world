@@ -72,7 +72,12 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   };
   sndBtn();
 
-  let phase = cur.phase === 'solved' ? 'solved' : 'work';
+  // a save taken during the flight or at the door is a solved puzzle
+  let phase = ['solved', 'flight', 'door'].includes(cur.phase) ? 'solved' : 'work';
+  let userFolded = false;
+  let posting = false;
+  let postTimer = 0;
+  let goOn = null;
   let helpLevel = 0;
   let helpAt = 0;
   let idleTimer = 0;
@@ -127,6 +132,9 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   function showActions(post, doors) {
     actions.innerHTML = '';
     const posted = () => {
+      if (posting) return;
+      posting = true;
+      actions.innerHTML = '';
       ctx.sfx.print();
       const count = () => PUZZLES.filter((x) => x.chapter === puzzle.chapter && store.data.done[x.id]).length;
       const before = count();
@@ -134,10 +142,14 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
       const complete = before < 3 && count() === 3;
       store.data.current = null;
       ctx.save();
-      setTimeout(() => {
+      goOn = () => {
+        clearTimeout(postTimer);
+        goOn = null;
+        if (destroyed) return;
         if (complete) ctx.go(ctx.sitting.chapters.size >= 3 && !ctx.sitting.napped ? 'pause' : 'rest', { chapter: puzzle.chapter });
         else ctx.go('chapter', { chapter: puzzle.chapter, justDone: puzzle.id });
-      }, ctx.reduce ? 900 : 2200);
+      };
+      postTimer = setTimeout(goOn, ctx.reduce ? 900 : 2200);
     };
     if (post) {
       actions.innerHTML = ticket({ word: 'Post it', icon: 'post', ink: 'vermilion', id: 'post', main: true });
@@ -177,7 +189,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     wake();
   }
 
-  ctx.bind(q('[data-id=back]'), () => { cur.state = kind?.serialise?.() ?? cur.state; ctx.save(); ctx.go('chapter', { chapter: puzzle.chapter }); });
+  ctx.bind(q('[data-id=back]'), () => { if (goOn) { goOn(); return; } cur.state = kind?.serialise?.() ?? cur.state; ctx.save(); ctx.go('chapter', { chapter: puzzle.chapter }); });
   ctx.bind(q('[data-id=help]'), help);
   ctx.bind(q('[data-id=hear]'), () => ctx.hear());
   ctx.bind(q('[data-id=undo]'), () => { hand.clear(); kind?.undo?.(); wake(); });
@@ -205,6 +217,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   function relayout(L) {
     const small = L.narrow;
     el.querySelectorAll('.sm').forEach((t) => t.classList.toggle('compact', small));
+    hand.cancelDrag();
     place(boardFrame, L.board);
     place(panel, L.letter);
     place(trayEl, L.tray);
@@ -234,7 +247,6 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     kind?.relayout?.(L);
     settlePanel(L);
   }
-  let userFolded = false;
   /** If the unfolded letter would run into the figures, it folds to its stamp (tap the head to read again). */
   function settlePanel(L) {
     if (userFolded || !panel.isConnected) return;
@@ -263,7 +275,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
 
   return {
     el, relayout,
-    destroy() { destroyed = true; clearTimeout(idleTimer); clearTimeout(poseTimer); kind?.destroy?.(); },
+    destroy() { destroyed = true; clearTimeout(postTimer); hand.destroy(); clearTimeout(idleTimer); clearTimeout(poseTimer); kind?.destroy?.(); },
     bubbleAt(who) {
       const L = ctx.layout;
       return L.portrait

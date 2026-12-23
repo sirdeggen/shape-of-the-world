@@ -41,7 +41,8 @@ export function mountTitle(ctx) {
     store.data.seenIntro ? ctx.go('veranda') : ctx.go('intro');
   };
   const cont = () => {
-    if (cur) ctx.go('play', { id: cur.id, resume: true });
+    if (cur && (cur.phase === 'flight' || cur.phase === 'door') && cur.door) ctx.go('door', { id: cur.id, from: 'resume' });
+    else if (cur) ctx.go('play', { id: cur.id, resume: true });
     else ctx.go('veranda');
   };
   ctx.bind(q('[data-id=begin]') || q('[data-id=continue]'), saved ? cont : start);
