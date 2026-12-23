@@ -106,16 +106,13 @@ export function paintPrairie(pr, W, H, { portrait = false, play = false } = {}) 
   const hy = a.hy;
   const rnd = rng(29);
   const blob = (g, cx, cy, w, h) => { g.beginPath(); g.ellipse(cx, cy, w / 2, h / 2, 0, 0, 6.3); g.fill(); };
-  /** A cumulonimbus: a tall column of overlapping domes under a flat anvil. */
-  const column = (g, cx, base, w, h, seed, domes = 14) => {
+  /** A thunderhead as a poster draws it: a few big round heaps on a flat base under a flat anvil, nothing like a funnel. */
+  const column = (g, cx, base, w, h, seed) => {
     const r = rng(seed);
-    for (let i = 0; i < domes; i += 1) {
-      const t = i / (domes - 1);
-      const y = base - t * h;
-      const width = w * (0.55 + 0.5 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.62)) * (t > 0.82 ? 1.8 : 1);
-      for (const side of [-1, 1]) blob(g, cx + side * (width * 0.22 + r() * w * 0.05), y, width * (0.5 + r() * 0.2), h * 0.2);
-      blob(g, cx, y, width * 0.7, h * 0.22);
-    }
+    const heaps = [[-0.3, 0.2, 0.2], [-0.02, 0.38, 0.3], [0.3, 0.22, 0.2], [-0.14, 0.62, 0.2], [0.14, 0.58, 0.19], [0.0, 0.8, 0.13]];
+    for (const [dx, dy, dr] of heaps) { g.beginPath(); g.arc(cx + dx * w + (r() - 0.5) * 6, base - dy * h, dr * Math.min(w * 0.9, h * 1.5), 0, 6.3); g.fill(); }
+    g.fillRect(cx - w * 0.5, base - h * 0.22, w, h * 0.22);
+    g.beginPath(); g.ellipse(cx + w * 0.06, base - h * 0.95, w * 0.62, h * 0.07, 0, 0, 6.3); g.fill();
   };
   const cloudTop = play ? H * 0.02 : H * 0.05;
   pr.plate(I.wheat, { wear: 0.05 }, (g) => {
@@ -124,10 +121,10 @@ export function paintPrairie(pr, W, H, { portrait = false, play = false } = {}) 
     // wheat field: stripes
     for (let y = hy; y < H; y += 12 + (y - hy) * 0.05) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 30) g.lineTo(x, y + Math.sin(x * 0.02 + y * 0.03) * 5); g.lineTo(W, y + 8 + (y - hy) * 0.03); g.lineTo(0, y + 8 + (y - hy) * 0.03); g.closePath(); g.fill(); }
   });
-  const cx0 = play ? W * 0.42 : portrait ? W * 0.4 : W * 0.36;
+  const cx0 = play ? W * 0.42 : portrait ? W * 0.45 : W * 0.4;
   const cbase = hy - H * 0.01;
   const ch = (hy - cloudTop) * (play ? 0.95 : 0.9);
-  const cw = W * (play ? 0.4 : portrait ? 0.5 : 0.36);
+  const cw = W * (play ? 0.62 : portrait ? 0.86 : 0.62);
   pr.plate(I.storm, { wear: 0.06 }, (g) => {
     g.save(); g.beginPath(); g.rect(0, 0, W, hy + 4); g.clip();
     halftone(g, [0, 0, W, hy], { cell: 6, angle: 45, max: 0.6, t: (x, y) => 0.16 + 0.34 * Math.max(0, 1 - y / hy) });
@@ -138,8 +135,11 @@ export function paintPrairie(pr, W, H, { portrait = false, play = false } = {}) 
     g.save(); g.beginPath(); g.rect(0, 0, W, hy); g.clip();
     // shaded left side and the flat dark base of the storm
     g.globalAlpha = 0.9;
-    column(g, cx0 - cw * 0.12, cbase + 4, cw * 0.62, ch * 0.9, 4);
-    g.fillRect(cx0 - cw * 0.8, cbase - H * 0.06, cw * 1.6, H * 0.07);
+    column(g, cx0 - cw * 0.1, cbase + 4, cw * 0.78, ch * 0.74, 4);
+    g.fillRect(cx0 - cw * 0.6, cbase - H * 0.045, cw * 1.2, H * 0.055);
+    // rain falling from the dark base, slanted, in thin plum strokes
+    g.strokeStyle = I.plum; g.lineWidth = 2.6; g.globalAlpha = 0.55;
+    for (let x = cx0 - cw * 0.55; x < cx0 + cw * 0.1; x += 15) { const len = H * (0.05 + ((x * 7) % 19) / 19 * 0.07); g.beginPath(); g.moveTo(x, cbase + 2); g.lineTo(x - len * 0.35, cbase + 2 + len); g.stroke(); }
     g.globalAlpha = 1;
     halftone(g, [0, cloudTop, W * 0.45, hy - cloudTop], { cell: 5, angle: 70, max: 0.45, t: (x, y) => (y > cbase - H * 0.1 ? 0.75 : 0) * Math.max(0, 1 - Math.abs(x - cx0 + cw * 0.4) / (cw * 0.7)) });
     g.restore();
@@ -166,7 +166,7 @@ export function paintPrairie(pr, W, H, { portrait = false, play = false } = {}) 
   pr.over(PAPER_WHITE, { wear: 0.05 }, (g) => {
     g.save(); g.beginPath(); g.rect(0, 0, W, hy); g.clip(); g.globalAlpha = 0.92;
     // the lit side of the column, facing the low sun on the right
-    column(g, cx0 + cw * 0.2, cbase - H * 0.03, cw * 0.4, ch * 0.88, 8, 10);
+    column(g, cx0 + cw * 0.2, cbase - H * 0.035, cw * 0.55, ch * 0.78, 8);
     g.restore();
   });
   return a;
@@ -176,7 +176,7 @@ export function paintPrairie(pr, W, H, { portrait = false, play = false } = {}) 
 export function coastAnchors(W, H, portrait, play) {
   const a = place(W, H, play, portrait);
   a.hy = play ? (portrait ? 0.22 : 0.28) * H : (portrait ? 0.38 : 0.52) * H;
-  a.sun = play ? a.sun : (portrait ? [0.5 * W, 0.1 * H, 0.06 * H] : [0.48 * W, 0.14 * H, 0.07 * H]);
+  a.sun = play ? a.sun : (portrait ? [0.74 * W, 0.17 * H, 0.085 * H] : [0.855 * W, 0.22 * H, 0.1 * H]);
   return a;
 }
 export function paintCoast(pr, W, H, { portrait = false, play = false } = {}) {
@@ -187,6 +187,8 @@ export function paintCoast(pr, W, H, { portrait = false, play = false } = {}) {
   const rnd = rng(31);
   const deck = H * 0.93;
   pr.plate(I.sun, { wear: 0.05 }, (g) => {
+    // the whole sky is a flat wash of sun-yellow, the sun a big solid disc in it
+    g.save(); g.globalAlpha = 0.32; g.fillRect(0, 0, W, hy); g.restore();
     g.beginPath(); g.arc(sx, sy, sr, 0, 6.3); g.fill();
     // market walls are paper; sun glints on the water
     for (let i = 0; i < 40; i += 1) { const x = rnd() * W; const y = hy + 10 + rnd() * (deck - hy - 20); g.fillRect(x, y, 10 + rnd() * 22, 2.4); }
@@ -194,6 +196,8 @@ export function paintCoast(pr, W, H, { portrait = false, play = false } = {}) {
   pr.plate(I.orange, { wear: 0.05 }, (g) => {
     // sun rays, no halo (noon is flat)
     sunburst(g, sx, sy, sr * 1.2, sr * 1.9, { wedges: 14, phase: 0 });
+    // a flat band of warm sky along the horizon
+    g.save(); g.globalAlpha = 0.5; g.fillRect(0, hy - H * 0.09, W, H * 0.09); g.restore();
     const mx = portrait ? W * 0.1 : W * 0.08; const my = hy + (deck - hy) * 0.1;
     // market roofs on the left shore
     for (let i = 0; i < 3; i += 1) { g.beginPath(); poly(g, [mx + i * 120 - 10, my, mx + i * 120 + 50, my - 36, mx + i * 120 + 110, my]); g.fill(); }
@@ -220,6 +224,17 @@ export function paintCoast(pr, W, H, { portrait = false, play = false } = {}) {
     for (let i = 0; i < 3; i += 1) { g.fillRect(mx + i * 120 + 18, my + 10, 18, 30); }
     for (const px of [W * 0.02, W * 0.2]) { g.lineWidth = 5; g.strokeStyle = I.navy; g.beginPath(); g.moveTo(px, my + 60); g.quadraticCurveTo(px + 12, my - 20, px + 22, my - 60); g.stroke(); for (const k of [-1, 1]) for (let j = 0; j < 3; j += 1) { g.beginPath(); g.moveTo(px + 22, my - 60); g.quadraticCurveTo(px + 22 + k * 40, my - 90 + j * 14, px + 22 + k * 70, my - 60 + j * 26); g.lineWidth = 4; g.stroke(); } }
     g.fillRect(0, deck + 12, W, 4);
+    // one big palm leaning over the shore, as bold as the sun (the chapter table; the play screens keep their band clear)
+    if (!play) {
+      const bx = W * (portrait ? 0.1 : 0.14); const by = hy + (deck - hy) * 0.55; const tx = bx + W * 0.07; const ty = hy - H * (portrait ? 0.2 : 0.3);
+      g.strokeStyle = I.navy; g.lineWidth = H * 0.022; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx - W * 0.03, (by + ty) / 2, tx, ty); g.stroke();
+      g.lineWidth = H * 0.012;
+      const fr = H * (portrait ? 0.15 : 0.19);
+      for (const [ang, len] of [[-2.9, 1], [-2.45, 1.05], [-1.95, 0.9], [-1.2, 0.9], [-0.7, 1.05], [-0.25, 1], [0.35, 0.7], [2.8, 0.7]]) {
+        g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(ang) * fr * 0.6 * len, ty + Math.sin(ang) * fr * 0.6 * len - fr * 0.25, tx + Math.cos(ang) * fr * len, ty + Math.sin(ang) * fr * len + fr * 0.25); g.stroke();
+      }
+    }
     // heat shimmer lines are DOM-free here: three short wavy strokes over the water
     g.lineWidth = 2.2; for (let i = 0; i < 3; i += 1) { g.beginPath(); g.moveTo(W * 0.25, hy - 14 - i * 8); for (let x = W * 0.25; x < W * 0.55; x += 14) g.lineTo(x, hy - 14 - i * 8 + Math.sin(x * 0.2) * 2.4); g.stroke(); }
   });
