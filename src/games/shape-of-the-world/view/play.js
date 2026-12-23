@@ -206,6 +206,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   trayEl.addEventListener('pointerdown', autoFold, true);
   if (useSaved) fold(true);
 
+  ctx.layoutMode = puzzle.kind === 'clue' ? 'rows' : '';
   ctx.scene(SCENE_OF[puzzle.chapter] || 'harbour', { play: true });
   ctx.veil(false);
   ctx.home(false);
@@ -264,7 +265,6 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   // Stella opens the envelope; resumed puzzles open quietly
   if (!useSaved) {
     panel.classList.add('unfold');
-    setTimeout(() => ctx.say(`A letter from ${fromName}!`, { who: 'stella', speak: false }), 300);
     ctx.speakText(`A letter from ${fromName}. ${letterLines.join(' ')}`);
     ctx.sfx.paper();
   } else {
@@ -276,11 +276,17 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   return {
     el, relayout,
     destroy() { destroyed = true; clearTimeout(postTimer); hand.destroy(); clearTimeout(idleTimer); clearTimeout(poseTimer); kind?.destroy?.(); },
-    bubbleAt(who) {
+    /** Stella's line sits just under the letter (never over the board) and above the figures or the tray. */
+    bubbleAt() {
       const L = ctx.layout;
-      return L.portrait
-        ? { x: L.board.x + 10, y: L.board.y + L.board.h - Math.max(110, 110 * L.u), w: L.board.w - 20 }
-        : { x: L.board.x + 14, y: L.board.y + L.board.h - Math.max(112, 112 * L.u), w: L.board.w * 0.78 };
+      const st = ctx.stage.getBoundingClientRect();
+      const pr = panel.getBoundingClientRect();
+      let top = pr.bottom - st.top + 8;
+      // not enough room under an open letter: fold it to its stamp and use the space it frees
+      const room = (L.portrait ? L.tray.y - 6 : Math.min(L.stella.ground - L.stella.h, L.audrey.ground - L.audrey.h) - 6);
+      if (top + 96 > room && !panel.classList.contains('folded')) { fold(true); top = panel.getBoundingClientRect().bottom - st.top + 8; }
+      if (L.portrait) return { x: L.letter.x, y: top, w: L.letter.w, maxBottom: L.tray.y - 6, minTop: L.letter.y };
+      return { x: L.letter.x, y: top, w: L.letter.w, maxBottom: Math.min(L.stella.ground - L.stella.h, L.audrey.ground - L.audrey.h) - 6, minTop: L.letter.y };
     },
     atlasReady: () => kind?.atlasReady?.(),
     test: {

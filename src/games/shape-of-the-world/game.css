@@ -278,7 +278,7 @@
 
 /* ---- clue */
 .cards { display: grid; gap: calc(var(--u) * 8); }
-.cardtag { position: relative; display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 6px 6px 6px 18px; background: var(--paper); border: 3px solid var(--navy); font-weight: 700; font-size: max(18px, calc(var(--u) * 22)); line-height: 1.18; box-shadow: 3px 4px 0 rgba(20, 38, 74, 0.35); cursor: pointer; }
+.cardtag { position: relative; display: flex; align-items: center; gap: 10px; min-height: 76px; height: auto; padding: 6px 6px 6px 18px; background: var(--paper); border: 3px solid var(--navy); font-weight: 700; font-size: max(20px, calc(var(--u) * 22)); line-height: 1.18; box-shadow: 3px 4px 0 rgba(20, 38, 74, 0.35); cursor: pointer; }
 .cardtag::before { content: ''; position: absolute; left: -3px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--paper-white); border: 3px solid var(--navy); border-radius: 50%; }
 .cardtag.active { background: #FBE7A8; transform: translateX(8px); }
 .cardtag .ct-text { flex: 1; }
@@ -452,6 +452,11 @@
 .tray .rail:has(.cards) .cardtag .ring { width: 24px; height: 24px; margin-left: 2px; }
 .tray .rail:has(.cards) .flagtray { transform: scale(0.85); transform-origin: right center; }
 [data-orient='portrait'] .l-body .cards { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+/* landscape clue puzzles: the tray is three full-width rows, one card each */
+[data-orient='landscape'] .tray .rail:has(.cards) .cards { grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); gap: 6px; align-content: stretch; }
+[data-orient='landscape'] .tray .rail:has(.cards) .cardtag { font-size: 22px; line-height: 1.12; padding: 2px 4px 2px 18px; }
+[data-orient='landscape'] .tray .rail:has(.cards) .cardtag .speaker { width: 56px; height: 56px; }
+[data-orient='landscape'] .tray .rail:has(.cards) .cardtag .ring { width: 26px; height: 26px; }
 [data-orient='portrait'] .l-body .cardtag { min-height: 0; }
 
 /* a phone: figures stand inside the ends of the tray; the tray keeps room for them */
@@ -525,7 +530,7 @@
 .narrow .l-from { font-size: 22px; }
 
 /* a phone has no room beside the tray: the figures rest while she works, and the tray is the full width */
-.narrow .play .fig { display: none; }
+.narrow .play > .fig { display: none; }
 .narrow .tray .rail { padding: 0 4px; }
 .narrow .tray .undo { right: 6px; }
 .narrow .tray.has-undo .rail { width: calc(100% - 96px); padding-right: 0; }

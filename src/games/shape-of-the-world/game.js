@@ -55,6 +55,7 @@ export function mount(root, { audio, onHome } = {}) {
   let layout = computeLayout(1024, 768);
 
   const ctx = {
+    layoutMode: '',
     root, stage, screenEl, overlay, chrome, store, speech, sfx, ambient, audio, reduce, sitting,
     get layout() { return layout; },
     get atlas() { return atlas; },
@@ -75,7 +76,7 @@ export function mount(root, { audio, onHome } = {}) {
       lastLine = text;
       if (speak && store.data.prefs.voice) speech.speak(text);
       clearTimeout(bubbleTimer);
-      const where = at || view?.bubbleAt?.(who) || { x: layout.board.x, y: layout.board.y + layout.board.h - 120, w: layout.board.w * 0.8 };
+      const where = at || view?.bubbleAt?.(who) || ctx.captionSpot();
       bubble.innerHTML = `<span class="who">${esc(who === 'narrator' ? '' : who[0].toUpperCase() + who.slice(1))}</span>${esc(text)}`;
       bubble.dataset.who = who;
       bubble.hidden = false;
@@ -83,12 +84,19 @@ export function mount(root, { audio, onHome } = {}) {
       bubble.style.top = `${where.y}px`;
       bubble.style.width = `${where.w}px`;
       bubble.style.maxWidth = `${layout.W - 16}px`;
+      // a line never hangs below its limit: it slides up instead (a view gives maxBottom for the band it may use)
+      if (where.maxBottom) bubble.style.top = `${Math.max(where.minTop ?? 4, Math.min(where.y, where.maxBottom - bubble.offsetHeight))}px`;
       bubble.classList.remove('in');
       void bubble.offsetWidth;
       bubble.classList.add('in');
       if (!hold) bubbleTimer = setTimeout(() => { bubble.hidden = true; }, 3200 + text.length * 70);
     },
     hush() { clearTimeout(bubbleTimer); bubble.hidden = true; },
+    /** The band where a line may sit when the view names none: the strip under the top row, clear of the buttons. */
+    captionSpot() {
+      const hdr = layout.hdr.h || 84;
+      return { x: layout.W * 0.2, y: hdr + 6, w: layout.W * 0.6, maxBottom: layout.H * 0.4 };
+    },
     /** Repeat the last line (the Hear ticket). */
     hear() { if (lastLine) speech.speak(lastLine); },
     speakText: (t) => { if (store.data.prefs.voice) speech.speak(t); },
@@ -141,7 +149,7 @@ export function mount(root, { audio, onHome } = {}) {
   function relayout() {
     const r = stage.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    layout = computeLayout(r.width, r.height);
+    layout = computeLayout(r.width, r.height, ctx.layoutMode);
     stage.dataset.orient = layout.portrait ? 'portrait' : 'landscape';
     stage.style.setProperty('--u', `${layout.u}px`);
     stage.classList.toggle('narrow', layout.narrow);
@@ -158,6 +166,7 @@ export function mount(root, { audio, onHome } = {}) {
     try { view?.destroy?.(); } catch { /* a view must not stop the next one */ }
     screenEl.innerHTML = '';
     overlay.innerHTML = '';
+    ctx.layoutMode = '';
     viewName = name;
     stage.dataset.screen = name;
     view = make(ctx, args);

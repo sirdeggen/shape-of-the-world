@@ -3,7 +3,7 @@
  * stage. Landscape is designed at 1024 x 768, portrait at 768 x 1024; `u` is px per design unit and the
  * extra room of other shapes goes to the board, never to empty margins.
  */
-export function computeLayout(W, H) {
+export function computeLayout(W, H, mode = '') {
   const portrait = H > W * 1.05;
   const u = portrait ? Math.min(W / 768, H / 1024) : Math.min(W / 1024, H / 768);
   const Wd = W / u;
@@ -18,7 +18,8 @@ export function computeLayout(W, H) {
     const rc = Math.min(330, Wd * 0.31);
     const boardW = Wd - m * 2 - rc - 18;
     const boardY = Math.max(hdrH + 56, Hd * 0.197);
-    const boardH = Hd * 0.545;
+    // 'rows': the clue puzzles give the tray three full-width rows for their cards, so no card is ever cut
+    const boardH = Hd * (mode === 'rows' ? 0.455 : 0.545);
     const trayY = boardY + boardH + 12;
     const ground = Hd - 16;
     d = {
