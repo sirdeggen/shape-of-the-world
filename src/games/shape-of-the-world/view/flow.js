@@ -4,8 +4,13 @@ import { icon } from '../art/icons.js';
 import { PUZZLES, CHAPTERS, KIDS } from '../content/puzzles.js';
 import { INTRO, FIRST_VERANDA, CHAPTER_ENTRANCE, CHAPTER_REST, ENDING } from '../content/story.js';
 import { stand } from '../layout.js';
+import { verandaAnchors } from '../art/scenes/veranda.js';
 import { sceneFor, SCENE_OF } from './scene-for.js';
 import { posterThumb } from '../art/poster.js';
+import { labelHtml } from './keep.js';
+import { createGlobe } from '../art/globe.js';
+import { loadGlobe } from '../logic/atlas.js';
+import { lonLatOf, HOME } from '../logic/places-ll.js';
 
 const CH_INK = ['#F2705C', '#F2B632', '#EDB233', '#14A3A8', '#D13F7A', '#7A4FD0'];
 const CH_BG = ['#274BA0', '#2F55B5', '#5E7FB8', '#14A3A8', '#3E1F4E', '#0B1736'];
@@ -65,18 +70,59 @@ export function mountIntro(ctx) {
   return { el, relayout: place, test: { state: () => ({ phase: 'intro', step: i }), rects: () => ({ next: ctx.rect(q('[data-id=next]')), skip: ctx.rect(q('[data-id=skip]')) }) } };
 }
 
+/** What hangs on the wall: each finished chapter's poster first, then the posters she printed. */
+function wallItems(d) {
+  const items = [];
+  CHAPTERS.forEach((c, i) => {
+    if (PUZZLES.filter((p) => p.chapter === c.id && d.done[p.id]).length === 3) items.push({ kind: 'chapter', html: `<span class="pf-art">${CH_ART[i]}</span><span class="pf-cap">${esc(c.name)}</span>` });
+  });
+  for (const po of d.posters.slice().reverse()) items.push({ kind: 'poster', html: posterThumb(po) });
+  return items.slice(0, 6);
+}
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Eighteen bulbs on a string over the wall: one for each letter she has posted, lit. */
+function lightsHtml(d) {
+  const bulbs = PUZZLES.map((p, i) => {
+    const t = (i + 0.5) / PUZZLES.length;
+    const x = 20 + t * 960;
+    const y = 8 + 26 * Math.sin(Math.PI * ((i % 6) + 0.5) / 6) * 0.9 + (Math.floor(i / 6) % 2) * 0;
+    return `<g class="bulb ${d.done[p.id] ? 'lit' : ''}"><path d="M${x} ${y - 6} V${y}" stroke="#14264A" stroke-width="2"/><ellipse cx="${x}" cy="${y + 8}" rx="6" ry="8.5" /></g>`;
+  });
+  const sag = [0, 1, 2].map((k) => `M${20 + k * 320} 8 Q${180 + k * 320} 52 ${340 + k * 320} 8`).join(' ');
+  return `<svg class="lights" viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d="${sag}" fill="none" stroke="#14264A" stroke-width="3"/>${bulbs.join('')}</svg>`;
+}
+
 /** The veranda's furniture, shared by the veranda and the resting scenes: desk, trunk, globe, press and the poster wall. */
 function verandaDecor(ctx, el, go, lift = false) {
   const d = ctx.store.data;
-  const poster = d.posters.slice(-6).reverse();
-  const frames = Array.from({ length: 6 }, (_, i) => `<div class="pframe">${poster[i] ? posterThumb(poster[i]) : '<i class="blank"></i>'}</div>`).join('');
+  const hang = wallItems(d);
+  const frames = hang.map((it, i) => `<div class="pframe ${it.kind}" style="--tilt:${[-1.4, 1, -0.6, 1.2, -1, 0.8][i]}deg">${it.html}</div>`).join('');
+  const labels = d.stickers.filter((x) => x !== 'STELLA').slice(-5);
+  const trunkLabels = labels.map((id, i) => `<span class="tl" style="left:${[4, 46, 22, 58, 34][i]}%;top:${[20, 14, 40, 44, 8][i]}%">${labelHtml(id, 54, { mini: true })}</span>`).join('');
   el.insertAdjacentHTML('afterbegin', `
+    <div class="wall-map" aria-hidden="true"></div>
+    ${lightsHtml(d)}
     <div class="wall-posters">${frames}</div>
     <button type="button" class="thing desk" data-id="letters" aria-label="Letters"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M10 70 H190 V86 H10 Z" fill="#8B5A2B"/><path d="M22 86 V144 M178 86 V144" stroke="#14264A" stroke-width="10"/><g transform="rotate(-6 80 56)"><rect x="40" y="22" width="80" height="50" fill="#FFF8E6" stroke="#14264A" stroke-width="3"/><path d="M40 22 L80 52 L120 22" fill="none" stroke="#14264A" stroke-width="3"/><circle cx="80" cy="52" r="7" fill="#E5472B"/></g><g transform="rotate(7 130 58)"><rect x="96" y="30" width="76" height="44" fill="#FFF8E6" stroke="#14264A" stroke-width="3"/><path d="M96 30 L134 58 L172 30" fill="none" stroke="#14264A" stroke-width="3"/></g></svg><span class="cap">Letters</span></button>
-    <button type="button" class="thing trunk" data-id="trunk" aria-label="Trunk"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M14 40 Q14 14 100 14 Q186 14 186 40 V132 H14 Z" fill="#8B5A2B"/><path d="M14 52 H186" stroke="#14264A" stroke-width="5"/><rect x="86" y="46" width="28" height="24" fill="#F4B731" stroke="#14264A" stroke-width="3"/><rect x="26" y="70" width="40" height="30" rx="4" fill="#FFF8E6" transform="rotate(-6 46 85)"/><circle cx="140" cy="88" r="18" fill="#1D8F94"/><path d="M14 132 H186" stroke="#14264A" stroke-width="8"/></svg><span class="cap">Trunk</span></button>
-    <button type="button" class="thing globe" data-id="globe" aria-label="Globe"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 190 V150 M60 190 H140" stroke="#C98F2D" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="90" r="64" fill="#274BA0" stroke="#14264A" stroke-width="4"/><path d="M62 70 Q80 48 100 60 Q108 80 92 100 Q84 120 70 110 Q54 90 62 70 Z M110 84 Q130 70 142 88 Q140 110 120 118 Q104 106 110 84 Z" fill="#F4B731"/><path d="M36 90 H164 M100 26 V154" stroke="#F6EACB" stroke-width="2" opacity="0.5"/></svg><span class="cap">Globe</span></button>
+    <button type="button" class="thing trunk" data-id="trunk" aria-label="Trunk"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M14 40 Q14 14 100 14 Q186 14 186 40 V132 H14 Z" fill="#8B5A2B"/><path d="M14 52 H186" stroke="#14264A" stroke-width="5"/><rect x="86" y="46" width="28" height="24" fill="#F4B731" stroke="#14264A" stroke-width="3"/><path d="M14 132 H186" stroke="#14264A" stroke-width="8"/></svg><span class="tls">${trunkLabels}</span><span class="cap">Trunk</span></button>
+    <button type="button" class="thing globe" data-id="globe" aria-label="Globe"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 190 V150 M60 190 H140" stroke="#C98F2D" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="90" r="74" fill="none" stroke="#14264A" stroke-width="12"/><circle cx="100" cy="90" r="74" fill="none" stroke="#F4B731" stroke-width="6"/></svg><canvas class="gmini" aria-hidden="true"></canvas><span class="cap">Globe</span></button>
     <button type="button" class="thing press" data-id="press" aria-label="Press"><svg viewBox="0 0 200 150" aria-hidden="true"><rect x="30" y="50" width="140" height="22" fill="#14264A"/><rect x="40" y="72" width="120" height="58" fill="#1D8F94"/><path d="M60 24 H140 V50 H60 Z" fill="#E5472B"/><circle cx="100" cy="37" r="9" fill="#F4B731"/><rect x="48" y="94" width="104" height="30" fill="#FFF8E6"/><path d="M58 104 H130 M58 114 H112" stroke="#14264A" stroke-width="3"/></svg><span class="cap">Press</span></button>`);
   const q = (s) => el.querySelector(s);
+  // a real little globe with her routes on it
+  const gm = q('.gmini');
+  const mini = createGlobe(gm, { land: [], palette: 'hub', rot: [10, 22], idle: 0, interactive: false, reduce: true });
+  loadGlobe().then((g) => { mini.setOpts({ land: g.land }); mini.redraw(); }).catch(() => {});
+  const routes = [];
+  let prev = HOME;
+  for (const id of d.stickers) { const ll = lonLatOf(id, ctx.atlas); if (!ll || id === 'STELLA') continue; routes.push({ a: prev, b: ll, color: '#FFF8E6', lift: 0.1, width: 3 }); prev = ll; }
+  mini.setOpts({ routes });
+  // the wall map: the real continents, in flat cream, behind the posters
+  loadGlobe().then((g) => {
+    const rings = (g.land || []).map((r) => `M${r.map(([lo, la]) => `${(lo + 180).toFixed(1)} ${(90 - la).toFixed(1)}`).join('L')}Z`).join('');
+    const wm = q('.wall-map');
+    if (wm) wm.innerHTML = `<svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice"><path d="${rings}" fill="#F6EACB" opacity="0.3"/></svg>`;
+  }).catch(() => {});
   ctx.bind(q('[data-id=letters]'), () => ctx.go('mailbag'));
   ctx.bind(q('[data-id=trunk]'), () => ctx.go('trunk', go));
   ctx.bind(q('[data-id=globe]'), () => ctx.go('globeroom'));
@@ -105,6 +151,24 @@ function verandaDecor(ctx, el, go, lift = false) {
     const wp = q('.wall-posters');
     const [px, py, pw, ph] = L.portrait ? [L.W * 0.06, L.H * 0.4, L.W * 0.88, L.H * 0.13] : [L.W * 0.04, L.H * 0.52, L.W * 0.92, L.H * 0.14];
     Object.assign(wp.style, { left: `${px}px`, top: `${py}px`, width: `${pw}px`, height: `${ph}px` });
+    // the globe stands in front of the middle of the wall: the frames hang to either side of it
+    const gl = q('.globe').getBoundingClientRect();
+    const st = el.getBoundingClientRect();
+    wp.style.setProperty('--gap', `${Math.round(gl.width * 0.9)}px`);
+    wp.dataset.gap = '1';
+    const gc = q('.gmini');
+    const gs = Math.max(0, Math.min(gl.width, gl.height - 22) * 0.74 * 0.97);
+    Object.assign(gc.style, { width: `${gs}px`, height: `${gs}px`, left: `${(gl.width - gs) / 2}px`, top: `${(gl.height - 22) * 0.45 - gs / 2}px` });
+    mini.redraw();
+    const wmap = q('.wall-map');
+    const [wx0, wy0, ww0, wh0] = L.portrait ? [0, L.H * 0.37, L.W, L.H * 0.2] : [0, L.H * 0.49, L.W, L.H * 0.25];
+    Object.assign(wmap.style, { left: `${wx0}px`, top: `${wy0}px`, width: `${ww0}px`, height: `${wh0}px` });
+    Object.assign(q('.lights').style, { left: '0px', top: '0px', width: `${L.W}px`, height: `${Math.max(46, L.H * 0.075)}px` });
+    // Stella perches on the desk among the letters (landscape) or on top of the press (taller screens), facing the room
+    const dk = q('.desk').getBoundingClientRect();
+    const pr = q('.press').getBoundingClientRect();
+    if (L.portrait) return { cx: pr.left - st.left + pr.width * 0.5, ground: pr.top - st.top + (pr.height - 22) * 0.2, flip: true };
+    return { cx: dk.left - st.left + dk.width * 0.3, ground: dk.top - st.top + (dk.height - 22) * 0.46, flip: false };
   };
 }
 
@@ -124,9 +188,11 @@ export function mountVeranda(ctx, { first = false } = {}) {
   ctx.veil(false);
   ctx.home(false);
   const relayout = (L) => {
-    decor(L);
-    if (!L.portrait) { stand(q('.aud'), L.W * 0.33, L.H * 0.97, L.H * 0.3, 320 / 480); stand(q('.stl'), L.W * 0.7, L.H * 0.665, L.H * 0.25, 460 / 520, 0.985); }
-    else { stand(q('.aud'), L.W * 0.28, L.H * 0.78, L.H * 0.22, 320 / 480); stand(q('.stl'), L.W * 0.5, L.H * 0.815, L.H * 0.2, 460 / 520, 0.985); }
+    const perch = decor(L);
+    const sh = L.H * (L.portrait ? 0.2 : 0.25);
+    if (!L.portrait) stand(q('.aud'), L.W * 0.33, L.H * 0.97, L.H * 0.3, 320 / 480); else stand(q('.aud'), L.W * 0.28, L.H * 0.78, L.H * 0.22, 320 / 480);
+    stand(q('.stl'), perch.cx, perch.ground, sh, 460 / 520, 0.985);
+    q('.stl').classList.toggle('flip', perch.flip);
   };
   relayout(ctx.layout);
   if (first && !d.stickers.includes('STELLA')) {
@@ -215,14 +281,21 @@ export function mountChapter(ctx, { chapter = 1, justDone = null, rest = false }
   return { el, relayout, destroy: () => timers.forEach(clearTimeout), test: { state: () => ({ phase: 'chapter', chapter }), rects: () => ({ letters: Object.fromEntries(ps.map((p) => [p.id, ctx.rect(q(`[data-id="letters.${p.id}"]`))])), back: ctx.rect(q('[data-id=back]')) }) } };
 }
 
-/** A resting scene: the veranda at the chapter's hour, three equal tickets, nothing starts by itself. */
+/** A resting scene: the veranda at the chapter's hour with this chapter's poster hung where the window was, three equal tickets, nothing starts by itself. */
 export function mountRest(ctx, { chapter = 1, ending = false }) {
+  const c = CHAPTERS[chapter - 1];
   const el = document.createElement('div');
   el.className = 'rest';
   el.innerHTML = `<div class="fig stl"></div><div class="fig aud"></div>
-    <div class="rest-tickets">${ticket({ word: 'Stay and look', icon: 'eye', id: 'stay' })}${ticket({ word: 'Next chapter', icon: 'next', id: 'next' })}${ticket({ word: 'Free play', icon: 'press', id: 'free' })}</div>`;
+    <div class="rest-tickets">${ticket({ word: 'Stay and look', icon: 'eye', id: 'stay' })}${ticket({ word: 'Next chapter', icon: 'next', id: 'next' })}${ticket({ word: 'Free play', icon: 'press', id: 'free' })}</div>
+    <div class="rest-more" hidden>${ticket({ word: 'Choose', icon: 'next', id: 'choose', ink: 'teal' })}</div>`;
   const q = (s) => el.querySelector(s);
+  const timers = [];
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
   const decor = verandaDecor(ctx, el, { from: 'rest', chapter }, true);
+  if (!ending) {
+    el.insertAdjacentHTML('afterbegin', `<div class="rest-poster"><div class="rp-art">${CH_ART[chapter - 1]}</div><div class="rp-plaque"><b>${ctx.esc(c.name)}</b><span class="rp-line"></span></div></div>`);
+  }
   q('.stl').innerHTML = stella('idle');
   q('.aud').innerHTML = audrey('idle');
   ctx.scene('veranda', { hour: chapter });
@@ -233,23 +306,37 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   ctx.store.data.chapter = chapter;
   ctx.store.data.puzzle = null;
   ctx.save();
-  ctx.bind(q('[data-id=stay]'), () => ctx.go('trunk', { from: 'rest', chapter }));
+  // "Stay and look" clears the tickets away so the scene is all there is; one small ticket brings them back
+  ctx.bind(q('[data-id=stay]'), () => { q('.rest-tickets').hidden = true; q('.rest-more').hidden = false; });
+  ctx.bind(q('[data-id=choose]'), () => { q('.rest-tickets').hidden = false; q('.rest-more').hidden = true; });
   ctx.bind(q('[data-id=next]'), () => ctx.go(chapter >= 6 ? 'mailbag' : 'chapter', { chapter: Math.min(6, chapter + 1) }));
   ctx.bind(q('[data-id=free]'), () => ctx.go('press'));
   const relayout = (L) => {
-    decor(L);
-    stand(q('.aud'), L.W * 0.3, L.H * (L.portrait ? 0.78 : 0.9), L.H * (L.portrait ? 0.22 : 0.28), 320 / 480);
-    stand(q('.stl'), L.portrait ? L.W * 0.5 : L.W * 0.7, L.portrait ? L.H * 0.715 : L.H * 0.665, L.H * (L.portrait ? 0.2 : 0.25), 460 / 520, 0.985);
+    const perch = decor(L);
+    stand(q('.aud'), L.W * (L.narrow ? 0.35 : 0.3), L.H * (L.narrow ? 0.8 : L.portrait ? 0.78 : 0.82), L.H * (L.narrow ? 0.2 : L.portrait ? 0.22 : 0.28), 320 / 480);
+    stand(q('.stl'), perch.cx, perch.ground, L.H * (L.portrait ? 0.2 : 0.25), 460 / 520, 0.985);
+    q('.stl').classList.toggle('flip', perch.flip);
+    const rp = q('.rest-poster');
+    if (rp) {
+      const [wx, wy, ww, wh] = verandaAnchors(L.W, L.H, L.portrait).win;
+      Object.assign(rp.style, { left: `${wx}px`, top: `${wy}px`, width: `${ww}px`, height: `${wh}px` });
+    }
+    Object.assign(q('.rest-more').style, { left: '50%', bottom: `${Math.max(16, L.H * 0.03)}px`, transform: 'translateX(-50%)' });
   };
   relayout(ctx.layout);
   const lines = ending ? ENDING.map((e) => e.line) : [CHAPTER_REST[chapter]];
   if (ending) {
     const five = ['leif', 'haru', 'jack', 'pilar', 'zawadi'];
     el.insertAdjacentHTML('afterbegin', `<div class="end-windows">${five.map((k) => `<div class="end-win" data-kid="${k}"><span class="ew-face">${portrait(KIDS[k].look)}</span><span class="ew-hi">${ctx.esc(KIDS[k].hello[0])}</span></div>`).join('')}</div>`);
-    five.forEach((k, i) => setTimeout(() => { const w = el.querySelector(`[data-kid=${k}]`); if (!w) return; w.classList.add('lit'); ctx.sfx.bell(); ctx.speakText(KIDS[k].hello[0]); }, 1200 + i * 1500));
+    five.forEach((k, i) => later(() => { const w = el.querySelector(`[data-kid=${k}]`); if (!w) return; w.classList.add('lit'); ctx.sfx.bell(); ctx.speakText(KIDS[k].hello[0]); }, 1200 + i * 1500));
   }
   let k = 0;
-  const speak = () => { ctx.say(lines[k], { who: ENDING[k]?.who === 'narrator' && ending ? 'narrator' : 'stella', at: { x: ctx.layout.W * 0.08, y: ctx.layout.H * 0.12, w: ctx.layout.W * 0.84 }, hold: true }); k += 1; if (k < lines.length) setTimeout(speak, 4200); };
-  setTimeout(speak, ending ? 9000 : 700);
-  return { el, relayout, test: { state: () => ({ phase: 'rest', chapter }), rects: () => ({ stay: ctx.rect(q('[data-id=stay]')), next: ctx.rect(q('[data-id=next]')), free: ctx.rect(q('[data-id=free]')) }) } };
+  const speak = () => {
+    if (ending) ctx.say(lines[k], { who: ENDING[k]?.who === 'narrator' ? 'narrator' : 'stella', at: { x: ctx.layout.W * 0.08, y: ctx.layout.H * 0.12, w: ctx.layout.W * 0.84 }, hold: true });
+    else { const ln = q('.rp-line'); if (ln) ln.textContent = lines[k]; ctx.speakText(lines[k]); }
+    k += 1;
+    if (k < lines.length) later(speak, 4200);
+  };
+  later(speak, ending ? 9000 : 500);
+  return { el, relayout, destroy: () => timers.forEach(clearTimeout), test: { state: () => ({ phase: 'rest', chapter }), rects: () => ({ stay: ctx.rect(q('[data-id=stay]')), next: ctx.rect(q('[data-id=next]')), free: ctx.rect(q('[data-id=free]')) }) } };
 }

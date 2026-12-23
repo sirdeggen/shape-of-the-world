@@ -202,13 +202,32 @@
 .intro, .veranda, .mailbag, .chapter-table, .rest, .dialog-view { position: absolute; inset: 0; }
 .intro-tag { position: absolute; z-index: 8; min-height: 64px; }
 .intro-tickets { position: absolute; display: flex; gap: calc(var(--u) * 16); z-index: 9; }
-.veranda-top { position: absolute; left: calc(max(72px, var(--u) * 76) + 28px); top: 12px; }
+.veranda-top { z-index: 9; position: absolute; left: calc(max(72px, var(--u) * 76) + 28px); top: 12px; }
 .thing { position: absolute; display: block; z-index: 8; }
 .thing svg { position: absolute; inset: 0 0 22px 0; width: 100%; height: calc(100% - 22px); }
 .thing .cap { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); background: var(--navy); color: var(--paper-white); padding: 2px 14px 0; font-family: 'League Gothic', Impact, sans-serif; font-size: max(22px, calc(var(--u) * 26)); letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; }
 .thing:active svg { transform: translateY(3px); }
 .wall-posters { position: absolute; display: flex; gap: 2%; justify-content: center; align-items: flex-end; z-index: 4; }
-.pframe { flex: 1; height: 100%; max-width: 15%; background: var(--paper-white); border: 4px solid var(--navy); box-shadow: 4px 5px 0 rgba(20, 38, 74, 0.35); display: grid; place-items: center; overflow: hidden; padding: 3px; }
+.wall-posters[data-gap] .pframe:nth-child(3) { margin-right: var(--gap); }
+.wall-map { position: absolute; z-index: 2; pointer-events: none; }
+.wall-map svg { width: 100%; height: 100%; display: block; }
+.lights { position: absolute; z-index: 3; pointer-events: none; overflow: visible; }
+.lights .bulb ellipse { fill: #3a4a78; stroke: #14264A; stroke-width: 2; }
+.lights .bulb.lit ellipse { fill: #FFD23F; filter: none; }
+.lights .bulb.lit { animation: glow 4s ease-in-out infinite; }
+.lights .bulb:nth-child(3n) { animation-delay: -1.3s; } .lights .bulb:nth-child(3n+1) { animation-delay: -2.6s; }
+@keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.78; } }
+@media (prefers-reduced-motion: reduce) { .lights .bulb.lit { animation: none; } }
+.pframe { flex: 1; height: 100%; max-width: 15%; background: var(--paper-white); border: 4px solid var(--navy); box-shadow: 4px 5px 0 rgba(20, 38, 74, 0.35); display: grid; place-items: center; overflow: hidden; padding: 3px; transform: rotate(var(--tilt, 0deg)); position: relative; }
+.pframe.chapter { padding: 0; }
+.pframe .pf-art { display: block; width: 100%; height: 100%; }
+.pframe .pf-art svg { width: 100%; height: 100%; display: block; }
+.pframe .pf-cap { position: absolute; left: 0; right: 0; bottom: 0; background: var(--navy); color: var(--paper-white); font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; font-size: 15px; line-height: 1.2; text-align: center; padding: 1px 2px 0; }
+.thing.trunk .tls { position: absolute; left: 12%; top: 24%; width: 76%; height: 62%; display: block; pointer-events: none; }
+.thing.trunk .tl { position: absolute; display: block; width: 34%; aspect-ratio: 1; }
+.lbl.mini .lbl-em { left: 14%; top: 12%; width: 72%; height: 66%; }
+.thing.trunk .tl .lbl { width: 100% !important; height: 100% !important; }
+.thing .gmini { position: absolute; display: block; pointer-events: none; }
 .pframe svg { width: 100%; height: 100%; }
 .pframe .blank { width: 20px; height: 20px; background: var(--gold); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0.6; }
 .mb-title { position: absolute; display: none; }
@@ -553,3 +572,16 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 .narrow .chapter-table .env { max-width: none; width: 100%; flex: 1; aspect-ratio: auto; max-height: 130px; }
 .narrow .chapter-table .env .env-t { padding-top: 0; font-size: 22px; }
 .narrow .chapter-table .env .env-n { font-size: 52px; }
+
+.fig.flip { transform: scaleX(-1); }
+.narrow .pframe .pf-cap { display: none; }
+.narrow .wall-posters { gap: 1.5%; }
+.narrow .wall-posters[data-gap] .pframe:nth-child(3) { margin-right: var(--gap); }
+
+.rest-poster { position: absolute; z-index: 3; background: var(--navy); border: 8px solid var(--navy); box-shadow: 6px 8px 0 rgba(20, 38, 74, 0.4); display: flex; flex-direction: column; }
+.rest-poster .rp-art { flex: 1; min-height: 0; background: #14264A; }
+.rest-poster .rp-art svg { width: 100%; height: 100%; display: block; }
+.rest-poster .rp-plaque { background: var(--paper); border-top: 6px solid var(--gold); padding: 6px 14px 8px; text-align: center; color: var(--navy); }
+.rest-poster .rp-plaque b { display: block; font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: max(26px, calc(var(--u) * 32)); font-weight: 400; color: var(--verm); line-height: 1.1; }
+.rest-poster .rp-line { display: block; font-weight: 700; font-size: max(20px, calc(var(--u) * 24)); line-height: 1.2; min-height: 2.4em; }
+.rest-more { position: absolute; z-index: 10; }

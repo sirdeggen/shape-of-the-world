@@ -22,7 +22,7 @@ let labelSeq = 0;
  * One luggage label as an HTML string: a flat ink shape, the picture on top, the name on a navy band underneath
  * (League Gothic, one or two lines), and a small badge for what it is. Nothing is printed over anything else.
  */
-export function labelHtml(id, size = 96) {
+export function labelHtml(id, size = 96, { mini = false } = {}) {
   const h = hashSeed(id);
   const shape = SHAPES[h % SHAPES.length];
   const [a, b] = INK_PAIRS[(h >>> 3) % 6];
@@ -31,7 +31,7 @@ export function labelHtml(id, size = 96) {
   const clip = `lbl-clip-${labelSeq += 1}`;
   const long = name.length > 9 && name.includes(' ');
   const fs = Math.max(15, Math.round(size * (long ? 0.15 : name.length > 7 ? 0.19 : 0.23)));
-  return `<span class="lbl" data-label="${id}" style="--rot:${rot}deg;width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" class="lbl-bg" aria-hidden="true"><defs><clipPath id="${clip}"><path d="${SHAPE_PATH[shape]}"/></clipPath></defs><path d="${SHAPE_PATH[shape]}" fill="#14264A" opacity="0.32" transform="translate(4 5)"/><path d="${SHAPE_PATH[shape]}" fill="#FFF8E6"/><g clip-path="url(#${clip})"><rect x="0" y="0" width="100" height="58" fill="${a}" opacity="0.3"/><rect x="0" y="58" width="100" height="30" fill="#14264A"/><rect x="0" y="88" width="100" height="12" fill="${b}"/></g><path d="${SHAPE_PATH[shape]}" fill="none" stroke="#14264A" stroke-width="3"/>${shape === 'tag' ? '<circle cx="50" cy="15" r="5" fill="#14264A"/>' : ''}</svg><span class="lbl-em">${emblem(id, a, b)}</span><span class="lbl-kind" title="${kindWord(id)}">${kindGlyph(id)}</span><span class="lbl-name" style="font-size:${fs}px">${name}</span></span>`;
+  return `<span class="lbl ${mini ? 'mini' : ''}" data-label="${id}" style="--rot:${rot}deg;width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" class="lbl-bg" aria-hidden="true"><defs><clipPath id="${clip}"><path d="${SHAPE_PATH[shape]}"/></clipPath></defs><path d="${SHAPE_PATH[shape]}" fill="#14264A" opacity="0.32" transform="translate(4 5)"/><path d="${SHAPE_PATH[shape]}" fill="#FFF8E6"/><g clip-path="url(#${clip})"><rect x="0" y="0" width="100" height="58" fill="${a}" opacity="0.3"/>${mini ? '' : '<rect x="0" y="58" width="100" height="30" fill="#14264A"/>'}<rect x="0" y="88" width="100" height="12" fill="${b}"/></g><path d="${SHAPE_PATH[shape]}" fill="none" stroke="#14264A" stroke-width="3"/>${shape === 'tag' ? '<circle cx="50" cy="15" r="5" fill="#14264A"/>' : ''}</svg><span class="lbl-em">${emblem(id, a, b)}</span>${mini ? '' : `<span class="lbl-kind" title="${kindWord(id)}">${kindGlyph(id)}</span><span class="lbl-name" style="font-size:${fs}px">${name}</span>`}</span>`;
 }
 
 /** The trunk: every door she found, as a luggage label. Tap one for its postcard. */
