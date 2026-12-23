@@ -52,7 +52,7 @@ export function posterSvg(po, { width = 300 } = {}) {
     if (it.k === 'shape') {
       if (!sh) return `<circle cx="${x}" cy="${y}" r="${60 * it.s}" fill="${c2}"/>`;
       const [bx, by, bw, bh] = sh.b;
-      const k = (170 / Math.max(bw, bh)) * it.s;
+      const k = (196 / Math.max(bw, bh)) * it.s;
       return `<g transform="translate(${x} ${y}) rotate(${it.r}) scale(${k}) translate(${-(bx + bw / 2)} ${-(by + bh / 2)})"><path d="${sh.d}" fill="${navy}" opacity="0.3" transform="translate(${5 / k} ${7 / k})"/><path d="${sh.d}" fill="${c2}"/><path d="${sh.d}" fill="none" stroke="${navy}" stroke-width="${1.4 / k}" stroke-linejoin="round"/></g>`;
     }
     const col = [gold, c3, c4, navy][i % 4];
@@ -63,7 +63,7 @@ export function posterSvg(po, { width = 300 } = {}) {
   const fsPx = Math.min(Math.min(40, 300 / Math.max(6, hl.length) * 1.75) * 1.5, 236 / (hl.length * 0.47));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="${width}" height="${width * 4 / 3}" class="poster-svg" role="img" aria-label="${hl}">
     <rect width="300" height="400" fill="${paper}"/><rect x="8" y="8" width="284" height="384" fill="none" stroke="${navy}" stroke-width="3"/>
-    <rect x="16" y="16" width="268" height="250" fill="${c4}" opacity="0.28"/><circle cx="214" cy="84" r="34" fill="${gold}"/><path d="M16 214 H284 V266 H16 Z" fill="${c3}" opacity="0.85"/>
+    <defs><pattern id="pd" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.3" fill="${navy}" opacity="0.28"/></pattern></defs><rect x="16" y="16" width="268" height="250" fill="${c4}"/><rect x="16" y="16" width="268" height="250" fill="url(#pd)"/><circle cx="214" cy="84" r="34" fill="${gold}"/><path d="M16 214 H284 V266 H16 Z" fill="${c3}" opacity="0.85"/>
     ${[0, 1, 2, 3].map((i) => `<path d="M${16 + i * 4} ${226 + i * 11} q10 -9 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="${paper}" stroke-width="2.4"/>`).join('')}
     ${items}
     <rect x="16" y="278" width="268" height="96" fill="${navy}"/><text x="150" y="${338}" text-anchor="middle" font-family="League Gothic, Impact, sans-serif" font-size="${fsPx}" fill="#FFF8E6" letter-spacing="2">${hl}</text>

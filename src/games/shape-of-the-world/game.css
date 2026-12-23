@@ -692,3 +692,13 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 
 .gpin::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
 .glayer .leaders { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; }
+
+/* press: the item controls are four square tools in one row, the pager has its own row, the panel stops above the action row */
+.ppanel { overflow: hidden; display: flex; flex-direction: column; }
+.ppanel .pager { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+.ppanel .pager .ticket { min-width: 0; }
+.ppanel .pitem { display: flex; gap: 12px; justify-content: space-between; margin-top: auto; padding-top: 8px; flex-wrap: nowrap; }
+.ppanel .pitem .tool.it, .pactions .tool.it { width: max(84px, calc(var(--u) * 88)); height: max(84px, calc(var(--u) * 88)); flex: none; }
+.pactions { align-items: flex-end; flex-wrap: nowrap; gap: 14px; }
+.ppanel .pgrid, .ppanel .pinks, .ppanel .pwords { flex: 1; min-height: 0; overflow: hidden; align-content: start; }
+.narrow .ppanel .pitem .tool.it, .narrow .pactions .tool.it { width: 72px; height: 72px; }

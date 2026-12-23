@@ -24,6 +24,8 @@ const I = {
   begin: '<path d="M9 4 L27 16 L9 28 Z" fill="currentColor"/>',
   eye: '<path d="M2 16 Q16 3 30 16 Q16 29 2 16 Z" fill="currentColor"/><circle cx="16" cy="16" r="5" fill="#14264A"/>',
   ask: '<path d="M4 6 H28 V21 H15 L8 28 V21 H4 Z" fill="currentColor"/><path d="M13 11 Q13 8 16 8 Q19 8 19 11 Q19 13 16 14 V16 M16 17.5 V19" fill="none" stroke="#14264A" stroke-width="2.2" stroke-linecap="round"/>',
+  plus: '<path d="M16 5 V27 M5 16 H27" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+  minus: '<path d="M5 16 H27" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
   more: '<circle cx="8" cy="16" r="3.4" fill="currentColor"/><circle cx="16" cy="16" r="3.4" fill="currentColor"/><circle cx="24" cy="16" r="3.4" fill="currentColor"/>',
   moon: '<path d="M22 4 A13 13 0 1 0 28 22 A10 10 0 0 1 22 4 Z" fill="currentColor"/>',
   door: '<path d="M7 28 V12 Q7 4 16 4 Q25 4 25 12 V28 Z" fill="currentColor"/><circle cx="21" cy="18" r="2" fill="#14264A"/>',

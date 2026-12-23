@@ -40,20 +40,24 @@ export function mountPress(ctx) {
   ctx.bind(q('[data-id=back]'), () => ctx.go('veranda'));
 
   const snap = () => undo.push(JSON.stringify(po));
-  const render = () => {
-    d.pressDraft = JSON.parse(JSON.stringify(po));
-    ctx.save();
+  /** The poster itself (and the ring round the chosen item). A drag redraws only this, once per frame. */
+  const renderPaper = () => {
     q('.paper').innerHTML = posterSvg(po, { width: 300 });
     const svg = q('.paper svg');
     svg.style.width = '100%'; svg.style.height = '100%';
     const it = po.items[sel];
     if (it) svg.insertAdjacentHTML('beforeend', `<circle cx="${it.x * 300}" cy="${it.y * 330}" r="${Math.max(24, 38 * it.s)}" fill="none" stroke="#F4B731" stroke-width="3" stroke-dasharray="6 5"/>`);
+  };
+  const render = () => {
+    d.pressDraft = JSON.parse(JSON.stringify(po));
+    ctx.save();
+    renderPaper();
     renderPanel();
   };
   const toolbar = () => {
     q('.ptools').innerHTML = [['shape', 'Shape', 'shape'], ['inks', 'Inks', 'ink'], ['stamps', 'Stamps', 'stamp'], ['words', 'Words', 'words']].map(([id, w, ic]) => tool({ word: w, icon: ic, id: `tool.${id}`, ink: tab === id ? 'vermilion' : 'navy' })).join('');
     q('.ptools').querySelectorAll('.tool').forEach((b, i) => ctx.bind(b, () => { tab = ['shape', 'inks', 'stamps', 'words'][i]; toolbar(); renderPanel(); }));
-    q('.pactions').innerHTML = `${ticket({ word: 'Take back', icon: 'undo', id: 'undo', cls: 'sm' })}${ticket({ word: 'Posters', icon: 'page', id: 'posters', ink: 'teal', cls: 'sm' })}${ticket({ word: 'Print', icon: 'print', id: 'print', ink: 'vermilion', main: true })}`;
+    q('.pactions').innerHTML = `${tool({ word: 'Take back', icon: 'undo', id: 'undo', ink: 'navy', cls: 'it' })}${tool({ word: 'Posters', icon: 'page', id: 'posters', ink: 'teal', cls: 'it' })}${ticket({ word: 'Print', icon: 'print', id: 'print', ink: 'vermilion', main: true })}`;
     ctx.bind(q('[data-id=undo]'), () => { const s = undo.pop(); if (s) { po = JSON.parse(s); sel = Math.min(sel, po.items.length - 1); render(); ctx.sfx.pluck(); } });
     ctx.bind(q('[data-id=posters]'), () => openDrawer(false));
     ctx.bind(q('[data-id=print]'), doPrint);
@@ -77,7 +81,7 @@ export function mountPress(ctx) {
       html = `<div class="pwords">${HEADLINES.map((h, i) => `<button type="button" class="pword ${po.head === i ? 'sel' : ''}" data-id="word.${i}">${ctx.esc(h.replace('{NAME}', PLACE[po.place].name.toUpperCase()))}</button>`).join('')}</div>`;
     }
     const it = po.items[sel];
-    html += `<div class="pitem">${pager}${ticket({ word: 'Bigger', icon: 'more', id: 'big', cls: 'sm' })}${ticket({ word: 'Smaller', icon: 'more', id: 'small', cls: 'sm' })}${ticket({ word: 'Turn', icon: 'undo', id: 'turn', cls: 'sm' })}${ticket({ word: 'Remove', icon: 'bin', id: 'bin', cls: 'sm', ink: 'teal' })}</div>`;
+    html += `${pager ? `<div class="pager">${pager}</div>` : ''}<div class="pitem">${tool({ word: 'Bigger', icon: 'plus', id: 'big', ink: 'navy', cls: 'it' })}${tool({ word: 'Smaller', icon: 'minus', id: 'small', ink: 'navy', cls: 'it' })}${tool({ word: 'Turn', icon: 'undo', id: 'turn', ink: 'navy', cls: 'it' })}${tool({ word: 'Remove', icon: 'bin', id: 'bin', ink: 'teal', cls: 'it' })}</div>`;
     box.innerHTML = html;
     box.querySelectorAll('[data-id^="shape."]').forEach((b) => ctx.bind(b, () => { snap(); po.place = b.dataset.id.slice(6); ctx.sfx.pluck(); render(); }));
     box.querySelectorAll('[data-id^="ink."]').forEach((b) => ctx.bind(b, () => { snap(); po.ink = b.dataset.id.slice(4); render(); }));
@@ -95,23 +99,25 @@ export function mountPress(ctx) {
 
   // moving things on the poster
   let drag = null;
+  let dragFrame = 0;
   q('.paper').addEventListener('pointerdown', (e) => {
     const r = q('.paper').getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * 300;
     const py = ((e.clientY - r.top) / r.height) * 400;
     let best = -1; let bd = 1e9;
     po.items.forEach((it, i) => { const dd = Math.hypot(it.x * 300 - px, it.y * 330 - py) - (it.k === 'shape' ? 60 * it.s : 24 * it.s); if (dd < bd) { bd = dd; best = i; } });
-    if (best >= 0 && bd < 28) { sel = best; snap(); drag = { id: e.pointerId, i: best }; q('.paper').setPointerCapture(e.pointerId); ctx.sfx.pluck(); render(); }
+    if (best >= 0 && bd < 28) { sel = best; snap(); drag = { id: e.pointerId, i: best }; q('.paper').setPointerCapture(e.pointerId); ctx.sfx.pluck(); renderPaper(); }
   });
   q('.paper').addEventListener('pointermove', (e) => {
     if (!drag || drag.id !== e.pointerId) return;
     const r = q('.paper').getBoundingClientRect();
     const it = po.items[drag.i];
     it.x = Math.max(0.05, Math.min(0.95, ((e.clientX - r.left) / r.width * 300) / 300));
-    it.y = Math.max(0.05, Math.min(0.9, ((e.clientY - r.top) / r.height * 400) / 330));
-    render();
+    // the shape's centre never slides down under the headline band
+    it.y = Math.max(0.05, Math.min(it.k === 'shape' ? 0.7 : 0.9, ((e.clientY - r.top) / r.height * 400) / 330));
+    if (!dragFrame) dragFrame = requestAnimationFrame(() => { dragFrame = 0; renderPaper(); });
   });
-  const up = () => { drag = null; };
+  const up = () => { if (drag) { drag = null; cancelAnimationFrame(dragFrame); dragFrame = 0; render(); } };
   q('.paper').addEventListener('pointerup', up);
   q('.paper').addEventListener('pointercancel', up);
 
@@ -152,12 +158,12 @@ export function mountPress(ctx) {
     const tl = q('.ptools'); const pn = q('.ppanel'); const ac = q('.pactions');
     if (L.portrait) {
       Object.assign(tl.style, { left: '12px', right: '12px', top: `${L.hdr.h + ph + 44}px` });
-      Object.assign(pn.style, { left: '12px', right: '12px', top: `${L.hdr.h + ph + 44 + Math.max(80, 92 * L.u) + 12}px` });
+      Object.assign(pn.style, { left: '12px', right: '12px', top: `${L.hdr.h + ph + 44 + Math.max(80, 92 * L.u) + 12}px`, bottom: `${10 + Math.max(84, 84 * L.u) + 12}px` });
       Object.assign(ac.style, { left: '12px', right: '12px', bottom: '10px', justifyContent: 'center' });
     } else {
       const x = L.W * 0.14 + pw + 54;
       Object.assign(tl.style, { left: `${x}px`, right: '14px', top: `${L.H * 0.11}px` });
-      Object.assign(pn.style, { left: `${x}px`, right: '14px', top: `${L.H * 0.11 + Math.max(80, 92 * L.u) + 14}px` });
+      Object.assign(pn.style, { left: `${x}px`, right: '14px', top: `${L.H * 0.11 + Math.max(80, 92 * L.u) + 14}px`, bottom: `${14 + Math.max(84, 84 * L.u) + 14}px` });
       Object.assign(ac.style, { left: `${x}px`, right: '14px', bottom: '14px', justifyContent: 'flex-start' });
     }
     stand(q('.aud'), L.portrait ? L.W * 0.1 : L.W * 0.08, L.H * 0.99, L.H * (L.portrait ? 0.16 : 0.34), 320 / 480);
