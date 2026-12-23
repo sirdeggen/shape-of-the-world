@@ -1,0 +1,397 @@
+import { GEO } from '../../content/puzzles.js';
+import { PLACE } from '../../content/places.js';
+import { STAMP_LINES, ANTARCTICA_MORE, NOTES, POST_LINES, HINT } from '../../content/story.js';
+import { loadAtlas } from '../../logic/atlas.js';
+import { regionFrame, boxCenter } from '../../logic/placing.js';
+import { rng, hashSeed } from '../paint-shared.js';
+import { ticket } from '../../art/ui.js';
+
+/** Ink of each continent's plate (every continent keeps its colour in every picture). */
+export const CONT_INK = { AFRICA: '#F4B731', ASIA: '#F2705C', EUROPE: '#1D8F94', 'N-AMERICA': '#274BA0', 'S-AMERICA': '#E5472B', OCEANIA: '#9AAE35', ANTARCTICA: '#FFF8E6' };
+const SHADE = (c) => ({ '#F4B731': '#C98F2D', '#F2705C': '#C4503F', '#1D8F94': '#146A6F', '#274BA0': '#1B3478', '#E5472B': '#B33520', '#9AAE35': '#74852A', '#FFF8E6': '#C9D6E8' }[c] || '#14264A');
+const NS = 'http://www.w3.org/2000/svg';
+
+/** The Puzzle Map: seven continents cut as an inlay, then the five oceans (design 3.4). */
+export function createInlay(ctx, play, saved) {
+  const p = play.puzzle;
+  const { hand } = play;
+  const state = { seated: saved?.seated?.length || saved ? [...saved.seated] : [...p.seated], oceans: saved?.oceans ? [...saved.oceans] : [], pangaea: Boolean(saved?.pangaea) };
+  if (!saved) state.seated = [...p.seated];
+  const mine = new Set(); // pieces she seated in this sitting (they print labels)
+  let atlas = null;
+  let svg = null;
+  let frame = null;
+  let scale = 1;
+  let phase2 = false;
+  let missed = false;
+  const holes = new Map();
+  const plates = new Map();
+  const items = new Map(); // tray elements by id
+  const order = (() => { const r = rng(hashSeed(p.id)); return [...p.tray].map((v) => [r(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); })();
+  const allOceans = p.oceans || [];
+
+  const shapeOf = (id) => atlas.continents.shapes[GEO[id]];
+  const seatedAll = () => state.seated.length === 7;
+  const oceansDone = () => !allOceans.length || state.oceans.length === allOceans.length;
+  const solved = () => seatedAll() && oceansDone();
+
+  function pxPerUnit() {
+    const r = svg.getBoundingClientRect();
+    return r.width / frame[2];
+  }
+  function toUnits(clientX, clientY) {
+    const pt = svg.createSVGPoint();
+    pt.x = clientX; pt.y = clientY;
+    const m = svg.getScreenCTM().inverse();
+    const q = pt.matrixTransform(m);
+    return [q.x, q.y];
+  }
+  function fromUnits(x, y) {
+    const pt = svg.createSVGPoint();
+    pt.x = x; pt.y = y;
+    const q = pt.matrixTransform(svg.getScreenCTM());
+    return [q.x, q.y];
+  }
+
+  function build() {
+    const inner = play.boardEl;
+    inner.innerHTML = '';
+    const r = inner.getBoundingClientRect();
+    const aspect = Math.max(0.5, (r.width || 640) / (r.height || 440));
+    frame = regionFrame(p.tray.concat(p.seated).map((id) => shapeOf(id).b), atlas.continents.vb, { aspect, pad: 0.04 });
+    // widen the frame to the board aspect (sea extends past the map)
+    const vb = atlas.continents.vb;
+    svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'map');
+    svg.setAttribute('viewBox', frame.join(' '));
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'A poster map of the seven continents, cut as a puzzle');
+    const [fx, fy, fw, fh] = frame;
+    svg.innerHTML = `<defs>
+      <pattern id="seadots-${p.id}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.25" fill="#274BA0" opacity="0.38"/></pattern>
+      <pattern id="hatch-${p.id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F6EACB" opacity="0.25"/><rect width="3" height="7" fill="#14264A"/></pattern>
+    </defs>
+    <rect x="${fx - 200}" y="${fy - 200}" width="${fw + 400}" height="${fh + 400}" fill="#BBD9DD"/>
+    <rect x="${fx - 200}" y="${fy - 200}" width="${fw + 400}" height="${fh + 400}" fill="url(#seadots-${p.id})"/>
+    <g class="holes"></g><g class="plates"></g><g class="oceans"></g><g class="miss"></g>`;
+    inner.append(svg);
+    const hg = svg.querySelector('.holes');
+    for (const id of [...p.tray, ...p.seated]) {
+      const s = shapeOf(id);
+      const path = document.createElementNS(NS, 'path');
+      path.setAttribute('d', s.d);
+      path.setAttribute('class', `hole ${p.outline}`);
+      path.dataset.id = id;
+      hg.append(path);
+      holes.set(id, path);
+    }
+    for (const id of state.seated) seat(id, true);
+    for (const o of state.oceans) drawOcean(o, true);
+    scale = pxPerUnit();
+    styleHoles();
+    buildTray();
+  }
+
+  function styleHoles() {
+    const px = (v) => v / scale;
+    for (const [id, path] of holes) {
+      const faint = p.outline === 'faint';
+      path.setAttribute('fill', '#F6EACB');
+      path.setAttribute('stroke', '#14264A');
+      path.setAttribute('stroke-width', px(faint ? 1.6 : 2.4));
+      if (faint) path.setAttribute('stroke-dasharray', `${px(2)} ${px(5)}`);
+      path.style.display = state.seated.includes(id) ? 'none' : '';
+    }
+  }
+
+  function plateGroup(id, dx = 0, dy = 0) {
+    const s = shapeOf(id);
+    const ink = CONT_INK[id];
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'plate');
+    g.dataset.id = id;
+    const k = 1 / scale;
+    g.innerHTML = `<path d="${s.d}" fill="#14264A" opacity="0.3" transform="translate(${6 * k} ${8 * k})"/>
+      <path d="${s.d}" fill="${SHADE(ink)}" transform="translate(${3 * k} ${4.5 * k})"/>
+      <path d="${s.d}" fill="${ink}"/>
+      <path class="key" d="${s.d}" fill="none" stroke="#14264A" stroke-width="${1.1 * k}" stroke-linejoin="round"/>`;
+    return g;
+  }
+
+  function nameRibbon(id, text, [cx, cy]) {
+    const k = 1 / scale;
+    const fs = 21 * k;
+    const w = (text.length * 0.5 * 21 + 30) * k;
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'ribbon-name');
+    g.innerHTML = `<rect x="${cx - w / 2}" y="${cy - fs * 0.9}" width="${w}" height="${fs * 1.8}" fill="#14264A"/><path d="M${cx - w / 2} ${cy - fs * 0.9} l${-8 * k} ${fs * 0.9} l${8 * k} ${fs * 0.9} Z M${cx + w / 2} ${cy - fs * 0.9} l${8 * k} ${fs * 0.9} l${-8 * k} ${fs * 0.9} Z" fill="#14264A"/><text x="${cx}" y="${cy + fs * 0.34}" text-anchor="middle" font-family="League Gothic, Impact, sans-serif" font-size="${fs}" fill="#FFF8E6" letter-spacing="${k}">${text.toUpperCase()}</text>`;
+    return g;
+  }
+
+  function seat(id, quiet = false) {
+    const g = plateGroup(id);
+    svg.querySelector('.plates').append(g);
+    plates.set(id, g);
+    holes.get(id).style.display = 'none';
+    const s = shapeOf(id);
+    const showName = p.names !== 'on-tray' || mine.has(id) || true;
+    if (showName) {
+      const c = boxCenter(s.b);
+      const c2 = id === 'ANTARCTICA' ? [c[0], c[1] - 4] : c;
+      const nm = nameRibbon(id, PLACE[id].name, c2);
+      g.append(nm);
+      if (p.names === 'after-seat' || p.names === 'on-tray') nm.style.opacity = quiet ? 1 : 1;
+    }
+    if (!quiet) {
+      g.classList.add('seating');
+      setTimeout(() => g.classList.remove('seating'), 400);
+    }
+  }
+
+  function drawOcean(id, quiet = false) {
+    const o = allOceans.find((x) => x.id === id);
+    const [cx, cy, rx, ry] = o.e[0];
+    const g = nameRibbon(id, o.name, [cx, cy]);
+    g.classList.add('ocean-ribbon');
+    svg.querySelector('.oceans').append(g);
+    if (!quiet) { g.classList.add('seating'); }
+  }
+
+  function trayPiece(id) {
+    const s = shapeOf(id);
+    const [bx, by, bw, bh] = s.b;
+    const el = document.createElement('div');
+    el.className = 'tp';
+    el.dataset.id = id;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `${PLACE[id].name} piece`);
+    const side = Math.max(bw, bh);
+    const px = Math.max(96, Math.min(140, side * 0.36));
+    const pad = 6;
+    const k = Math.max(bw, bh) / px;
+    const note = p.notes?.[id];
+    el.innerHTML = `<span class="pc" style="width:${bw / k + 12}px;height:${bh / k + 12}px"><svg viewBox="${bx - pad * k} ${by - pad * k} ${bw + pad * 2 * k} ${bh + pad * 2 * k}" class="tp-svg"><path d="${s.d}" fill="#14264A" opacity="0.3" transform="translate(${5 * k} ${7 * k})"/><path d="${s.d}" fill="${SHADE(CONT_INK[id])}" transform="translate(${2.5 * k} ${3.5 * k})"/><path d="${s.d}" fill="${CONT_INK[id]}"/><path d="${s.d}" fill="none" stroke="#14264A" stroke-width="${1.1 * k}"/></svg></span>${p.names === 'on-tray' ? `<span class="nm">${PLACE[id].name}</span>` : ''}`;
+    el.dataset.note = note || '';
+    hand.movable(el, id, {
+      size: () => { const sz = [bw * scale, bh * scale]; return sz; },
+      ghost: () => { const g = el.querySelector('.pc').cloneNode(true); return g; },
+      pick: () => { if (note) play.say(note); },
+      tap: () => { if (note) play.say(note); },
+      drop: (x, y, info) => dropPiece(id, x, y, el, info),
+    });
+    return el;
+  }
+
+  function oceanRibbon(o) {
+    const el = document.createElement('div');
+    el.className = 'tp ribbon-tp';
+    el.dataset.id = o.id;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', o.name);
+    el.innerHTML = `<span>${o.name}</span>`;
+    hand.movable(el, o.id, { size: () => [el.offsetWidth, el.offsetHeight], drop: (x, y) => dropOcean(o, x, y, el) });
+    return el;
+  }
+
+  function buildTray() {
+    play.rail.innerHTML = '';
+    items.clear();
+    phase2 = seatedAll() && allOceans.length > 0 && !oceansDone();
+    if (phase2) {
+      for (const o of allOceans) if (!state.oceans.includes(o.id)) { const e = oceanRibbon(o); items.set(o.id, e); play.rail.append(e); }
+      return;
+    }
+    for (const id of order) if (!state.seated.includes(id)) { const e = trayPiece(id); items.set(id, e); play.rail.append(e); }
+    if (!play.rail.children.length) play.rail.innerHTML = '<span class="rail-note"></span>';
+  }
+
+  function holeAt(x, y, sizePx) {
+    // x, y in stage px; find the hole under the finger (or near its centre)
+    const s = ctx.stage.getBoundingClientRect();
+    const cx = x + s.left;
+    const cy = y + s.top;
+    const [ux, uy] = toUnits(cx, cy);
+    const slop = 28 / scale;
+    let best = null;
+    let bestD = Infinity;
+    for (const [id, path] of holes) {
+      if (state.seated.includes(id)) continue;
+      const [bx, by, bw, bh] = shapeOf(id).b;
+      const inside = path.isPointInFill(new DOMPoint(ux, uy));
+      const near = ux >= bx - slop && ux <= bx + bw + slop && uy >= by - slop && uy <= by + bh + slop;
+      if (!inside && !near) continue;
+      const [mx, my] = boxCenter([bx, by, bw, bh]);
+      const d = Math.hypot(ux - mx, uy - my) - (inside ? 1e6 : 0);
+      if (d < bestD) { bestD = d; best = id; }
+    }
+    return best;
+  }
+
+  function dropPiece(id, x, y, el, info) {
+    const target = holeAt(info.cx ?? x, (info.cy ?? y) + (info.tap ? 0 : 0), 0) ?? holeAt(x, y, 0);
+    if (target === id) {
+      state.seated.push(id);
+      mine.add(id);
+      seat(id);
+      ctx.sfx.seat();
+      play.pose('glad', 'glad', 1800);
+      ctx.store.addLabel(id);
+      ctx.store.addMet(id);
+      play.say(STAMP_LINES[id] + (id === 'ANTARCTICA' ? ` ${ANTARCTICA_MORE}` : ''), { hold: false });
+      el.remove();
+      items.delete(id);
+      afterChange();
+      return;
+    }
+    if (target) mismatch(id, target);
+    else ctx.sfx.pluck();
+    el.classList.remove('lifted');
+  }
+
+  function mismatch(id, target) {
+    const k = 1 / scale;
+    const hs = shapeOf(target);
+    const ps = shapeOf(id);
+    const [hx, hy] = boxCenter(hs.b);
+    const [px, py] = boxCenter(ps.b);
+    const g = svg.querySelector('.miss');
+    g.innerHTML = `<defs><mask id="mm-${p.id}" maskUnits="userSpaceOnUse" x="${frame[0] - 100}" y="${frame[1] - 100}" width="${frame[2] + 200}" height="${frame[3] + 200}"><rect x="${frame[0] - 100}" y="${frame[1] - 100}" width="${frame[2] + 200}" height="${frame[3] + 200}" fill="#fff"/><path d="${hs.d}" fill="#000"/></mask></defs>
+      <path d="${hs.d}" fill="#F4B731" opacity="0.7"/>
+      <g transform="translate(${hx - px} ${hy - py})"><path d="${ps.d}" fill="${CONT_INK[id]}" opacity="0.55" mask="url(#mm-${p.id})" style="mix-blend-mode:normal"/></g>
+      <g transform="translate(${hx - px} ${hy - py})" mask="url(#mm-${p.id})"><path d="${ps.d}" fill="url(#hatch-${p.id})"/></g>
+      <g transform="translate(${hx - px} ${hy - py})"><path d="${ps.d}" fill="none" stroke="#14264A" stroke-width="${2 * k}"/></g>`;
+    ctx.sfx.aside();
+    if (!missed) { missed = true; play.say(NOTES.hole); }
+    setTimeout(() => { g.innerHTML = ''; }, 800);
+  }
+
+  function dropOcean(o, x, y, el) {
+    const s = ctx.stage.getBoundingClientRect();
+    const [ux, uy] = toUnits(x + s.left, y + s.top);
+    const grow = 28 / scale;
+    const inside = o.e.some(([cx, cy, rx, ry]) => ((ux - cx) / (rx + grow)) ** 2 + ((uy - cy) / (ry + grow)) ** 2 <= 1);
+    const onLand = [...holes.values()].some((h) => h.isPointInFill(new DOMPoint(ux, uy))) || [...plates.keys()].some((id) => holes.get(id)?.isPointInFill(new DOMPoint(ux, uy)));
+    const thin = o.id === 'ARCTIC' || o.id === 'SOUTHERN';
+    if (inside && (thin || !onLand)) {
+      state.oceans.push(o.id);
+      drawOcean(o.id);
+      ctx.sfx.seat();
+      ctx.store.addLabel(o.id);
+      play.say(p.oceanLine[o.id]);
+      el.remove();
+      afterChange();
+    } else { ctx.sfx.aside(); }
+  }
+
+  function afterChange() {
+    play.changed();
+    if (seatedAll() && allOceans.length && !oceansDone() && !phase2) { buildTray(); play.say('Now name the water.'); }
+    if (solved()) {
+      buildTray();
+      play.solved({ post: true, line: p.pangaea && seatedAll() ? 'Seven pieces, five oceans.' : undefined });
+      if (p.pangaea) addEpilogue();
+    }
+  }
+
+  function addEpilogue() {
+    const body = play.panelEl;
+    if (body.querySelector('[data-id=pangaea]')) return;
+    body.insertAdjacentHTML('beforeend', ticket({ word: 'The old puzzle', icon: 'globe', ink: 'teal', id: 'pangaea' }));
+    ctx.bind(body.querySelector('[data-id=pangaea]'), togglePangaea);
+    if (state.pangaea) applyPangaea(true);
+  }
+
+  function applyPangaea(on) {
+    const g = plates.get(p.pangaea.piece);
+    if (!g) return;
+    g.classList.add('slide');
+    const m = /translate\(([-\d.]+) ([-\d.]+)\) rotate\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)/.exec(p.pangaea.transform);
+    g.style.transformOrigin = `${m[4]}px ${m[5]}px`;
+    g.style.transform = on ? `translate(${m[1]}px, ${m[2]}px) rotate(${m[3]}deg)` : 'none';
+  }
+  function togglePangaea() {
+    state.pangaea = !state.pangaea;
+    applyPangaea(state.pangaea);
+    if (state.pangaea) {
+      play.say(p.pangaea.line);
+      setTimeout(() => play.say(p.pangaea.fact), 2600);
+      ctx.sfx.seat();
+    }
+    play.changed();
+  }
+
+  const rectOf = (id) => ctx.rect(holes.get(id)) || null;
+  function holeCenterPx(id) {
+    const [bx, by, bw, bh] = shapeOf(id).b;
+    const [cx, cy] = boxCenter([bx, by, bw, bh]);
+    // aim at a point certainly inside the hole: try the centre, else search the path
+    let pt = [cx, cy];
+    const path = holes.get(id);
+    if (!path.isPointInFill(new DOMPoint(cx, cy))) {
+      outer: for (let r = 4; r < 120; r += 4) for (let a = 0; a < 6.28; a += 0.5) { const x = cx + Math.cos(a) * r; const y = cy + Math.sin(a) * r; if (path.isPointInFill(new DOMPoint(x, y))) { pt = [x, y]; break outer; } }
+    }
+    return fromUnits(pt[0], pt[1]);
+  }
+  const aim = (id, [x, y]) => [x, y + hand.liftFor(shapeOf(id).b[3] * scale)];
+
+  loadAtlas().then((a) => { atlas = a; build(); if (solved()) { play.solved({ post: true }); if (p.pangaea) addEpilogue(); } }).catch(() => {});
+
+  return {
+    serialise: () => ({ seated: [...state.seated], oceans: [...state.oceans], pangaea: state.pangaea }),
+    relayout() { if (atlas) { const keep = [...state.seated]; build(); void keep; if (solved()) { buildTray(); if (p.pangaea) addEpilogue(); } } },
+    atlasReady() {},
+    hint(level) {
+      if (!atlas) return null;
+      const next = order.find((id) => !state.seated.includes(id));
+      if (phase2) {
+        const o = allOceans.find((x) => !state.oceans.includes(x.id));
+        if (!o) return null;
+        return { line: level === 1 ? HINT.look : level === 2 ? `Try the ${o.name}.` : HINT.show, act: () => { const e = items.get(o.id); e?.classList.add('pulse'); setTimeout(() => e?.classList.remove('pulse'), 2400); if (level >= 3) { const [cx, cy] = o.e[0]; const [sx, sy] = fromUnits(cx, cy); const sr = ctx.stage.getBoundingClientRect(); dropOcean(o, sx - sr.left, sy - sr.top, e || document.createElement('i')); } } };
+      }
+      if (!next) return null;
+      const line = level === 1 ? HINT.look : level === 2 ? PLACE[next].clue : HINT.show;
+      return {
+        line,
+        act: () => {
+          const e = items.get(next);
+          e?.classList.add('pulse');
+          holes.get(next).classList.add('pulse');
+          setTimeout(() => { e?.classList.remove('pulse'); holes.get(next)?.classList.remove('pulse'); }, 2600);
+          if (level >= 3 && e) dropPiece(next, ...(() => { const [sx, sy] = holeCenterPx(next); const sr = ctx.stage.getBoundingClientRect(); return [sx - sr.left, sy - sr.top, { cx: sx - sr.left, cy: sy - sr.top }]; })().slice(0, 2), e, (() => { const [sx, sy] = holeCenterPx(next); const sr = ctx.stage.getBoundingClientRect(); return { cx: sx - sr.left, cy: sy - sr.top }; })());
+        },
+      };
+    },
+    undo() {
+      if (solved() && play.phase === 'solved') return;
+      if (phase2 && state.oceans.length) {
+        const o = state.oceans.pop();
+        svg.querySelector('.oceans').lastElementChild?.remove();
+        buildTray(); play.changed(); return;
+      }
+      const last = [...mine].pop();
+      if (!last) return;
+      mine.delete(last);
+      state.seated = state.seated.filter((x) => x !== last);
+      plates.get(last)?.remove(); plates.delete(last);
+      holes.get(last).style.display = '';
+      buildTray(); play.changed(); ctx.sfx.pluck();
+    },
+    firstDoor: () => null,
+    onPost() {
+      ctx.store.finish(p.id, [], {}, false);
+      play.say(POST_LINES[p.id], { who: 'stella' });
+      ctx.store.flush();
+    },
+    testState: () => ({ seated: [...state.seated], placed: { oceans: [...state.oceans] }, door: null }),
+    testRects: () => ({}),
+    solution() {
+      if (!atlas) return [];
+      if (phase2) return allOceans.filter((o) => !state.oceans.includes(o.id)).map((o) => { const [x, y] = fromUnits(o.e[0][0], o.e[0][1]); return { drag: [centerOf(items.get(o.id)), [x, y + 40]] }; });
+      return p.solution.filter(([id]) => !state.seated.includes(id)).map(([id]) => ({ drag: [centerOf(items.get(id)), aim(id, holeCenterPx(id))] }));
+    },
+    longest: () => ({ note: Math.max(0, ...Object.values(p.notes || {}).map((n) => n.length)) }),
+    destroy() { svg = null; },
+  };
+  function centerOf(e) { const r = ctx.rect(e); return [r.cx, r.cy]; }
+}

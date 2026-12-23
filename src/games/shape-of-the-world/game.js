@@ -9,6 +9,7 @@ import { grainURL } from './art/paint.js';
 import { homeBadge, esc } from './art/ui.js';
 import { icon } from './art/icons.js';
 import { loadAtlas } from './logic/atlas.js';
+import { setPosterAtlas } from './art/poster.js';
 import { views } from './view/index.js';
 
 /**
@@ -62,10 +63,7 @@ export function mount(root, { audio, onHome } = {}) {
     rect(el) {
       if (!el) return null;
       const r = el.getBoundingClientRect();
-      const s = stage.getBoundingClientRect();
-      const x = r.left - s.left;
-      const y = r.top - s.top;
-      return { x, y, w: r.width, h: r.height, cx: x + r.width / 2, cy: y + r.height / 2, left: r.left, top: r.top };
+      return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
     },
     /** Show a spoken line in the paper tag near its speaker, and speak it. */
     say(text, { who = 'stella', hold = false, speak = true, at = null } = {}) {
@@ -196,9 +194,10 @@ export function mount(root, { audio, onHome } = {}) {
     longest: () => view?.test?.longest?.() || {},
   };
 
+  if (import.meta.env?.DEV) window.__sparkleGo = (name, args) => openView(name, args);
   // the title is the one screen built before anything else, synchronously
   relayout();
-  loadAtlas().then((a) => { atlas = a; view?.atlasReady?.(a); }).catch(() => {});
+  loadAtlas().then((a) => { atlas = a; setPosterAtlas(a); view?.atlasReady?.(a); }).catch(() => {});
   openView('title');
 
   return () => {

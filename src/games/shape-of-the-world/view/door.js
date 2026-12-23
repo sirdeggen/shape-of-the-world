@@ -1,0 +1,216 @@
+import { ticket } from '../art/ui.js';
+import { audrey, stella, child } from '../art/characters.js';
+import { doorSvg } from '../art/doors.js';
+import { PUZZLES, KIDS } from '../content/puzzles.js';
+import { PLACE } from '../content/places.js';
+import { DOOR } from '../content/story.js';
+import { doorsFor, helloCards, repliesOf, kidAt } from '../logic/doors.js';
+import { stand } from '../layout.js';
+import { sceneFor } from './scene-for.js';
+
+/** The door: hello (the way that child says it), ask (home or day), goodbye, and a label for the trunk (design 2.6, S8). */
+export function mountDoor(ctx, { id, from = 'flight' }) {
+  const { store } = ctx;
+  const puzzle = PUZZLES.find((p) => p.id === id);
+  const cur = store.data.current;
+  const d = cur.door;
+  const kidId = d.kid || kidAt(puzzle, d.place);
+  d.kid = kidId;
+  const kid = KIDS[kidId];
+  const placeName = PLACE[d.place]?.name || '';
+  const replies = repliesOf(id, kidId);
+  const { cards, trueIndex } = helloCards(id, kidId);
+  const el = document.createElement('div');
+  el.className = 'door-view';
+  el.innerHTML = `
+    <div class="door-art-wrap">${doorSvg(d.place)}</div>
+    <div class="fig kid-fig" aria-label="${ctx.esc(kid.name)}">${child(kid.look, 'idle')}</div>
+    <div class="fig audrey-fig">${audrey('idle')}</div>
+    <div class="fig stella-door">${stella('idle')}</div>
+    <div class="door-tickets"></div>
+    <div class="postcard" hidden></div>`;
+  const q = (s) => el.querySelector(s);
+  const tickets = q('.door-tickets');
+  const kidEl = q('.kid-fig');
+  const audEl = q('.audrey-fig');
+  const stEl = q('.stella-door');
+  const card = q('.postcard');
+  let heard = [...d.asked];
+  let queueNext = null;
+
+  const setPose = (kidPose, audPose, stPose) => {
+    if (kidPose) kidEl.innerHTML = child(kid.look, kidPose);
+    if (audPose) audEl.innerHTML = audrey(audPose);
+    if (stPose) stEl.innerHTML = stella(stPose);
+  };
+  const childSays = (text, speak) => ctx.say(text, { who: kid.name.toLowerCase(), hold: true, speak: false, at: bubbleSpot('kid') }) || (speak && ctx.speakText(speak));
+  const bubbleSpot = (who) => {
+    const L = ctx.layout;
+    return who === 'kid' ? { x: L.W * (L.portrait ? 0.1 : 0.34), y: L.H * (L.portrait ? 0.3 : 0.2), w: L.W * (L.portrait ? 0.8 : 0.34) } : { x: L.W * (L.portrait ? 0.1 : 0.08), y: L.H * (L.portrait ? 0.3 : 0.2), w: L.W * (L.portrait ? 0.8 : 0.36) };
+  };
+  const stellaSays = (text) => { ctx.say(text, { who: 'stella', at: bubbleSpot('stella') }); };
+
+  const stepHello = () => {
+    d.step = 'hello';
+    setPose('idle', 'idle', 'idle');
+    ctx.sfx.knock();
+    ctx.say(DOOR.opens(kid.name), { who: 'narrator', at: bubbleSpot('stella') });
+    setTimeout(() => { if (d.step === 'hello') stellaSays(DOOR.sayHello(kid.name)); }, ctx.reduce ? 200 : 1500);
+    tickets.innerHTML = cards.map((c, i) => ticket({ word: c.text, icon: 'wave', ink: 'navy', id: `hello.${i}`, label: `Say ${c.text}` })).join('');
+    cards.forEach((c, i) => ctx.bind(tickets.children[i], () => pickHello(i)));
+    ctx.speech.prepare([...cards.map((c) => c.text), DOOR.greet(kid.hello[0]), replies.home, replies.day]);
+    ctx.save();
+  };
+  const pickHello = (i) => {
+    const c = cards[i];
+    if (c.real) {
+      d.helloOk = true;
+      ctx.sfx.bell();
+      setPose('glad', 'glad', 'glad');
+      ctx.say(DOOR.greet(kid.hello[0]), { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false });
+      ctx.speakText(DOOR.greet(kid.hello[0]));
+      setTimeout(stepAsk, ctx.reduce ? 300 : 1700);
+    } else {
+      ctx.sfx.aside();
+      ctx.say(DOOR.again(kid.hello[0]), { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false });
+      ctx.speakText(`In our home we say ${kid.hello[1]}`);
+      // the cards shuffle and the right one glows
+      const order = [...tickets.children];
+      order[trueIndex].classList.add('glow');
+    }
+    ctx.save();
+  };
+
+  const stepAsk = () => {
+    d.step = 'ask';
+    setPose('idle', 'idle', 'idle');
+    stellaSays('What would you like to know?');
+    const left = ['home', 'day'].filter((k) => !heard.includes(k));
+    const askRow = [];
+    if (!d.short || !heard.length) {
+      for (const k of left) askRow.push(ticket({ word: k === 'home' ? 'Your home?' : 'Your day?', icon: 'ask', ink: 'teal', id: `ask.${k}`, label: k === 'home' ? 'Ask about your home' : 'Ask about your day' }));
+    }
+    tickets.innerHTML = askRow.join('');
+    [...tickets.children].forEach((t, i) => ctx.bind(t, () => ask(left[i])));
+    ctx.save();
+  };
+  const ask = (k) => {
+    heard.push(k);
+    d.asked = [...heard];
+    ctx.sfx.paper();
+    const line = replies[k];
+    setPose('glad', 'thinking', null);
+    showCard(line);
+    ctx.speakText(line);
+    const more = !d.short && heard.length < 2;
+    tickets.innerHTML = (more ? ticket({ word: 'Ask more', icon: 'ask', ink: 'teal', id: 'more' }) : '') + ticket({ word: 'Wave goodbye', icon: 'wave', ink: 'vermilion', id: 'wave', main: true });
+    const t = [...tickets.children];
+    if (more) { ctx.bind(t[0], () => { card.hidden = true; stepAsk(); }); ctx.bind(t[1], bye); } else ctx.bind(t[0], bye);
+    ctx.save();
+  };
+  const showCard = (text) => {
+    const lines = heard.map((k) => replies[k]);
+    card.innerHTML = `<div class="pc-in"><div class="pc-head"><span>${ctx.esc(kid.name)}</span><span class="pc-place">${ctx.esc(placeName)}</span></div>${lines.map((l) => `<p>${ctx.esc(l)}</p>`).join('')}<i class="pc-stamp"></i></div>`;
+    card.hidden = false;
+    card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+  };
+
+  const bye = () => {
+    d.step = 'bye';
+    card.hidden = true;
+    setPose('waving', 'waving', 'glad');
+    ctx.hush();
+    ctx.say(DOOR.bye, { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false });
+    ctx.speakText(DOOR.bye);
+    tickets.innerHTML = '';
+    ctx.sfx.print();
+    const first = !store.data.stickers.includes(d.place);
+    store.addLabel(d.place);
+    store.addMet(d.place);
+    const info = doorsFor(puzzle, { found: d.place });
+    const asked = { ...(store.data.done[id]?.asked || {}), [kidId]: [...heard] };
+    const before = Object.keys(store.data.done).filter((x) => PUZZLES.find((p) => p.id === x)?.chapter === puzzle.chapter).length;
+    store.finish(id, [d.place], asked, Boolean(d.peeked));
+    const doneNow = PUZZLES.filter((p) => p.chapter === puzzle.chapter && store.data.done[p.id]).length;
+    const chapterComplete = before < 3 && doneNow === 3 && !store.data.done[id]?.rested;
+    showLabel(placeName);
+    ctx.save();
+    store.flush();
+    setTimeout(() => ctx.say(DOOR.label(placeName), { who: 'narrator', at: bubbleSpot('stella') }), 900);
+    setTimeout(() => nextStep(info, chapterComplete), ctx.reduce ? 1200 : 2600);
+  };
+  const showLabel = (name) => {
+    const lab = document.createElement('div');
+    lab.className = 'fly-label';
+    lab.innerHTML = `<span>${ctx.esc(name)}</span>`;
+    el.append(lab);
+    setTimeout(() => lab.remove(), 1600);
+  };
+
+  const nextStep = (info, chapterComplete) => {
+    const doneDoors = store.data.done[id]?.doors || [];
+    const state = puzzle.assign || puzzle.kind === 'route' || puzzle.kind === 'tour' ? info.required.filter((r) => !doneDoors.includes(r.place)) : [];
+    if (state.length) {
+      const nx = state[0];
+      cur.door = { place: nx.place, kid: nx.kid, step: 'hello', helloOk: false, asked: [], short: nx.short };
+      ctx.go('door', { id, from: 'door' });
+      return;
+    }
+    const optional = info.optional.filter((o) => !doneDoors.includes(o.place));
+    if (optional.length && puzzle.expect?.length > 1) {
+      stellaSays(DOOR.another);
+      setPose('idle', 'idle', 'thinking');
+      tickets.innerHTML = ticket({ word: 'Another door', icon: 'door', ink: 'teal', id: 'another' }) + ticket({ word: 'Not now', icon: 'back', ink: 'navy', id: 'notnow' });
+      ctx.bind(tickets.children[0], () => { const nx = optional[0]; cur.door = { place: nx.place, kid: nx.kid, step: 'hello', helloOk: false, asked: [], short: false }; ctx.go('door', { id, from: 'door' }); });
+      ctx.bind(tickets.children[1], () => leave(chapterComplete));
+      return;
+    }
+    leave(chapterComplete);
+  };
+  const leave = (chapterComplete) => {
+    cur.phase = 'done'; cur.door = null;
+    store.data.current = null;
+    ctx.save();
+    if (chapterComplete && puzzle.chapter === 6) { ctx.go('rest', { chapter: 6, ending: true }); return; }
+    if (chapterComplete) {
+      const n = ctx.sitting.chapters.size;
+      ctx.go(n >= 3 && !ctx.sitting.napped ? 'pause' : 'rest', { chapter: puzzle.chapter });
+      return;
+    }
+    ctx.go('chapter', { chapter: puzzle.chapter, justDone: id });
+  };
+
+  sceneFor(ctx, puzzle.chapter, { play: false });
+  ctx.veil(false);
+  const relayout = (L) => {
+    const art = q('.door-art-wrap');
+    const dh = L.H * (L.portrait ? 0.4 : 0.52);
+    const dw = dh * (300 / 420);
+    Object.assign(art.style, { width: `${dw}px`, height: `${dh}px`, left: `${L.portrait ? L.W * 0.52 : L.W * 0.6}px`, top: `${L.H * (L.portrait ? 0.46 : 0.28)}px` });
+    const ground = L.H * (L.portrait ? 0.46 : 0.28) + dh;
+    stand(kidEl, L.W * (L.portrait ? 0.45 : 0.56), ground + 6, L.H * (L.portrait ? 0.3 : 0.38), 320 / 480);
+    stand(audEl, L.W * (L.portrait ? 0.2 : 0.2), ground + (L.portrait ? 30 : 60), L.H * (L.portrait ? 0.27 : 0.32), 320 / 480);
+    stand(stEl, L.W * (L.portrait ? 0.85 : 0.9), L.H * (L.portrait ? 0.46 : 0.28) + dh * 0.28, L.H * 0.2, 460 / 520);
+    Object.assign(tickets.style, { left: '0', right: '0', bottom: `${Math.max(16, L.H * 0.035)}px` });
+    Object.assign(card.style, { width: `${Math.min(L.W * 0.86, 560 * Math.max(0.8, L.u))}px` });
+  };
+  relayout(ctx.layout);
+
+  if (d.step === 'ask' && d.helloOk) setTimeout(stepAsk, 50);
+  else stepHello();
+
+  const fmt = (r) => r && { cx: r.cx, cy: r.cy, ...r };
+  return {
+    el, relayout,
+    bubbleAt: (who) => bubbleSpot(who === 'stella' ? 'stella' : 'kid'),
+    destroy: () => clearTimeout(queueNext),
+    test: {
+      state: () => ({ puzzleId: id, kind: puzzle.kind, phase: 'door', door: { place: d.place, kid: kidId, step: d.step, trueIndex, helloOk: d.helloOk, asked: [...heard] } }),
+      rects: () => ({
+        hello: [0, 1, 2].map((i) => ctx.rect(q(`[data-id="hello.${i}"]`))).filter(Boolean),
+        ask: { home: ctx.rect(q('[data-id="ask.home"]')), day: ctx.rect(q('[data-id="ask.day"]')) },
+        wave: ctx.rect(q('[data-id=wave]')), more: ctx.rect(q('[data-id=more]')), another: ctx.rect(q('[data-id=another]')), notnow: ctx.rect(q('[data-id=notnow]')),
+      }),
+    },
+  };
+}

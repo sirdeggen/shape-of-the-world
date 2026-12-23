@@ -6,6 +6,7 @@ const DIRS = {
   down: { N: [0, 1], E: [-1, 0], S: [0, -1], W: [1, 0] },
   right: { N: [1, 0], E: [0, 1], S: [-1, 0], W: [0, -1] },
 };
+export const dirVec = (d, north = 'up') => DIRS[north][d];
 /** How far a is from b along compass direction d (positive = a lies that way from b). */
 export function along(a, b, d, north = 'up') {
   const v = DIRS[north][d];

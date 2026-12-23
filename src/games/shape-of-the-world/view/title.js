@@ -74,7 +74,7 @@ export function mountTitle(ctx) {
     b.style.setProperty('--bh', `${bh}px`);
     const t = q('.title-tickets');
     if (L.portrait) Object.assign(t.style, { left: '0', right: '0', bottom: `${Math.max(14, L.H * 0.025)}px`, top: 'auto' });
-    else Object.assign(t.style, { left: `${bx + bw / 2 + 24}px`, right: '16px', top: `${a.pier + 8}px`, bottom: 'auto' });
+    else Object.assign(t.style, { left: `${bx + bw / 2 + 24}px`, right: '16px', top: `${a.pier - Math.max(70, 70 * L.u)}px`, bottom: 'auto' });
   };
   relayout(layout);
 
