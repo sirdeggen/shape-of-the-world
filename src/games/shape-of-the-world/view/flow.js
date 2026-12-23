@@ -64,7 +64,7 @@ export function mountIntro(ctx) {
 }
 
 /** The veranda's furniture, shared by the veranda and the resting scenes: desk, trunk, globe, press and the poster wall. */
-function verandaDecor(ctx, el, go) {
+function verandaDecor(ctx, el, go, lift = false) {
   const d = ctx.store.data;
   const poster = d.posters.slice(-6).reverse();
   const frames = Array.from({ length: 6 }, (_, i) => `<div class="pframe">${poster[i] ? posterThumb(poster[i]) : '<i class="blank"></i>'}</div>`).join('');
@@ -88,10 +88,11 @@ function verandaDecor(ctx, el, go) {
       cell('.globe', L.W * 0.44, L.H * 0.57, big * 1.5, big * 1.5);
       cell('.press', L.W * 0.92, L.H * 0.75, big * 1.05, big * 1.0);
     } else {
-      cell('.desk', L.W * 0.5, L.H * 0.86, big * 1.4, big * 1.1);
-      cell('.trunk', L.W * 0.18, L.H * 0.84, big * 1.35, big * 1.05);
-      cell('.globe', L.W * 0.5, L.H * 0.64, big * 1.8, big * 1.8);
-      cell('.press', L.W * 0.84, L.H * 0.84, big * 1.15, big * 1.05);
+      const dy = lift ? -0.1 : 0;
+      cell('.desk', L.W * 0.5, L.H * (0.86 + dy), big * 1.4, big * 1.1);
+      cell('.trunk', L.W * 0.18, L.H * (0.84 + dy), big * 1.35, big * 1.05);
+      cell('.globe', L.W * (lift ? 0.36 : 0.5), L.H * (lift ? 0.53 : 0.64), big * (lift ? 1.6 : 1.8), big * (lift ? 1.6 : 1.8));
+      cell('.press', L.W * 0.84, L.H * (0.84 + dy), big * 1.15, big * 1.05);
     }
     const wp = q('.wall-posters');
     const [px, py, pw, ph] = L.portrait ? [L.W * 0.06, L.H * 0.4, L.W * 0.88, L.H * 0.13] : [L.W * 0.04, L.H * 0.52, L.W * 0.92, L.H * 0.14];
@@ -209,7 +210,7 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   el.innerHTML = `<div class="fig stl"></div><div class="fig aud"></div>
     <div class="rest-tickets">${ticket({ word: 'Stay and look', icon: 'eye', id: 'stay' })}${ticket({ word: 'Next chapter', icon: 'next', id: 'next' })}${ticket({ word: 'Free play', icon: 'press', id: 'free' })}</div>`;
   const q = (s) => el.querySelector(s);
-  const decor = verandaDecor(ctx, el, { from: 'rest', chapter });
+  const decor = verandaDecor(ctx, el, { from: 'rest', chapter }, true);
   q('.stl').innerHTML = stella('idle');
   q('.aud').innerHTML = audrey('idle');
   ctx.scene('veranda', { hour: chapter });
@@ -225,8 +226,8 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   ctx.bind(q('[data-id=free]'), () => ctx.go('press'));
   const relayout = (L) => {
     decor(L);
-    stand(q('.aud'), L.W * 0.3, L.H * (L.portrait ? 0.8 : 0.9), L.H * (L.portrait ? 0.22 : 0.28), 320 / 480);
-    stand(q('.stl'), L.portrait ? L.W * 0.5 : L.W * 0.7, L.portrait ? L.H * 0.815 : L.H * 0.665, L.H * (L.portrait ? 0.2 : 0.25), 460 / 520, 0.985);
+    stand(q('.aud'), L.W * 0.3, L.H * (L.portrait ? 0.78 : 0.9), L.H * (L.portrait ? 0.22 : 0.28), 320 / 480);
+    stand(q('.stl'), L.portrait ? L.W * 0.5 : L.W * 0.7, L.portrait ? L.H * 0.715 : L.H * 0.665, L.H * (L.portrait ? 0.2 : 0.25), 460 / 520, 0.985);
   };
   relayout(ctx.layout);
   const lines = ending ? ENDING.map((e) => e.line) : [CHAPTER_REST[chapter]];

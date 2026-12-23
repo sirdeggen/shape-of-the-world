@@ -57,11 +57,13 @@ export function mountPress(ctx) {
   const renderPanel = () => {
     const box = q('.ppanel');
     let html = '';
+    let pager = '';
     if (tab === 'shape') {
       const all = known();
       const pages = Math.max(1, Math.ceil(all.length / PAGE));
       page = Math.min(page, pages - 1);
-      html = `<div class="pgrid">${all.slice(page * PAGE, page * PAGE + PAGE).map((id) => { const sh = shapeFor(id); return `<button type="button" class="pcell ${po.place === id ? 'sel' : ''}" data-id="shape.${id}" aria-label="${ctx.esc(PLACE[id].name)}"><svg viewBox="0 0 100 80">${sh ? `<g transform="translate(50 40) scale(${64 / Math.max(sh.b[2], sh.b[3])}) translate(${-(sh.b[0] + sh.b[2] / 2)} ${-(sh.b[1] + sh.b[3] / 2)})"><path d="${sh.d}" fill="#1D8F94" stroke="#14264A" stroke-width="${2.4 / (64 / Math.max(sh.b[2], sh.b[3]))}"/></g>` : '<circle cx="50" cy="40" r="26" fill="#1D8F94"/>'}</svg><span>${ctx.esc(PLACE[id].name)}</span></button>`; }).join('')}</div><div class="pager">${ticket({ word: 'Back', icon: 'left', id: 'pgprev', cls: 'compact sm', label: 'Previous page' })}${ticket({ word: 'More', icon: 'right', id: 'pgnext', cls: 'compact sm', label: 'Next page' })}</div>`;
+      html = `<div class="pgrid">${all.slice(page * PAGE, page * PAGE + PAGE).map((id) => { const sh = shapeFor(id); return `<button type="button" class="pcell ${po.place === id ? 'sel' : ''}" data-id="shape.${id}" aria-label="${ctx.esc(PLACE[id].name)}"><svg viewBox="0 0 100 80">${sh ? `<g transform="translate(50 40) scale(${64 / Math.max(sh.b[2], sh.b[3])}) translate(${-(sh.b[0] + sh.b[2] / 2)} ${-(sh.b[1] + sh.b[3] / 2)})"><path d="${sh.d}" fill="#1D8F94" stroke="#14264A" stroke-width="${2.4 / (64 / Math.max(sh.b[2], sh.b[3]))}"/></g>` : '<circle cx="50" cy="40" r="26" fill="#1D8F94"/>'}</svg><span>${ctx.esc(PLACE[id].name)}</span></button>`; }).join('')}</div>`;
+      pager = `${ticket({ word: 'Back', icon: 'left', id: 'pgprev', cls: 'compact sm', label: 'Previous page' })}${ticket({ word: 'More', icon: 'right', id: 'pgnext', cls: 'compact sm', label: 'Next page' })}`;
     } else if (tab === 'inks') {
       html = `<div class="pinks">${PRESS_INKS.map((k) => `<button type="button" class="pink ${po.ink === k ? 'sel' : ''}" data-id="ink.${k}" aria-label="${k} inks">${INKSETS[k].map((c) => `<i style="background:${c}"></i>`).join('')}</button>`).join('')}</div><div class="ppapers">${PAPERS.map((c, i) => `<button type="button" class="ppaper ${po.paper === i ? 'sel' : ''}" data-id="paper.${i}" style="background:${c}" aria-label="Paper ${i + 1}"></button>`).join('')}</div>`;
     } else if (tab === 'stamps') {
@@ -70,7 +72,7 @@ export function mountPress(ctx) {
       html = `<div class="pwords">${HEADLINES.map((h, i) => `<button type="button" class="pword ${po.head === i ? 'sel' : ''}" data-id="word.${i}">${ctx.esc(h.replace('{NAME}', PLACE[po.place].name.toUpperCase()))}</button>`).join('')}</div>`;
     }
     const it = po.items[sel];
-    html += `<div class="pitem">${ticket({ word: 'Bigger', icon: 'more', id: 'big', cls: 'sm' })}${ticket({ word: 'Smaller', icon: 'more', id: 'small', cls: 'sm' })}${ticket({ word: 'Turn', icon: 'undo', id: 'turn', cls: 'sm' })}${ticket({ word: 'Remove', icon: 'bin', id: 'bin', cls: 'sm', ink: 'teal' })}</div>`;
+    html += `<div class="pitem">${pager}${ticket({ word: 'Bigger', icon: 'more', id: 'big', cls: 'sm' })}${ticket({ word: 'Smaller', icon: 'more', id: 'small', cls: 'sm' })}${ticket({ word: 'Turn', icon: 'undo', id: 'turn', cls: 'sm' })}${ticket({ word: 'Remove', icon: 'bin', id: 'bin', cls: 'sm', ink: 'teal' })}</div>`;
     box.innerHTML = html;
     box.querySelectorAll('[data-id^="shape."]').forEach((b) => ctx.bind(b, () => { snap(); po.place = b.dataset.id.slice(6); ctx.sfx.pluck(); render(); }));
     box.querySelectorAll('[data-id^="ink."]').forEach((b) => ctx.bind(b, () => { snap(); po.ink = b.dataset.id.slice(4); render(); }));
@@ -136,18 +138,18 @@ export function mountPress(ctx) {
 
   const relayout = (L) => {
     const f = q('.pframe-big');
-    const ph = L.portrait ? Math.min(L.H * 0.46, L.W * 0.8 * 4 / 3) : L.H * 0.7;
+    const ph = L.portrait ? Math.min(L.H * 0.38, L.W * 0.8 * 4 / 3) : L.H * 0.7;
     const pw = ph * 3 / 4;
     Object.assign(f.style, { height: `${ph + 28}px`, width: `${pw + 28}px`, left: `${L.portrait ? (L.W - pw) / 2 - 14 : L.W * 0.14}px`, top: `${L.portrait ? L.hdr.h + 6 : L.H * 0.12}px` });
     const tl = q('.ptools'); const pn = q('.ppanel'); const ac = q('.pactions');
     if (L.portrait) {
       Object.assign(tl.style, { left: '12px', right: '12px', top: `${L.hdr.h + ph + 44}px` });
-      Object.assign(pn.style, { left: '12px', right: '12px', top: `${L.hdr.h + ph + 44 + 100}px` });
+      Object.assign(pn.style, { left: '12px', right: '12px', top: `${L.hdr.h + ph + 44 + Math.max(80, 92 * L.u) + 12}px` });
       Object.assign(ac.style, { left: '12px', right: '12px', bottom: '10px', justifyContent: 'center' });
     } else {
       const x = L.W * 0.14 + pw + 54;
       Object.assign(tl.style, { left: `${x}px`, right: '14px', top: `${L.H * 0.11}px` });
-      Object.assign(pn.style, { left: `${x}px`, right: '14px', top: `${L.H * 0.11 + 100}px` });
+      Object.assign(pn.style, { left: `${x}px`, right: '14px', top: `${L.H * 0.11 + Math.max(80, 92 * L.u) + 14}px` });
       Object.assign(ac.style, { left: `${x}px`, right: '14px', bottom: '14px', justifyContent: 'flex-start' });
     }
     stand(q('.aud'), L.portrait ? L.W * 0.1 : L.W * 0.08, L.H * 0.99, L.H * (L.portrait ? 0.16 : 0.34), 320 / 480);

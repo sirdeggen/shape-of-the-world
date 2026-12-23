@@ -235,7 +235,7 @@
 .dlg-art .trunk-pic { position: absolute; right: 8%; bottom: 0; width: 38%; }
 .dlg-line { font-weight: 700; font-size: max(24px, calc(var(--u) * 30)); line-height: 1.2; margin: 8px 0 18px; }
 .dlg-tickets { display: flex; gap: calc(var(--u) * 16); justify-content: center; flex-wrap: wrap; }
-.grownups .sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(94vw, 900px); max-height: 96%; overflow: hidden; background: var(--paper-white); border: 8px solid var(--paper); outline: 4px solid var(--navy); padding: calc(var(--u) * 20); box-shadow: 8px 10px 0 rgba(20, 38, 74, 0.4); font-size: max(15px, calc(var(--u) * 17)); line-height: 1.24; z-index: 20; }
+.grownups .sheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(94vw, 900px); max-height: 96%; overflow: hidden; background: var(--paper-white); border: 8px solid var(--paper); outline: 4px solid var(--navy); padding: calc(var(--u) * 20); box-shadow: 8px 10px 0 rgba(20, 38, 74, 0.4); font-size: max(15px, calc(var(--u) * 16.2)); line-height: 1.22; z-index: 20; }
 .grownups h2 { font-family: 'League Gothic', Impact, sans-serif; font-size: max(34px, calc(var(--u) * 42)); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 4px; }
 .grownups h3 { margin: 8px 0 1px; font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; font-size: max(22px, calc(var(--u) * 24)); color: var(--verm); font-weight: 400; }
 .grownups p { margin: 0; font-weight: 400; }
@@ -494,3 +494,7 @@
 
 .pitem { margin-top: 6px; }
 .ppanel { padding: 6px; }
+
+.pitem { align-items: center; }
+[data-orient='portrait'] .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 0 10px; }
+[data-orient='portrait'] .rule { font-size: max(17px, calc(var(--u) * 19)); }
