@@ -6,7 +6,8 @@ import { dirname, resolve } from 'node:path';
 import { PUZZLES, KIDS, CONTINENTS, GEO, NEW_PLACES, REPLIES, FRIENDS } from './puzzles.mjs';
 import { cardHolds, setOf } from './clues.mjs';
 import { solutions, ruleText, holds } from './bearing.mjs';
-import { km, slerp, project, invert } from './geo.mjs';
+import { km, slerp, project, invert, TROPIC, POLAR } from './geo.mjs';
+import { FACTS } from './facts.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -30,9 +31,24 @@ for (const [id, [geo]] of Object.entries(NEW_PLACES)) {
 say(`ids: ${Object.keys(NEW_PLACES).join(' ')} are new; every other id is an old places.js id`);
 
 // ---- clue cards ---------------------------------------------------------------------------------------
+// ---- pins: a zone or hemisphere card is judged at the place's town pin, so every pin must sit a few visible degrees from the line ----
+const LINES = { tropics: [TROPIC, -TROPIC], arctic: [POLAR], temperate: [TROPIC, -TROPIC, POLAR, -POLAR] };
+function pinMargins(p) {
+  const cards = p.assign ? p.letters.flatMap((l) => l.cards) : p.cards;
+  for (const c of cards) {
+    if (c.type !== 'zone' && c.type !== 'hemi') continue;
+    const lines = c.type === 'hemi' ? [0] : LINES[c.arg];
+    for (const id of p.pool) {
+      const lat = FACTS[id].home[1];
+      const gap = Math.min(...lines.map((l) => Math.abs(lat - l)));
+      if (gap < 1.5) fail(`${p.id} pin ${FACTS[id].home[0]} (${id}) is only ${gap.toFixed(2)} degrees from a line used by card "${c.text}"`);
+    }
+  }
+}
 const rows = [];
 for (const p of PUZZLES) {
   let info = '';
+  if (p.kind === 'clue') pinMargins(p);
   for (const l of p.letter || []) long(`${p.id} letter`, l);
   for (const k of [p.from, p.to].flat()) if (k && k !== 'audrey' && !KIDS[k] && !FRIENDS.includes(k)) fail(`${p.id} unknown person ${k}`);
   const reps = REPLIES[p.id.replace('.', '_')];
@@ -165,7 +181,7 @@ if (Math.hypot(nairobi[0] - 577.7, nairobi[1] - 289.4) > 0.2) fail('projection d
 const back = invert(project([139.7, 35.7]));
 if (Math.hypot(back[0] - 139.7, back[1] - 35.7) > 1e-6) fail('invert differs');
 say(`projection ok (Nairobi ${nairobi.map((v) => v.toFixed(1))})`);
-say(`${Object.keys(KIDS).length} children answer; ${FRIENDS.length} friends from cast.js write`);
+say(`${Object.keys(KIDS).length} children appear; ${FRIENDS.length} friends from cast.js write`);
 say(bad ? `VERIFY FAIL (${bad})` : 'VERIFY OK');
 if (process.argv.includes('--json')) console.log(JSON.stringify({ rows, puzzles: PUZZLES }, null, 1));
 process.exit(bad ? 1 : 0);

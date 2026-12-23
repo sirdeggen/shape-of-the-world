@@ -12,7 +12,7 @@ Audrey and Stella, a post stork, fly letters to children across the world. The p
 |---|---|
 | Is it a quiz? | No. There is no "which shape is this?" menu. Shapes are material: a piece fits its hole or it does not. Clues are cards with a stencil; the check is a tick on each card. |
 | Order of play | Free. All six chapters and all their letters are open from the first minute (self-chosen work). Stella perches on the poster of the next unfinished chapter; nothing is locked, greyed or counted. |
-| Who writes | Audrey's friends from `src/cast.js` (Hugh, Mia, Olivia, Bella, Luke, Tristan) write the letters; the children in the world answer. Audrey writes one letter herself, the last. |
+| Who writes | Audrey's friends from `src/cast.js` (Hugh, Mia, Olivia, Bella, Luke, Tristan) write the letters; the children in the world answer. Three exceptions, each in the story: Ellie (met in London) writes p6.1 and does not reply, Haru answers; Fatou and Neema write p6.2 to Stella themselves; Audrey writes p6.3, her thank-you cards. |
 | What a "door" is | A place on a map: a continent hole, a village cell, a state, a country, a perch, a city. |
 | Voices | Everything is spoken by the game narrator (F3, speed 0.9, the existing `NARRATORS['shape-of-the-world']` entry; no other voice file is touched). Speakers are told apart by their picture and bubble, not by voice. |
 | Fonts | League Gothic (display) and Andika (reading). Two families, Latin subset. |
@@ -22,7 +22,7 @@ Audrey and Stella, a post stork, fly letters to children across the world. The p
 
 ## 1. Audit: what stays, what goes, and why
 
-I played the current build (title, journey board, a name question, a "put it on the map" question and its miss, the passport) and read `game.js`, `scenery.js`, `places.js`, `journeys.js`, `questions.js`, `placing.js`, `settle.js`, `progress.js`, `speech.js` and the kit.
+I played the current build in Chrome (title, journey board, a name question, a "put it on the map" question and its miss, the passport; four landscape screenshots, no portrait). I read in full `places.js`, `journeys.js`, `questions.js`, `placing.js`, `settle.js`, `flight.js`, `postcards.js`, `progress.js`, `speech.js`, `tones.js`, `cast.js`, `meta.js`, `build-atlas.mjs`, the voice speaker table and `touch.js`; I read the headers and export lists of `game.js` (1,594 lines), `scenery.js` (2,192), `piece.js`, `kit/wood.js`, `kit/motion.js`, `kit/physics.js` and `press.js`, and the 186 passing test names. The verdicts below on those large files rest on that, not on a line-by-line read; the engineer should skim `game.js` for anything the list misses before deleting it.
 
 **What it is:** a flash-card quiz. A beige wooden silhouette floats over a landscape painting that has nothing to do with it; you choose one of three or four name buttons, or tap where it lives on a map. Five chapters (Continents, US States, Countries, Tricky Twins, Grand Tour) hold 27 "journeys" over 118 places. Misses are counted and fed back as "Old Friends". Later chapters are shown behind fog with a padlock until you have done enough.
 
@@ -50,9 +50,9 @@ I played the current build (title, journey board, a name question, a "put it on 
 | Twin families, `TWIN_OF`, `FAMILIES`, the Tricky Twins and Grand Tour chapters as such | Look-alike shapes become an in-game material (state and country puzzles with near-miss notes) rather than a separate drill. The 118 ids stay known to the save. |
 | Tests for removed code: `shape-of-the-world-journeys`, `-progress` (rewritten), `-scenery`, `-settle` (rewritten), `-content` (rewritten), `kit-wood`, `kit-physics` | See 9.4 for the replacement list. |
 
-**Where old progress goes:** old stamps become "met places": they feed the shape library of the Poster Press and show as small pins on the globe room's map. They do not become trunk labels (labels are earned by finding a door in the new story) and nothing is lost. A returning player sees the title say Continue, with a sentence in the grown-ups note about it.
+**Where old progress goes:** old stamps become "met places": they feed the shape library of the Poster Press and show as small pins on the globe room's map. They do not become trunk labels (labels are earned by finding a door in the new story) and nothing is lost. A returning player sees **Begin** (there is no new-game progress to continue) and a sentence in the grown-ups note about the kept places.
 
-**New places needed** (ids must not collide with `places.js`, where `CO` is Colorado and `SD` is South Dakota): `KEN` (404), `SDN` (729), `LBY` (434), `BOL` (068), `SEN` (686). Their shapes are already in the atlas. Add five rows to `RAW` with fact and clue lines, and add a test that every `id` is unique.
+**New places needed** (ids must not collide with `places.js`, where `CO` is Colorado and `SD` is South Dakota): `KEN` (404), `SDN` (729), `LBY` (434), `BOL` (068), `SEN` (686), `FIN` (246). Their shapes are already in the atlas. Add six rows to `RAW` with fact and clue lines, and add a test that every `id` is unique.
 
 ## 2. Story bible
 
@@ -61,7 +61,7 @@ I played the current build (title, journey board, a name question, a "put it on 
 - **Audrey** (the player; silent, expressive). About five and a half. Golden blonde ponytail (`CAST.audrey.hair` `#E2BD5F`), flight goggles pushed up on her forehead, mustard flying jacket, teal trousers, brown boots, a cream mail satchel with a vermilion strap. Faces and clothes per 6.6.
 - **Stella**, a white stork in a navy post cap with a gold horn badge. Warm, brisk, a little vain about her wings, fond of puns. Facts she may use are true: white storks do not sing, they clatter their bills; they fly with necks stretched out and legs trailing; they soar on warm air that rises over land, so they go round big seas; in Europe they nest on chimneys and church towers; Poland has more white storks than any other country. She is a pronoun-she.
 - **Friends from home** who write the letters, shown as small round portrait stamps on the letter: Hugh, Mia, Olivia, Bella, Luke, Tristan (names, pronouns and hair from `src/cast.js`; drawn in this style).
-- **The children** who answer (18): Pilar (Peru), Wyatt (Oklahoma), Ruby (Iowa), Wes (Washington), Wren (Oregon), Zawadi (Kenya), Neema (Tanzania), Leif (Norway), Jack (Australia), Aroha (New Zealand), Lucía (Chile), Tomás (Bolivia), Zainab (Egypt), Sofía (Mexico), Pablo (Spain), Ellie (England), Haru (Japan), Fatou (Senegal). Looks are in the data file and 6.6. None is a costume: everyone wears ordinary clothes for the weather.
+- **The children** (19): Pilar (Peru), Wyatt (Oklahoma), Ruby (Iowa), Wes (Washington), Wren (Oregon), Zawadi (Kenya), Neema (Tanzania), Leif (Norway), Jack (Australia), Aroha (New Zealand), Lucía (Chile), Tomás (Bolivia), Zainab (Egypt), Sofía (Mexico), Camila (Colombia), Pablo (Spain), Ellie (England; writes, does not reply), Haru (Japan), Fatou (Senegal). Wes only finds a letter and answers near-misses; he has no reply. Looks are in the data file and 6.6. None is a costume: everyone wears ordinary clothes for the weather.
 
 ### 2.2 Premise and tone
 
@@ -118,7 +118,7 @@ Skippable flight (3.5 seconds; tap to skip). Then the door scene:
 - Stella: "What would you like to know?" Buttons **Your home?** and **Your day?** Each reads that child's line (data file). Afterwards: **Ask more** (if one is left) and **Wave goodbye**, equal weight.
 - Child: "Goodbye, Audrey! Goodbye, Stella!" A luggage label for the place prints onto the trunk (1.2 seconds), Narrator: "A new label for the trunk: {Place}."
 - If other doors fit: Stella: "Another door fits the clues. Shall we try it?" **Another door** / **Not now**.
-Chapter 1 has no children: each continent piece, when seated, speaks its stamp line and prints its label; each ocean ribbon prints its label too. The seven stamp lines (final wording, from `places.js`): Africa "Africa has the Sahara, the biggest hot desert in the world." Asia "Asia is the biggest continent, and the most people live there." Europe "Europe is a small continent with many countries close together." North America "North America reaches from icy Greenland down to warm Panama." South America "South America has the Amazon rainforest and the long Andes mountains." Oceania "Oceania is Australia and the many islands of the Pacific around it." Antarctica "Antarctica is the coldest continent, covered in thick ice and home to penguins." (Antarctica adds: "Nobody lives there all year. Scientists visit." when its piece is seated.) The five oceans' lines are in section 4 (p1.3).
+**Chapter 1 has no door scene.** When the last piece of a chapter-1 puzzle is seated, a **Post it** ticket (envelope icon) appears instead of Fly; tapping it prints the labels, and Stella says "Posted! They are on their way." (p1.1), "Four more are on their way." (p1.2), "All seven are posted. The sea has names now." (p1.3). Each continent piece, when seated, speaks its stamp line and prints its label; each ocean ribbon prints its label too. The seven stamp lines (final wording, from `places.js`): Africa "Africa has the Sahara, the biggest hot desert in the world." Asia "Asia is the biggest continent, and the most people live there." Europe "Europe is a small continent with many countries close together." North America "North America reaches from icy Greenland down to warm Panama." South America "South America has the Amazon rainforest and the long Andes mountains." Oceania "Oceania is Australia and the many islands of the Pacific around it." Antarctica "Antarctica is the coldest continent, covered in thick ice and home to penguins." (Antarctica adds: "Nobody lives there all year. Scientists visit." when its piece is seated.) The five oceans' lines are in section 4 (p1.3).
 
 ### 2.7 Resting scenes and pauses
 
@@ -134,7 +134,7 @@ Night veranda, five small windows light up one by one and each child says their 
 
 continent, ocean, compass rose, north/south/east/west, neighbour, equator, hemisphere, tropics ("the hot belt where the sun can stand right overhead"), Arctic Circle ("inside it the sun can stay up all night, or all day dark"), landlocked ("no sea coast"), panhandle ("a long thin handle"), Pangaea, great circle ("the shortest way round a ball"), thermal ("warm air that rises"). Each is a line in `story.js` and shows once on a paper tag when the idea first appears.
 
-### 2.10 Interface words (icon plus word; all in League Gothic caps, 18 px or more)
+### 2.10 Interface words (icon plus word; ticket words League Gothic caps, 22 px or more, typically 34; captions under icons Andika 700, 16 px or more)
 
 Begin, Continue, New game, Grown-ups, Home, Help, Hear, Skip, Next, Letters, Trunk, Globe, Press, Take back, Yes, No, Keep flying, Rest, Stay and look, Next chapter, Free play, Another door, Not now, Wave goodbye, Ask more, Say sorry, Print, Save, More inks.
 
@@ -179,7 +179,7 @@ LANDSCAPE                                      PORTRAIT
 ```
 - The board's pixel aspect comes from the layout; the map frame adapts to it with `regionFrame(boxes, vb, { aspect })`, and the sea or paper extends past the map where the frame is wider than the map.
 - Audrey is at least 230 px tall in landscape 768 and 250 px in portrait 1024 (about a quarter of the height). Stella is a little taller. They stand on a printed ledge that is part of the poster (a flat navy plinth with a cream edge), never floating, never over a face or the sun.
-- Every control is a "ticket" at least 64 x 64, main actions 84 high, with a 15 px or larger word. Safe-area insets apply on all four sides (`env(safe-area-inset-*)`).
+- Every control is a "ticket" at least 64 x 64, main actions 84 high, with a word of 16 px or more (tickets use League Gothic at 22 px or more). Safe-area insets apply on all four sides (`env(safe-area-inset-*)`).
 - No scrolling. The longest strings in the game (the longest letter line, the longest card, the longest near-miss, the longest reply) are measured at every viewport in the play script (9.5).
 
 ### 3.3 Hands: how things are touched (all kinds)
@@ -198,7 +198,7 @@ LANDSCAPE                                      PORTRAIT
 - The tray scales every piece so its longest side is between 96 and 140 px. When a piece is carried onto the board it grows smoothly (120 ms) to true board scale, so shapes can be compared honestly.
 - A piece seats only into its own hole. Seating: spring in, shadow collapses from 8 to 1 px in 90 ms, the keyline plate registers (it is drawn 2 px off, then settles to 0.5 px), a warm "seat" note. Names print as a ribbon on the seated piece (spoken). Hole outlines are solid ink in p1.1 and p1.2, faint dotted in p1.3 (with all pieces unseated the board reads as a pale outline map).
 - Over a wrong hole the piece floats and the mismatch is drawn: where the piece pokes outside the hole it shows navy hatch, where the hole is left uncovered it shows a gold wash, for 700 ms; then the piece eases back to the tray with the "aside" note (a soft low tone, not a buzzer).
-- p1.3 phase 2: five ribbons ("Pacific Ocean" ...) in the tray. Drop one on water (ellipses in section 4); it seats as a lettered strip across the sea, reads its line, and prints its label. When all five are named the epilogue is offered: **The old puzzle** (a ticket). Africa stays; Audrey can slide South America and it clicks into place beside Africa (transform in section 4, p1.3) with the line and fact.
+- p1.3 phase 2: five ribbons ("Pacific Ocean" ...) in the tray. Drop one on its ocean (ellipses in section 4; Pacific, Atlantic and Indian also need the drop to be on water, the thin Arctic and Southern ribbons only need to land in their grown ellipse, since the Arctic strip is about 15 map units tall); it seats as a lettered strip across the sea, reads its line, and prints its label. When all five are named the epilogue is offered: **The old puzzle** (a ticket). Africa stays; Audrey can slide South America and it clicks into place beside Africa (transform in section 4, p1.3) with the line and fact.
 
 **bearing (p2.1 to p2.3): the village map.** A small poster map made of cells. The compass rose (120 px) sits in the board corner and points at north; stickers are enamel badges.
 - Drag or tap-tap a sticker into a cell. One per cell; dropping on an occupied cell swaps with it (or sends the occupant back to the tray).
@@ -209,12 +209,12 @@ LANDSCAPE                                      PORTRAIT
 
 **clue (p3.1 to p5.3): clue cards, stencils, ticks.**
 - The board shows the pool as coloured plates (nothing else is lit); names stay hidden until a place is tapped without the flag (it lifts a name tag and speaks the name; free, no meaning).
-- **Cards** are paper tags, one per clue, 24 px Andika, each with a speaker icon. Tapping a card lays its **stencil** over the board (one at a time; tap again to lift it). The stencil shows what the card means and never gives the answer: a warm band across the world (tropics) or a cold cap (Arctic Circle) with its dashed line and a caption on first use; a half-tint for south or north; a wet-edge glow along the coasts that touch the named water; a gold wash on the countries in the named continent; a speech bubble with the hello word on countries where that language is spoken; a small "no sea" ring on landlocked countries; a pyramid or river icon where it applies; a neighbour arrow (the named state glows and an arrow points from it towards the side) for state cards; an outline stamp for shape cards. Stencil sets are drawn from the same facts as the check (`clues.mjs`).
+- **Cards** are paper tags, one per clue, 24 px Andika, each with a speaker button (64 x 64). Tapping a card lays its **stencil** over the board (one at a time; tap again to lift it). The stencil shows what the card means and never gives the answer: a warm band across the world (tropics) or a cold cap (Arctic Circle) with its dashed line and a caption on first use; a half-tint for south or north; a wet-edge glow along the coasts that touch the named water; a gold wash on the countries in the named continent; a speech bubble with the hello word on countries where that language is spoken; a small "no sea" ring on landlocked countries; a pyramid or river icon where it applies; a neighbour arrow (the named state glows and an arrow points from it towards the side) for state cards; an outline stamp for shape cards. Stencil sets are drawn from the same facts as the check (`clues.mjs`).
 - **Trying a door.** Tap a place or drag the brass flag onto it. The flag drops with a spring. Each card then stamps a gold tick if the place satisfies it, or keeps an open ring; if every card ticks, the door opens (chime, Stella glad). If not, Stella reads one kind note (the near-miss note if the place has one, otherwise "This door does not fit every card. Look at the open rings."), and the flag lifts after 3 seconds or when she taps elsewhere. There is no limit and nothing is counted.
 - **The torn drawing** (p3.1, p3.2, p4.2): the letter card has a torn corner of the pen pal's crayon map of their home. While the flag is down, a ghost of that corner slides over the tried place. On the right place the crayon line lies exactly along the coast or border; on a wrong place it sits off by a visible step. It is a check, never a clue (it never appears before a flag is down).
 - **Multiple doors** (p4.1, p4.3): any door that ticks all cards works. After the first delivery Stella offers the others (2.6). Doors already visited show a tiny gold flag.
 - **p3.3 sealed letter:** two cards are visible, the third is inside the sealed envelope (drawn as a closed flap with a vermilion wax seal). **Keep it closed** and **Peek inside** are two equal tickets; the puzzle is solvable either way (the outside cards leave Oregon and Washington; Washington's near-miss note, spoken by Wes, points to Oregon). Peek cracks the seal, shows the third card, and sets `peeked: true` for the door scene.
-- **p5.3 assignment:** four letter cards in a row; one is selected at a time (its cards show in the column). A flag dropped on a place colours itself with that letter's friend and stays if the place is free and every card of that letter ticks. A place holding a flag refuses a second one with a small shake and "That door has a letter already." The first time she places a letter that has only one door (L3 or L4), Stella says: "That letter has only one door." Solved when the four letters stand on four doors. Deliveries then run in short doors (hello and one question each).
+- **p5.3 assignment:** four letter cards in a row; one is selected at a time (its cards show in the column). A flag dropped on a place colours itself with that letter's friend and stays if the place is free and every card of that letter ticks. A place holding a flag refuses a second one with a small shake and "That door has a letter already." The first time she places the letter that has only one door (L5, the Mediterranean letter), Stella says: "That letter has only one door." Solved when the five letters stand on five doors. Deliveries then run in short doors (hello and one question each).
 
 **route (p6.2): Stella's road.** A map of Europe and Africa with perches (round stamps, 72 px hit area) and dotted links. Two letter cards (Fatou, Neema) are the goals; tap one to build its route from the chimney.
 - Tap a perch next to the end of the chain, or drag Stella onto it. She hops (400 ms) and a gold trail stays. Tap the last perch again, or **Take back**, to remove it.
@@ -227,8 +227,8 @@ LANDSCAPE                                      PORTRAIT
 - Pulling the other way round the world also makes a taut string; the spool piles up to six coils with the caption "More thread!" (no judgement).
 
 **tour (p6.3): the thank-you tour.** The globe with Stella's chimney and five pins (the five children as portrait stamps). A luggage rail with five empty slots sits beside it. Tap a pin (or drag a flag from it) to put the next stop in the next slot; the route draws as great-circle arcs with a gold dash; tapping a filled slot removes that stop and the ones after it.
-- **Stella's bag** (52,700 km of fish) is drawn as a bag with a fill bar. As legs are added it drains; each leg shows its length in km in 16 px Andika. If the order needs more than the bag holds, the bar runs out at the leg where it does, the rest of the route turns dashed grey, and Stella says: "My bag is empty before the end. Is there a shorter way?"
-- When five stops are placed and the round trip fits the bag, **Fly** appears. The bag fits three different loops (see section 4); finding the shortest (49,277 km) is never required.
+- **Stella's bag** (52,700 km of fish; Pilar's stop is Cusco) is drawn as a bag with a fill bar. As legs are added it drains; each leg shows its length in km in 16 px Andika. If the order needs more than the bag holds, the bar runs out at the leg where it does, the rest of the route turns dashed grey, and Stella says: "My bag is empty before the end. Is there a shorter way?"
+- When five stops are placed and the round trip fits the bag, **Fly** appears. The bag fits four different loops (see section 4); finding the shortest (48,949 km) is never required.
 
 ### 3.5 Feedback and control of error (the material shows it)
 
@@ -281,18 +281,25 @@ All data is in `docs/design-data/puzzles.mjs`; the facts the clue cards are judg
 - string: the flat-map string is longer than the tolerance, the stored bead gives a string inside tolerance;
 - tour: the stored order is the best of all 120; the bag leaves at least 300 km of margin each side of the nearest loops;
 - projection: `geo.mjs` reproduces d3's Natural Earth numbers (Nairobi at 577.7, 289.4 on the world map).
-`node docs/design-data/topo-check.mjs` checks every state neighbour against the us-atlas topology (adjacent, and on the listed side). Country facts (borders, waters, languages, rivers) were checked by hand; the risky ones are decided here: Norway "touches the Atlantic" (the North Sea and Norwegian Sea are Atlantic waters), Sweden does not (its coast is the Baltic; the note says so); Paraguay's capital lies south of the Tropic of Capricorn; the Nile flows through Egypt, Sudan, Uganda and Ethiopia (the Blue Nile) and reaches the sea only in Egypt; Sudan has more pyramids than Egypt; Libya and Algeria are never described as having "no pyramids". Zone rules: tropics is latitude within 23.4365 degrees of the equator; inside the Arctic Circle is 66.5635 or more north; "temperate" is between.
+`node docs/design-data/topo-check.mjs` checks every state neighbour against the us-atlas topology (adjacent, and on the listed side). **What is and is not verified.** State neighbours: checked by `topo-check.mjs` against the us-atlas topology (adjacency and side). Looked up in this session: Sudan has more pyramids than Egypt by most counts (about 220 to 255 against about 118; Nubian pyramids are smaller and later), Tromsø's polar night runs from late November to mid-January and its midnight sun from about 18 to 26 May until about 22 to 26 July, and Poland holds about a quarter of the world's white storks and the most of any country. Everything else (country borders, coasts, languages, rivers, towns' latitudes, and every reply line) was written from standard references and **has not been independently re-checked**; each is listed in `facts.mjs` or the data file so a person can audit it, and the engineer must have a grown-up check the 36 reply lines before release. Facts I am least certain of: the one-kiss greeting in Chile, "mandazi for breakfast", "dinner at nine in Spain", "Bogotá closes big streets on Sundays", "Mexican chocolate before bars", "storks pass over Dar es Salaam", "sabar drum". Reword or cut any that fail the check.
+
+**One standard for water cards.** A country "has a coast on" a water if a school atlas prints that name against its coast. Oceans count only for open-ocean coasts (Atlantic, Pacific, Indian); marginal seas count by their own names (Mediterranean, Caribbean, Gulf of Mexico, Baltic, North Sea). So Mexico has Pacific, Gulf of Mexico and Caribbean coasts, not "Atlantic"; Sweden's is the Baltic; Norway's seas are North, Norwegian and Barents. No card in the game relies on a marginal sea being part of an ocean.
+
+**Pins: every zone or hemisphere card is judged at a visible town.** Each place in a pool shows a small town pin (a round enamel dot with a flag), named in `facts.mjs` (`home`). Zone and hemisphere cards say "town" ("The sun can stand right over their towns", "His town is inside the Arctic Circle") and are judged at that pin, never at the country as a whole (Mozambique, Paraguay, Chile, Australia and Mexico straddle lines, so a whole-country test would disagree with the band). The stencil for such a card draws the band behind the shapes and makes **the pins inside it glow**; shapes are only lightly tinted. Country cards (water, continent, language, landlocked, fjords, river) say "country". Every clue is chosen so it is also true for the child's actual town (Pilar near Cusco, Neema in Dar es Salaam, and so on). The verifier asserts that every pin sits at least 1.5 degrees from the line its card uses (Windhoek, 0.9 degrees inside the tropic, was removed; Sao Paulo is replaced by Brasilia for Brazil).
+
+Zone rules: tropics is latitude within 23.4365 degrees of the equator; inside the Arctic Circle is 66.5635 or more north; "temperate" is between.
 
 **Clue card types.** Each card has `type`, `arg`, `text`. The check and the stencil both read the same table.
 
 | type | true when | stencil (one at a time) |
 |---|---|---|
-| zone tropics / arctic / temperate | the child's home town latitude is in that zone | a band or cap across the map, dashed lines named Tropic of Cancer, Tropic of Capricorn, Equator, Arctic Circle (caption on first use) |
-| hemi south | home town is south of the equator | south half tinted, equator line labelled |
+| zone tropics / arctic / temperate | the place's town pin (home town) latitude is in that zone | a band or cap across the map, dashed lines named Tropic of Cancer, Tropic of Capricorn, Equator, Arctic Circle (caption on first use) |
+| hemi south | the town pin is south of the equator | south half tinted, equator line labelled |
 | water X | the place touches that ocean, sea or lake | wet-edge glow on coasts of pool places that touch X, name ribbon on the water |
 | cont X | the place is in that continent | gold wash on pool places in the continent |
 | lang X | X is an official or main national language | speech bubble with the hello word on pool places that speak X |
-| landlocked | no sea coast | "no sea" ring on those places |
+| landlocked | no sea coast |
+| fjords | deep sea inlets cut the coast (Norway, Iceland, Greenland, Canada, Chile, New Zealand) | a fjord-shaped stamp on those coasts | "no sea" ring on those places |
 | river Nile | the river flows through it | blue line along the Nile and a river icon on those places |
 | border X | it shares a border with X | X outlined, neighbours glow |
 | nei [side, X] (states) | X touches the state on that side (map with north up) | X glows, an arrow from X shows the side, states with X on that side glow |
@@ -319,7 +326,7 @@ All data is in `docs/design-data/puzzles.mjs`; the facts the clue cards are judg
 | p4.3 | Christmas at the Beach | clue | 7 | South of the equator the seasons are upside down. | 3 doors: AU, NZ, CL |
 | p5.1 | Hola, No Sea | clue | 5 | A country with no sea coast is landlocked. | 1 door: BOL |
 | p5.2 | Marhaba and the Nile | clue | 7 | Two countries can share a river. A sea can tell them apart. | 1 door: EG |
-| p5.3 | Four Letters, Four Doors | clue | 8 | Start with the letter that has only one door. | 1 assignment |
+| p5.3 | Five Letters, Five Doors | clue | 8 | Start with the letter that has only one door. Then the next has only one. | 1 assignment |
 | p6.1 | The Shortest String | string | 8 | On a round world the shortest way is not the straight line on a flat map. | one taut string (two ways round) |
 | p6.2 | Stella's Own Road | route | 9 | Storks glide on warm air that rises over land, so they go round the sea. | 30 land routes to fatou, 30 land routes to neema |
 | p6.3 | The Thank-You Tour | tour | 10 | Find a short round trip. More than one will do. | 3 different loops fit the bag |
@@ -491,16 +498,16 @@ North is on the LEFT (east is up).
 - New idea: The tropics: a belt where the sun can stand overhead.
 - Letter from Tristan, for Zawadi and Neema.
 - Letter text, read aloud: "Tristan has two pen pals. They are cousins." "They live in different countries by the same sea."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: KEN, TZ, UG, ET, NG, EG, ZA, DZ, NA, MZ.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: KEN, TZ, UG, ET, NG, EG, ZA, DZ, MZ.
 - Cards (shown in this order):
-  - **a** (zone "tropics"): "At noon the sun can stand right over their heads." leaves [KEN,TZ,UG,ET,NG,NA]
-  - **b** (water "Indian Ocean"): "Their towns are on the Indian Ocean." leaves [KEN,TZ,ZA,MZ]
+  - **a** (zone "tropics"): "The sun can stand right over their towns." leaves [KEN,TZ,UG,ET,NG]
+  - **b** (water "Indian Ocean"): "Their country has a coast on the Indian Ocean." leaves [KEN,TZ,ZA,MZ]
 - Doors that tick every card: **[KEN,TZ]** (two or more: the first delivery ends the puzzle; the others are "another door" stickers). Stored solution: KEN.
 - Near-miss notes (Stella reads one when that place is tried; never a "wrong"):
-  - ZA: "Cape Town is on the Indian Ocean, but far south of the hot belt."
+  - ZA: "South Africa has the Indian Ocean. Cape Town is south of the hot belt."
   - UG: "Uganda is in the hot belt. It has no sea at all."
   - NG: "Nigeria is hot. Its sea is the Atlantic."
-  - MZ: "Maputo is on the Indian Ocean. It is south of the hot belt."
+  - MZ: "Mozambique has an Indian Ocean coast. Maputo is south of the hot belt."
 - Replies (hello is the greeting in the letter; "Home" and "Day" are the two things Audrey can ask):
   - Zawadi (Swahili, "Jambo!", spoken "Jahm-bo"): Home: "Wooden sailing boats called dhows pass our beach." Day: "We eat mandazi, a sweet fried bread, for breakfast."
   - Neema (Swahili, "Jambo!", spoken "Jahm-bo"): Home: "Mount Kilimanjaro, the tallest mountain in Africa, is in my country." Day: "I play bao, a game of seeds on a wooden board."
@@ -510,18 +517,17 @@ North is on the LEFT (east is up).
 - New idea: Inside the Arctic Circle the sun can stay up all night.
 - Letter from Mia, for Leif.
 - Letter text, read aloud: "Mia's friend Leif says the sun stays up all night in June."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: NO, SE, RU, IS, GL, CAN. A torn corner of the pen pal's drawing shows part of the answer's outline: it is the check after the clues, never the clue.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: NO, FIN, IS, GL, CAN. A torn corner of the pen pal's drawing shows part of the answer's outline: it is the check after the clues, never the clue.
 - Cards (shown in this order):
-  - **a** (zone "arctic"): "His town is inside the Arctic Circle." leaves [NO,SE,RU,GL,CAN]
-  - **b** (cont "europe"): "His country is in Europe." leaves [NO,SE,RU,IS]
-  - **c** (water "Atlantic Ocean"): "His country has a coast on the Atlantic Ocean." leaves [NO,IS,GL,CAN]
+  - **a** (zone "arctic"): "His town is inside the Arctic Circle." leaves [NO,FIN,GL,CAN]
+  - **b** (cont "europe"): "His country is in Europe." leaves [NO,FIN,IS]
+  - **c** (fjords true): "Deep sea inlets called fjords cut into his coast." leaves [NO,IS,GL,CAN]
 - Doors that tick every card: **[NO]**. Stored solution: NO.
 - Near-miss notes (Stella reads one when that place is tried; never a "wrong"):
   - IS: "Reykjavik is just south of the Arctic Circle."
-  - GL: "Greenland is cold and has the Atlantic. It is in North America."
+  - GL: "Greenland has fjords and is in the Arctic. It is in North America."
   - CAN: "Inuvik is inside the Arctic Circle. Canada is in North America."
-  - SE: "Sweden's coast is on the Baltic Sea."
-  - RU: "Russia is cold and in Europe. Its northern sea is the Arctic Ocean."
+  - FIN: "Finland is in Europe and the Arctic. Its coast has no fjords."
 - Replies (hello is the greeting in the letter; "Home" and "Day" are the two things Audrey can ask):
   - Leif (Norwegian, "Hei!", spoken "Hay"): Home: "In June the sun never sets. In December it never rises." Day: "We ski in the dark. Sometimes the sky glows green."
 
@@ -532,9 +538,9 @@ North is on the LEFT (east is up).
 - Letter text, read aloud: "Olivia has three pen pals." "She mixed up the addresses!"
 - Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: AU, NZ, CL, AR, ZA, PE, MG, PG, JP, USA.
 - Cards (shown in this order):
-  - **a** (hemi "south"): "It is summer at Christmas where they live." leaves [AU,NZ,CL,AR,ZA,PE,MG,PG]
-  - **b** (zone "temperate"): "They have four seasons, not just hot." leaves [AU,NZ,CL,AR,ZA,JP,USA]
-  - **c** (water "Pacific Ocean"): "Their country touches the Pacific Ocean." leaves [AU,NZ,CL,PE,PG,JP,USA]
+  - **a** (hemi "south"): "It is summer at Christmas in their towns." leaves [AU,NZ,CL,AR,ZA,PE,MG,PG]
+  - **b** (zone "temperate"): "Their towns have four seasons, not just hot." leaves [AU,NZ,CL,AR,ZA,JP,USA]
+  - **c** (water "Pacific Ocean"): "Their country has a Pacific coast." leaves [AU,NZ,CL,PE,PG,JP,USA]
 - Doors that tick every card: **[AU,NZ,CL]** (two or more: the first delivery ends the puzzle; the others are "another door" stickers). Stored solution: AU.
 - Near-miss notes (Stella reads one when that place is tried; never a "wrong"):
   - AR: "Argentina has summer at Christmas. Its sea is the Atlantic."
@@ -558,12 +564,12 @@ North is on the LEFT (east is up).
 - Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: BOL, PY, PE, CL, AR, UY, COL, VE, BR.
 - Cards (shown in this order):
   - **a** (landlocked true): "His country has no sea coast." leaves [BOL,PY]
-  - **b** (zone "tropics"): "At noon the sun can stand right over his head." leaves [BOL,PE,COL,VE]
+  - **b** (zone "tropics"): "The sun can stand right over his town." leaves [BOL,PE,COL,VE,BR]
 - Doors that tick every card: **[BOL]**. Stored solution: BOL.
 - Near-miss notes (Stella reads one when that place is tried; never a "wrong"):
   - PY: "Paraguay has no sea too. But Asunción is south of the hot belt."
-  - PE: "Peru is in the hot belt. It has a long sea coast."
-  - COL: "Colombia is in the hot belt. It has two sea coasts."
+  - PE: "Lima is in the hot belt. Peru has a long sea coast."
+  - COL: "Bogotá is in the hot belt. Colombia has two sea coasts."
 - Replies (hello is the greeting in the letter; "Home" and "Day" are the two things Audrey can ask):
   - Tomás (Spanish, "Hola!", spoken "Oh-la"): Home: "La Paz is very high up. Cable cars carry people over the city." Day: "I play football, but the air is thin, so we get puffed."
 
@@ -578,7 +584,7 @@ North is on the LEFT (east is up).
   - **b** (water "Mediterranean Sea"): "Her country has a coast on the Mediterranean Sea." leaves [EG,LBY,DZ]
 - Doors that tick every card: **[EG]**. Stored solution: EG.
 - Near-miss notes (Stella reads one when that place is tried; never a "wrong"):
-  - SDN: "Sudan has the Nile and pyramids too, more than Egypt! But no Mediterranean coast."
+  - SDN: "Sudan has the Nile and, by most counts, more pyramids. But no Mediterranean coast."
   - UG: "The Nile starts in Uganda. Uganda has no sea."
   - ET: "The Blue Nile starts in Ethiopia. Ethiopia has no sea."
   - LBY: "Libya has the Mediterranean Sea. The Nile does not reach it."
@@ -586,21 +592,23 @@ North is on the LEFT (east is up).
 - Replies (hello is the greeting in the letter; "Home" and "Day" are the two things Audrey can ask):
   - Zainab (Arabic, "Marhaba!", spoken "Mar-ha-ba"): Home: "The pyramids near us are more than four thousand years old." Day: "For breakfast we eat warm bread and beans."
 
-#### p5.3 "Four Letters, Four Doors" (difficulty 8, kind: clue)
+#### p5.3 "Five Letters, Five Doors" (difficulty 8, kind: clue)
 
-- New idea: Start with the letter that has only one door.
-- Letter from Luke and Mia and Olivia and Tristan, for Lucía and Pilar and Sofía and Pablo.
-- Letter text, read aloud: "Four friends wrote to four friends." "All say hola. Each door gets one letter."
-- Board: atlas.world, pool PE, CL, MX, ES. Four letter cards in a row; each door takes one letter, and a door that holds a letter shows its flag. Moving a letter lifts its flag.
-  - **L1** Luke to Lucía: "Her sea is the Pacific Ocean." "She lives south of the equator." "She says hola." -> alone leaves [PE,CL]
-  - **L2** Mia to Pilar: "Her sea is the Pacific Ocean." "The sun can stand right over her head." "She says hola." -> alone leaves [PE,MX]
-  - **L3** Olivia to Sofía: "Her country touches the Atlantic Ocean." "The sun can stand right over her head." "She says hola." -> alone leaves [MX]
-  - **L4** Tristan to Pablo: "His country has a coast on the Mediterranean Sea." "He says hola." -> alone leaves [ES]
-- One whole solution: {"L1":"CL","L2":"PE","L3":"MX","L4":"ES"}. The order that works by thinking: L3 and L4 each have one door; then L2; then L1.
+- New idea: Start with the letter that has only one door. Then the next has only one.
+- Letter from Olivia and Bella and Mia and Luke and Tristan, for Sofía and Camila and Pilar and Lucía and Pablo.
+- Letter text, read aloud: "Five friends wrote to five friends." "All say hola. Each door gets one letter."
+- Board: atlas.world, pool PE, CL, MX, ES, COL. Five letter cards in a row; each door takes one letter, and a door that holds a letter shows its flag. Moving a letter lifts its flag.
+  - **L1** Olivia to Sofía: "Her country has a coast on the Caribbean Sea." -> alone leaves [MX,COL]
+  - **L2** Bella to Camila: "The sun can stand right over her town." "She lives in South America." -> alone leaves [PE,COL]
+  - **L3** Mia to Pilar: "Her town is south of the equator." -> alone leaves [PE,CL]
+  - **L4** Luke to Lucía: "Her town has four seasons, not just hot." -> alone leaves [CL,ES]
+  - **L5** Tristan to Pablo: "His country has a coast on the Mediterranean Sea." -> alone leaves [ES]
+- One whole solution: {"L1":"MX","L2":"COL","L3":"PE","L4":"CL","L5":"ES"}. The order that works by thinking is a chain: L5 has one door (ES); that leaves L4 one door (CL); then L3 (PE); then L2 (COL); then L1 (MX).
 - Replies (hello is the greeting in the letter; "Home" and "Day" are the two things Audrey can ask):
-  - Lucía (Spanish, "Hola!", spoken "Oh-la"): Home: "From my city we can see the snowy Andes mountains." Day: "We greet friends with one kiss on the cheek."
-  - Pilar (Spanish, "Hola!", spoken "Oh-la"): Home: "Potatoes come from Peru. We have thousands of kinds." Day: "My llama hums when she is happy."
   - Sofía (Spanish, "Hola!", spoken "Oh-la"): Home: "People in Mexico made chocolate drinks long before chocolate bars." Day: "At parties we hit a piñata until the sweets fall out."
+  - Camila (Spanish, "Hola!", spoken "Oh-la"): Home: "Bogotá is so high that we wear jackets, even near the equator." Day: "On Sundays the big streets close, so everyone can ride bikes."
+  - Pilar (Spanish, "Hola!", spoken "Oh-la"): Home: "Potatoes come from Peru. We have thousands of kinds." Day: "My llama hums when she is happy."
+  - Lucía (Spanish, "Hola!", spoken "Oh-la"): Home: "From my city we can see the snowy Andes mountains." Day: "We greet friends with one kiss on the cheek."
   - Pablo (Spanish, "Hola!", spoken "Oh-la"): Home: "In Spain storks nest on church towers. They are Stella's cousins!" Day: "We eat dinner very late, at nine o'clock."
 
 ### Chapter 6: The Round World
@@ -623,15 +631,15 @@ North is on the LEFT (east is up).
 - Letter from Fatou and Neema, for Fatou and Neema.
 - Letter text, read aloud: "Fatou and Neema wait in the south." "Which way does a stork fly to them?"
 - Board: a map of Europe and Africa (atlas.continents, framed on x 380..700, y 50..400, aspect of the stage). Stella starts at Poland. Perches are the nodes below (rounded stamps, lat/lon shown by the projection). Rule: "A stork may cross at most 30 km of open sea."
-- Nodes [name, lat, lon]: PL Poland (52.5, 19); CZ Czechia (49.8, 15.5); SK Slovakia (48.7, 19.5); DE Germany (51, 10.5); FR France (46.5, 2.5); ES Spain (40.2, -4); GI the Strait of Gibraltar (36.1, -5.6); MOR Morocco (35.4, -5.9); WSA Western Sahara (25, -13.5); MR Mauritania (20.5, -12.5); SN Senegal (14.7, -16.5); ML Mali (13, -6); HU Hungary (47.2, 19.5); RS Serbia (44.5, 20.5); RO Romania (45, 25); BG Bulgaria (42.7, 25.5); IST Istanbul, Europe side (41, 28.9); TUR Turkey (38.5, 33); LV the Levant (32, 35.5); EN Egypt, the Nile (27, 31.5); SD Sudan (15.5, 32.5); ET Ethiopia (9, 38.5); SS South Sudan (7, 30.5); KE Kenya (0.5, 37); TZ Tanzania (-3.4, 36.7); IT Italy (42.5, 12.5); TUN Tunisia (35.8, 10.2); ALG Algeria (36, 3); LB Libya (31.5, 20); GR Greece (39, 22).
-- Land links: PL-CZ PL-DE CZ-DE DE-FR FR-ES ES-GI MOR-WSA WSA-MR MR-SN MR-ML ML-SN PL-SK CZ-SK SK-HU HU-RS HU-RO RS-BG RO-BG BG-IST TUR-LV LV-EN EN-SD SD-ET SD-SS ET-KE SS-KE KE-TZ FR-IT BG-GR GR-IST TUN-ALG ALG-MOR TUN-LB LB-EN.
-- Narrow crossings that are allowed (glide): GI-MOR 14 km, IST-TUR 1 km.
-- Sea shortcuts that are too wide (drawn with waves; Stella droops and says why): IT-TUN 145 km, FR-ALG 760 km, GR-LB 300 km, TUR-EN 480 km.
-- Two goals, two letters: Fatou at SN; Neema at TZ. A route is done when Stella's chain of perches joins the start to the goal.
-- Stored solutions (shortest): Fatou: PL>DE>FR>ES>GI>MOR>WSA>MR>SN; Neema: PL>SK>HU>RS>BG>IST>TUR>LV>EN>SD>ET>KE>TZ.
+- Nodes [name, lat, lon]: poland Poland (52.5, 19); czechia Czechia (49.8, 15.5); slovakia Slovakia (48.7, 19.5); germany Germany (51, 10.5); france France (46.5, 2.5); spain Spain (40.2, -4); gibraltar the Strait of Gibraltar (36.1, -5.6); morocco Morocco (35.4, -5.9); wsahara Western Sahara (25, -13.5); mauritania Mauritania (20.5, -12.5); senegal Senegal (14.7, -16.5); mali Mali (13, -6); hungary Hungary (47.2, 19.5); serbia Serbia (44.5, 20.5); romania Romania (45, 25); bulgaria Bulgaria (42.7, 25.5); istanbul Istanbul, Europe side (41, 28.9); turkey Turkey (38.5, 33); levant the Levant (32, 35.5); nile Egypt, the Nile (27, 31.5); sudan Sudan (15.5, 32.5); ethiopia Ethiopia (9, 38.5); ssudan South Sudan (7, 30.5); kenya Kenya (0.5, 37); tanzania Tanzania, by the sea (-6.8, 39.3); italy Italy (42.5, 12.5); tunisia Tunisia (35.8, 10.2); algeria Algeria (36, 3); libya Libya (31.5, 20); greece Greece (39, 22).
+- Land links: poland-czechia poland-germany czechia-germany germany-france france-spain spain-gibraltar morocco-wsahara wsahara-mauritania mauritania-senegal mauritania-mali mali-senegal poland-slovakia czechia-slovakia slovakia-hungary hungary-serbia hungary-romania serbia-bulgaria romania-bulgaria bulgaria-istanbul turkey-levant levant-nile nile-sudan sudan-ethiopia sudan-ssudan ethiopia-kenya ssudan-kenya kenya-tanzania france-italy bulgaria-greece greece-istanbul tunisia-algeria algeria-morocco tunisia-libya libya-nile.
+- Narrow crossings that are allowed (glide): gibraltar-morocco 14 km, istanbul-turkey 1 km.
+- Sea shortcuts that are too wide (drawn with waves; Stella droops and says why): italy-tunisia 145 km, france-algeria 760 km, greece-libya 300 km, turkey-nile 480 km.
+- Two goals, two letters: Fatou at senegal; Neema at tanzania. A route is done when Stella's chain of perches joins the start to the goal.
+- Stored solutions (shortest): Fatou: poland>germany>france>spain>gibraltar>morocco>wsahara>mauritania>senegal; Neema: poland>slovakia>hungary>serbia>bulgaria>istanbul>turkey>levant>nile>sudan>ethiopia>kenya>tanzania.
 - Replies (hello is the greeting in the letter; "Home" and "Day" are the two things Audrey can ask):
   - Fatou (Wolof, "Salaam aleekum!", spoken "Sa-lahm a-lay-koom"): Home: "Storks come to our fields every winter and eat grasshoppers." Day: "I dance to the sabar drum."
-  - Neema (Swahili, "Jambo!", spoken "Jahm-bo"): Home: "Storks rest in our valley on their long trip south." Day: "I help on my family's farm, where we grow maize."
+  - Neema (Swahili, "Jambo!", spoken "Jahm-bo"): Home: "Storks pass over our town on their long trip south." Day: "I help on my family's farm, where we grow maize."
 
 #### p6.3 "The Thank-You Tour" (difficulty 10, kind: tour)
 
@@ -639,8 +647,8 @@ North is on the LEFT (east is up).
 - Letter from Audrey, for Leif and Haru and Jack and Pilar and Zawadi.
 - Letter text, read aloud: "Audrey wants to say thank you in person." "Stella's bag holds fish for one long trip."
 - Globe with Stella's chimney (Stella's chimney, [lon, lat] [19,52.5]) and five pins. Audrey drags the five name flags into the order rack; the route draws itself as great-circle arcs, and Stella's bag drains as legs are added. Bag: 52700 km of fish.
-- Stops: TRO Tromsø [18.96,69.65] (Leif); TYO Tokyo [139.69,35.68] (Haru); SYD Sydney [151.21,-33.87] (Jack); LIM Lima [-77.04,-12.05] (Pilar); MBA Mombasa [39.67,-4.04] (Zawadi).
-- Stored best order: TRO>TYO>SYD>LIM>MBA (round trip from the chimney).
+- Stops: TRO Tromsø [18.96,69.65] (Leif); TYO Tokyo [139.69,35.68] (Haru); SYD Sydney [151.21,-33.87] (Jack); CUZ Cusco [-71.97,-13.52] (Pilar); MBA Mombasa [39.67,-4.04] (Zawadi).
+- Stored best order: TRO>TYO>SYD>CUZ>MBA (round trip from the chimney).
 - Replies (hello is the greeting in the letter; "Home" and "Day" are the two things Audrey can ask):
   - Leif (Norwegian, "Hei!", spoken "Hay"): Home: "Thank you for flying so far north!" Day: "Come back in June. The sun will wait for you."
   - Haru (Japanese, "Konnichiwa!", spoken "Koh-nee-chee-wa"): Home: "Thank you! The crane on my desk is for you." Day: "I will fold one for Stella too."
@@ -653,7 +661,7 @@ North is on the LEFT (east is up).
 ### 4.1 Verifier output (run on this commit)
 
 ```
-ids: KEN SDN LBY BOL SEN are new; every other id is an old places.js id
+ids: KEN SDN LBY BOL SEN FIN are new; every other id is an old places.js id
 p1.1 d1 inlay "Three Big Pieces": 3 pieces
 p1.2 d2 inlay "Four More Stamps": 4 pieces
 p1.3 d3 inlay "Seven Pieces, Five Oceans": 7 pieces, 5 oceans, old puzzle (S-AMERICA against AFRICA)
@@ -663,17 +671,17 @@ p2.3 d5 bearing "North Is on the Left": 10 solutions; 5 sentences; north is left
 p3.1 d4 clue "A Handle on the West": valid [OK]; a: alone 2, without it [OK,NE], decoys [NE] ; b: alone 2, without it [OK,NM], decoys [NM]
 p3.2 d5 clue "Corn Country": valid [IA]; a: alone 2, without it [IA,MN], decoys [MN] ; b: alone 2, without it [IA,IL], decoys [IL]
 p3.3 d6 clue "The Gust": valid [OR]; outside cards leave [OR,WA], the sealed card decides; a: alone 5, without it [OR,WA,NV], decoys [NV] ; b: alone 3, without it [OR,WA,CA,AK,HI], decoys [CA,AK,HI] ; c: alone 1, without it [OR,WA], decoys [WA]
-p4.1 d5 clue "The Hot Belt": valid [KEN,TZ]; a: alone 6, without it [KEN,TZ,ZA,MZ], decoys [ZA,MZ] ; b: alone 4, without it [KEN,TZ,UG,ET,NG,NA], decoys [UG,ET,NG,NA]
-p4.2 d6 clue "The Sun That Does Not Set": valid [NO]; a: alone 5, without it [NO,IS], decoys [IS] ; b: alone 4, without it [NO,GL,CAN], decoys [GL,CAN] ; c: alone 4, without it [NO,SE,RU], decoys [SE,RU]
+p4.1 d5 clue "The Hot Belt": valid [KEN,TZ]; a: alone 5, without it [KEN,TZ,ZA,MZ], decoys [ZA,MZ] ; b: alone 4, without it [KEN,TZ,UG,ET,NG], decoys [UG,ET,NG]
+p4.2 d6 clue "The Sun That Does Not Set": valid [NO]; a: alone 4, without it [NO,IS], decoys [IS] ; b: alone 3, without it [NO,GL,CAN], decoys [GL,CAN] ; c: alone 4, without it [NO,FIN], decoys [FIN]
 p4.3 d7 clue "Christmas at the Beach": valid [AU,NZ,CL]; a: alone 8, without it [AU,NZ,CL,JP,USA], decoys [JP,USA] ; b: alone 7, without it [AU,NZ,CL,PE,PG], decoys [PE,PG] ; c: alone 7, without it [AU,NZ,CL,AR,ZA], decoys [AR,ZA]
-p5.1 d5 clue "Hola, No Sea": valid [BOL]; a: alone 2, without it [BOL,PE,COL,VE], decoys [PE,COL,VE] ; b: alone 4, without it [BOL,PY], decoys [PY]
+p5.1 d5 clue "Hola, No Sea": valid [BOL]; a: alone 2, without it [BOL,PE,COL,VE,BR], decoys [PE,COL,VE,BR] ; b: alone 5, without it [BOL,PY], decoys [PY]
 p5.2 d7 clue "Marhaba and the Nile": valid [EG]; a: alone 4, without it [EG,LBY,DZ], decoys [LBY,DZ] ; b: alone 3, without it [EG,SDN,UG,ET], decoys [SDN,UG,ET]
-p5.3 d8 clue "Four Letters, Four Doors": each letter alone: L1=[PE,CL] L2=[PE,MX] L3=[MX] L4=[ES]; together exactly 1 way; start with the letter that has one door
+p5.3 d8 clue "Five Letters, Five Doors": each letter alone: L1=[MX,COL] L2=[PE,COL] L3=[PE,CL] L4=[CL,ES] L5=[ES]; together exactly 1 way; start with the letter that has one door
 p6.1 d8 string "The Shortest String": great circle 9559 km, peaks at 70.9 N; string via the flat-map midpoint 10968 km (+14.7%); the long way round is 30471 km; stored solution: handle at [lon, lat] 89.7,69; tolerance 1.2%
-p6.2 d9 route "Stella's Own Road": fatou to Senegal: 30 land routes, shortest 8 hops (PL>DE>FR>ES>GI>MOR>WSA>MR>SN); a sea shortcut would be 7 hops (PL>DE>FR>ALG>MOR>WSA>MR>SN) | neema to Tanzania: 30 land routes, shortest 12 hops (PL>SK>HU>RS>BG>IST>TUR>LV>EN>SD>ET>KE>TZ); a sea shortcut would be 10 hops (PL>DE>FR>IT>TUN>LB>EN>SD>ET>KE>TZ)
-p6.3 d10 tour "The Thank-You Tour": best 49277 km, worst 77307 km; the bag (52700 km) fits 6 of 120 orders = 3 different loops: MBA>LIM>SYD>TYO>TRO ; MBA>TYO>SYD>LIM>TRO ; TRO>MBA>LIM>SYD>TYO; margins 372 km under and 387 km over
+p6.2 d9 route "Stella's Own Road": fatou to Senegal: 30 land routes, shortest 8 hops (poland>germany>france>spain>gibraltar>morocco>wsahara>mauritania>senegal); a sea shortcut would be 7 hops (poland>germany>france>algeria>morocco>wsahara>mauritania>senegal) | neema to Tanzania, by the sea: 30 land routes, shortest 12 hops (poland>slovakia>hungary>serbia>bulgaria>istanbul>turkey>levant>nile>sudan>ethiopia>kenya>tanzania); a sea shortcut would be 10 hops (poland>germany>france>italy>tunisia>libya>nile>sudan>ethiopia>kenya>tanzania)
+p6.3 d10 tour "The Thank-You Tour": best 48949 km, worst 77608 km; the bag (52700 km) fits 8 of 120 orders = 4 different loops: MBA>CUZ>SYD>TYO>TRO ; MBA>TYO>SYD>CUZ>TRO ; TRO>MBA>CUZ>SYD>TYO ; CUZ>MBA>SYD>TYO>TRO; margins 397 km under and 852 km over
 projection ok (Nairobi 577.7,289.4)
-18 children answer; 6 friends from cast.js write
+19 children appear; 6 friends from cast.js write
 VERIFY OK
 ```
 
@@ -772,7 +780,7 @@ The six sets are also the Poster Press inks. Contrast: all text on a plate is pa
 
 ### 6.3 Fonts
 
-- **League Gothic**, `@fontsource/league-gothic@5.3.1`, file `files/league-gothic-latin-400-normal.woff2` (about 10 KB). Display only: titles, tickets, banners, label words. Always uppercase with `letter-spacing: 0.05em`, never smaller than 22 px (the label under an icon is Andika 700 at 16 px, see below).
+- **League Gothic**, `@fontsource/league-gothic@5.3.1`, file `files/league-gothic-latin-400-normal.woff2` (about 10 KB). Display only: titles, tickets, banners, label words. Always uppercase with `letter-spacing: 0.05em`, never smaller than 22 px (captions under icons are Andika 700 at 16 px or more).
 - **Andika**, `@fontsource/andika@5.3.1`, files `files/andika-latin-400-normal.woff2` and `files/andika-latin-700-normal.woff2` (about 19 KB each). All reading text.
 - Copy the woff2 files into `public/fonts/` (get them with `npm pack @fontsource/league-gothic@5.3.1 @fontsource/andika@5.3.1` in a temp folder), keep the licences as `public/fonts/OFL-league-gothic.txt` and `OFL-andika.txt` (each package's LICENSE file), delete `public/fonts/fredoka-700.woff2` and the old `OFL.txt`, and replace the Fredoka line in `public/sw.js` REQUIRED with `/fonts/league-gothic-latin-400-normal.woff2`, `/fonts/andika-latin-400-normal.woff2`, `/fonts/andika-latin-700-normal.woff2`. Every REQUIRED path must exist in `dist` (the gate fails an offline install otherwise).
 - Latin subset only: write "Maori" (no macron), but keep `ø í ó á é ñ` (all Latin-1: Tromsø, Lucía, Tomás, Sofía, Asunción, Paraná, piñata). Use `@font-face { font-display: block }` for League Gothic (a flash of fallback caps would break tickets) and `swap` for Andika; preload both display files in `index.html`.
@@ -821,7 +829,7 @@ The six sets are also the Poster Press inks. Contrast: all text on a plate is pa
 - **Home**: a round enamel badge, 72 px, navy with a paper-white house, gold rim 4 px, fixed top left (safe area). Back: a square ticket with a left arrow, top left beside Home.
 - **Frames.** Boards and big pictures sit in a **poster frame**: a 14 px paper border, a 3 px navy keyline 6 px inside it, diamond corner marks in gold, the shadow plane (6, 8) in navy at 30 percent. Cards have a 3 px paper edge with a navy keyline.
 - **Letter.** An airmail envelope: a cream sheet with a border of diagonal stripes (45 degrees, 10 px bars, vermilion and ultramarine alternating with paper), a friend's portrait stamp (a perforated-edge circle, 72 px) top left, a wax-seal (vermilion disc with a gold star) used on the sealed letter, and Andika text 26 px. Letter width 300 px in landscape; 100 percent minus the character column in portrait.
-- **Clue card.** A paper tag with a punched hole and string loop at the left, a 3 px navy keyline, a tick ring (28 px) at the left that becomes a gold stamped tick, a speaker icon at the right (44 px target, the tag itself 64 px high or more), text Andika 700 24 px, two lines at most. The active card (stencil on) has a gold tint and sits 8 px forward.
+- **Clue card.** A paper tag with a punched hole and string loop at the left, a 3 px navy keyline, a tick ring (28 px) at the left that becomes a gold stamped tick, a speaker button at the right (a 64 x 64 px target; the tag itself 76 px high or more), text Andika 700 24 px, two lines at most. The active card (stencil on) has a gold tint and sits 8 px forward.
 - **Tray.** A flat navy rail with a paper top edge, pieces sitting on it with shadows.
 - **Ribbons.** Names on boards print on navy ribbons with notched ends and paper-white League Gothic 28 px.
 - **Stencils** are halftone overlays in the set's warm ink (cell 6, 50 percent coverage), with captions on a paper tag.
@@ -857,7 +865,7 @@ Each label's emblem is a small flat scene in two inks plus navy, at most 14 shap
 
 All scenes are full bleed. Layer order is back to front; sizes are percentages of the stage; the sun or moon is the focal point and nothing may cover it.
 
-**S1 Title** (set `hub`, golden hour). *Landscape:* sky 0 to 62 percent (ultramarine at the top via halftone to coral then gold at the horizon), a sunburst centred at (70, 42) with a vermilion sun disc (diameter 15), the turning globe (diameter 44, centre (64, 46), the sun just above its upper right), Stella flying at (28, 22) with a wingspan of 34 percent, carrying a ribbon of letters. Below: sea (ultramarine, waves) 62 to 100, a liner on the left horizon, the post office pier in the foreground with Audrey standing at (13, 74) at 30 percent of the height, looking up. The title is lettered into the art: a navy banner ribbon across the lower third (y 80 to 94) with **SHAPE OF THE WORLD** in League Gothic 120 px paper white with a vermilion offset (3, 4), two gold stars either end; the banner overlaps the pier planks, never Audrey's face. Tickets: **Continue** (primary, vermilion, below it a 16 px line "Chapter 3: The Fifty Doors") or **Begin**, and **New game** (navy), right of the banner on the sea; **Grown-ups** small ticket bottom left; Home top left; sound toggle top right. *Portrait:* sky 0 to 56, globe centred (diameter 62 of the width, centre (50, 30)), Stella across the upper left, sunburst behind the globe, sea below, banner at 63 to 74 on two lines ("SHAPE OF" / "THE WORLD", 124 px), Audrey bottom left (height 27), tickets stacked bottom centre, 84 px high.
+**S1 Title** (set `hub`, golden hour). *Landscape:* sky 0 to 62 percent (ultramarine at the top via halftone to coral then gold at the horizon), a sunburst centred at (88, 20), top right and clear of the globe, with a vermilion sun disc (diameter 14 percent of the height), the turning globe (diameter 56 percent of the height, centre (58, 48)), Stella flying at (28, 22) with a wingspan of 34 percent, carrying a ribbon of letters. Below: sea (ultramarine, waves) 62 to 100, a liner on the left horizon, the post office pier in the foreground with Audrey standing at (13, 74) at 30 percent of the height, looking up. The title is lettered into the art: a navy banner ribbon across the lower third (y 80 to 94) with **SHAPE OF THE WORLD** in League Gothic 120 px paper white with a vermilion offset (3, 4), two gold stars either end; the banner overlaps the pier planks, never Audrey's face. Tickets: **Continue** (primary, vermilion, below it a 16 px line "Chapter 3: The Fifty Doors") or **Begin**, and **New game** (navy), right of the banner on the sea; **Grown-ups** small ticket bottom left; Home top left; sound toggle top right. *Portrait:* sky 0 to 56, globe centred (diameter 62 of the width, centre (50, 30)), Stella across the upper left, sunburst behind the globe, sea below, banner at 63 to 74 on two lines ("SHAPE OF" / "THE WORLD", 124 px), Audrey bottom left (height 27), tickets stacked bottom centre, 84 px high.
 
 **S2 Intro panels (4)** (set `dawn`): each is a full-bleed 16:10 poster crop reused from the harbour (the harbour scene S5.1) with a different framing: (1) wide with the roof and the stork landing; (2) medium on Stella dripping, Audrey below left; (3) close on Stella with the bundle of letters; (4) two-shot, Audrey and Stella, big. A paper tag at the lower third holds the line (28 px). Portrait crops tall on the figures.
 
@@ -872,6 +880,19 @@ All scenes are full bleed. Layer order is back to front; sizes are percentages o
 4. **Coast at noon** (`noon`): turquoise sea 52 to 100 with white scallop waves and a dhow (triangular sails) at (70, 58); a hard sun disc at (48, 14) in sun yellow with orange rays (no halo, noon is flat); a palm-lined shore at the left with a white-walled market under orange roofs; a flat blue-white sky (halftone ultramarine 15 percent); shadows almost straight down (k 0.2), tiny; heat shimmer lines (three wavy horizontal strokes, animated). The table is a sailcloth awning with striped canopy.
 5. **Lantern town at dusk** (`dusk`): sky from plum at the top to magenta and amber at the horizon (halftone), a low sun half behind a hill in amber, first star; the town on a hillside in plum shapes with teal roofs; fifteen to twenty paper lanterns on strings across the street in amber, with magenta halftone halos (they sway); a cobbled square foreground; the table under the lanterns. Shadows long (k 1.4) toward the viewer's left.
 6. **Night flight** (`night`): midnight sky with halftone gradient to ultramarine near the horizon; a big paper-white moon (r 9) at (78, 20) with a gold halo; stars (60) of three sizes; three aurora ribbons in mint and violet across the top; below, a sea of cloud tops (paper-white capsule bands shaded ultramarine) and a thin sea line with the moon road. The chapter table of chapter 6 stands on the post office roof terrace under this sky: a round table with three envelopes and a lantern.
+
+**Portrait versions of the scenes above** (768 x 1024; scale for 744 x 1133, stack for 390 x 844). The sky and light source keep the top third; the board and the play layout (3.2) take the middle; the foreground and characters take the bottom third.
+- S5.1 harbour: sun at (62, 24), horizon at 40; lighthouse left at (14, 34); liner small at (80, 38); the pier and post office fill the bottom, post office at the right (70, 78).
+- S5.2 Andes: sun top left (22, 12); snow ranges 18 to 34; village terraces 40 to 78 stepping down to the bottom; llamas bottom left (18, 90); woven border bottom 5 percent.
+- S5.3 prairie: the thunderhead fills 4 to 36 with the gold sun low at the right edge (88, 36); windmill (80, 44), barn (24, 46); wheat 48 to 100.
+- S5.4 coast: sun disc (50, 10); sea 38 to 100 with the dhow at (66, 46); palms and market left (16, 40); the awning table at the bottom.
+- S5.5 dusk town: plum sky to amber horizon at 46; sun half behind the hill (70, 46); lanterns strung in three arcs across 10 to 44; square and table at the bottom.
+- S5.6 night: moon (76, 12), aurora across 4 to 28, cloud sea 55 to 70, the roof terrace and table at the bottom.
+- S8 door: the child and the gate on the right at 40 percent of the height (x 62, y 52), Audrey bottom left (x 20, y 74, height 27 percent), Stella perched on the gate top; the three hello tickets or two question tickets stacked bottom centre; the postcard fills the middle when it appears (80 percent width).
+- S10 trunk: the open trunk 92 percent wide at (50, 62), lid labels visible above it (y 20 to 48); Audrey bottom left (height 26), Stella on the rim at the right; tickets bottom.
+- S11 globe room: the globe 80 percent of the width centred at (50, 44); the route list as a row of ribbons under it (two rows); Audrey bottom left, Stella bottom right, both 24 percent tall.
+- S12 press: the poster 72 percent of the width at the top (y 6 to 66), the tool rail as a horizontal strip at 68 to 84 (tickets 72 px, scrolls by pages not by scroll), **Print** (84) centre bottom, Take back beside it, Audrey bottom left (height 22) beside the press roller.
+- S13 grown-ups: the poster-framed cream sheet 88 percent wide, 80 percent high, with the hub scene behind; type 21 px; a close ticket bottom centre.
 
 **S6 Letter and puzzle screens:** the scene S5 for the chapter behind a navy 30 percent halftone veil (so the board is the brightest thing), the play layout of 3.2, and the poster-framed board. The letter opens with a 500 ms unfold (a flap and a card sliding up).
 
@@ -1045,7 +1066,7 @@ Keep each file under about 500 lines. Delete: `passport.js`, `piece.js`, `scener
 
 ### 9.2 Data scripts
 
-- `scripts/build-atlas.mjs`: keep everything; add (a) `data/globe.json` = `{ land: [[[lon, lat], ...], ...] }` from `world-atlas/land-110m.json` simplified with Douglas-Peucker at 0.4 degree, 5 decimals trimmed to 1; (b) a check that the five new ids (KEN 404, SDN 729, LBY 434, BOL 068, SEN 686) exist in `atlas.world.shapes`; (c) add the two projection fits to the output (`atlas.world.fit = { k: 174.65227693064648, tx: 480, ty: 285.4195488858523 }`, `atlas.continents.fit = { k: 172.78748238889148, tx: 480, ty: 246.22872536816072 }`) so `geo.js` can read them instead of hard-coding. Run `npm run atlas`, commit the data.
+- `scripts/build-atlas.mjs`: keep everything; add (a) `data/globe.json` = `{ land: [[[lon, lat], ...], ...] }` from `world-atlas/land-110m.json` simplified with Douglas-Peucker at 0.4 degree, 5 decimals trimmed to 1; (b) a check that the six new ids (KEN 404, SDN 729, LBY 434, BOL 068, SEN 686, FIN 246) exist in `atlas.world.shapes`; (c) add the two projection fits to the output (`atlas.world.fit = { k: 174.65227693064648, tx: 480, ty: 285.4195488858523 }`, `atlas.continents.fit = { k: 172.78748238889148, tx: 480, ty: 246.22872536816072 }`) so `geo.js` can read them instead of hard-coding. Run `npm run atlas`, commit the data.
 - `places.js`: add rows for the five new places, with fact and clue lines in the old style. `CHAPTERS`, `JOURNEYS`, `TWIN_OF` and `FAMILIES` go.
 
 ### 9.3 Start guard (binding)
@@ -1085,13 +1106,13 @@ Delete the tests for removed code (see 1).
 
 ```js
 window.__sparkleTest = {
-  state() { return { screen, chapter, puzzleId, kind, phase, done: [...], stickers: [...], hasSave, seated: [...], placed: {...}, canFly, door: {...} | null, vw, vh }; },
-  rects() { return { begin, continue_: , newGame, newYes, newNo, skip, next, help, fly, wave, ask: {home, day}, hello: [..3 rects], letters: { 'p1.1': rect }, chapters: { 1: rect }, back, home }; }, // CSS px, centres included
+  state() { return { screen, chapter, puzzleId, kind, phase, done: [...], stickers: [...], hasSave, seated: [...], placed: {...}, canFly, canPost, door: {...} | null, vw, vh }; },
+  rects() { return { begin, continue_: , newGame, newYes, newNo, skip, next, help, fly, wave, post, ask: {home, day}, hello: [..3 rects], letters: { 'p1.1': rect }, chapters: { 1: rect }, back, home }; }, // CSS px, centres included
   solution() { /* steps for the CURRENT puzzle, in CSS px: */ },
   longest() { return { letter, card, nearMiss, reply, ticketWord } },   // strings and their measured widths vs their holders
 };
 ```
-`solution()` returns an array of steps the play script performs with real pointer input: inlay `{ drag: [[x1, y1], [x2, y2]] }` for each piece (tray centre to hole centre); bearing `{ drag }` from the tray sticker to the cell centre, in the order that never breaks a sentence; clue `{ tap: [x, y] }` on the first valid door (and for assign puzzles one per letter with `{ tap: letterCard }` before it); route `{ tap }` per perch along the stored route, plus `{ tap: goalCard }` to switch; string `{ drag }` from the bead to the stored handle; tour `{ tap }` per pin in the stored order. After `canFly` is true the script taps `rects().fly`, then (skip flight) taps `skip`, then `hello[trueIndex]`, `ask.home`, `wave`.
+`solution()` returns an array of steps the play script performs with real pointer input: inlay `{ drag: [[x1, y1], [x2, y2]] }` for each piece (tray centre to hole centre); bearing `{ drag }` from the tray sticker to the cell centre, in the order that never breaks a sentence; clue `{ tap: [x, y] }` on the first valid door (and for assign puzzles one per letter with `{ tap: letterCard }` before it); route `{ tap }` per perch along the stored route, plus `{ tap: goalCard }` to switch; string `{ drag }` from the bead to the stored handle; tour `{ tap }` per pin in the stored order. In chapter 1, when `canPost` is true the script taps `rects().post`. Elsewhere, when `canFly` is true it taps `rects().fly`, then (skip flight) `skip`, then `hello[door.trueIndex]`, `ask.home`, `wave`.
 
 ```js
 // scripts/play.mjs  (the gate calls play({ page, shot, reload, assert, tap, drag, viewport, browser }))
@@ -1105,14 +1126,14 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await shot('title'); await press('begin');
   for (let i = 0; i < 4; i += 1) await press('next');               // intro (or: press('skip'))
   await press('letters'); await press('chapters.1'); await press('letters.p1.1');
-  await solve(); assert((await T('state')).canFly, 'p1.1 not solved'); await shot('p1.1-solved');
-  await press('fly'); await press('skip'); solved += 1; /* chapter 1 has no hello: the postcards print */
+  await solve(); assert((await T('state')).canPost, 'p1.1 not solved'); await shot('p1.1-solved');
+  await press('post'); solved += 1; /* chapter 1 has no door: Post it prints the labels */
   await press('letters.p1.2');
   const first = (await T('solution'))[0]; await drag(...first.drag[0], ...first.drag[1]);   // one piece, then reload
   await page.waitForTimeout(300); await reload();
   await press('continue'); assert((await T('state')).puzzleId === 'p1.2' && (await T('state')).seated.length === 4, 'puzzle not restored');
   const continued = true;
-  await solve(); await press('fly'); await press('skip'); solved += 1; await shot('p1.2-done');
+  await solve(); await press('post'); solved += 1; await shot('p1.2-done');
   await press('back'); await press('back'); await press('chapters.2'); await press('letters.p2.1');
   await solve(); await press('fly'); await finishDoor(); solved += 1; await shot('p2.1-door');
   await reload(); await press('newGame'); await press('newYes');

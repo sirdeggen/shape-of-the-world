@@ -24,6 +24,7 @@ export function cardHolds(card, id, board) {
     case 'border': return (f.border || []).includes(card.arg);
     case 'lang': return f.langs.includes(card.arg);
     case 'landmark': return (f.landmarks || []).includes(card.arg);
+    case 'fjords': return Boolean(f.fjords) === card.arg;
     case 'landlocked': return Boolean(f.landlocked) === card.arg;
     case 'river': return (f.rivers || []).includes(card.arg);
     default: throw new Error(card.type);

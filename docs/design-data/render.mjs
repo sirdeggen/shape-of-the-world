@@ -73,9 +73,9 @@ for (const ch of CHAPTERS) {
       for (const [k, v] of Object.entries(p.nearMiss)) out(`  - ${k}: "${v}"`);
     }
     if (p.kind === 'clue' && p.assign) {
-      out(`- Board: atlas.world, pool ${p.pool.join(', ')}. Four letter cards in a row; each door takes one letter, and a door that holds a letter shows its flag. Moving a letter lifts its flag.`);
+      out(`- Board: atlas.world, pool ${p.pool.join(', ')}. Five letter cards in a row; each door takes one letter, and a door that holds a letter shows its flag. Moving a letter lifts its flag.`);
       for (const l of p.letters) out(`  - **${l.id}** ${name(l.from)} to ${name(l.to)}: ${l.cards.map((c) => `"${c.text}"`).join(' ')} -> alone leaves [${setOf(l.cards, p.pool, p.board)}]`);
-      out(`- One whole solution: ${JSON.stringify(p.solution)}. The order that works by thinking: L3 and L4 each have one door; then L2; then L1.`);
+      out(`- One whole solution: ${JSON.stringify(p.solution)}. The order that works by thinking is a chain: L5 has one door (ES); that leaves L4 one door (CL); then L3 (PE); then L2 (COL); then L1 (MX).`);
     }
     if (p.kind === 'string') {
       out(`- Globe with pins at ${p.a.name} [lon, lat] ${JSON.stringify(p.a.ll)} and ${p.b.name} ${JSON.stringify(p.b.ll)}. A loose string starts along the straight line of the flat map (a rhumb-ish path through the flat-map midpoint). Audrey drags the string's middle (the handle) over the globe, which she can also turn.`);
