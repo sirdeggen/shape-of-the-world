@@ -55,7 +55,9 @@ export function mountIntro(ctx) {
     stand(q('.aud'), L.W * (c === 'close' ? 0.12 : L.portrait ? 0.22 : 0.2), c === 'wide' ? L.H * 0.97 : L.H * 0.9, ah, 320 / 480);
     stand(q('.stl'), L.W * (c === 'wide' ? 0.7 : c === 'close' ? 0.6 : L.portrait ? 0.72 : 0.62), c === 'wide' ? L.H * (L.portrait ? 0.47 : 0.5) : L.H * 0.9, sh, 460 / 520, 0.985);
     const tag = q('.intro-tag');
-    Object.assign(tag.style, { left: `${L.W * 0.06}px`, top: `${c === 'wide' ? L.H * 0.04 : L.H * (L.portrait ? 0.66 : 0.7)}px`, width: `${L.W * 0.88}px`, fontSize: `${Math.max(24, 30 * L.u)}px` });
+    // the caption starts to the right of the Home badge and stays in the top band, clear of both figures
+    const left = Math.max(96, 100 * L.u) + 12;
+    Object.assign(tag.style, { left: `${left}px`, top: `${Math.max(14, L.H * 0.02)}px`, width: `${L.W - left - 16}px`, fontSize: `${Math.max(24, 30 * L.u)}px` });
     const t = q('.intro-tickets');
     Object.assign(t.style, { right: '16px', bottom: `${Math.max(14, L.H * 0.03)}px` });
   };
@@ -191,22 +193,26 @@ export function mountChapter(ctx, { chapter = 1, justDone = null, rest = false }
     const rib = q('.ct-title');
     Object.assign(rib.style, { left: `${L.W / 2}px`, top: `${L.H * (L.portrait ? 0.12 : 0.1)}px`, height: `${Math.max(64, 74 * L.u)}px`, fontSize: `${Math.max(34, 60 * L.u)}px`, transform: 'translateX(-50%)' });
     const t = q('.table');
-    const th = L.H * 0.24;
-    Object.assign(t.style, { left: `${L.W * 0.08}px`, width: `${L.W * 0.84}px`, top: `${L.H * (L.portrait ? 0.66 : 0.62)}px`, height: `${th}px` });
+    // three big envelopes fill the middle; Audrey and Stella stand in the margins outside them
+    const geo = L.narrow ? { x: 0.05, w: 0.9, top: 0.3, h: 0.5 } : L.portrait ? { x: 0.05, w: 0.9, top: 0.43, h: 0.32 } : { x: 0.2, w: 0.6, top: 0.46, h: 0.4 };
+    Object.assign(t.style, { left: `${L.W * (geo.x - 0.015)}px`, width: `${L.W * (geo.w + 0.03)}px`, top: `${L.H * (geo.top + geo.h * 0.28)}px`, height: `${L.H * geo.h * 0.8}px` });
     const e = q('.envs');
-    Object.assign(e.style, { left: `${L.W * 0.12}px`, width: `${L.W * 0.76}px`, top: `${L.H * (L.portrait ? 0.66 : 0.6)}px`, height: `${th * 0.9}px` });
-    stand(q('.aud'), L.W * (L.portrait ? 0.12 : 0.1), L.H * 0.985, L.H * (L.portrait ? 0.24 : 0.32), 320 / 480);
-    stand(q('.stl'), L.W * (L.portrait ? 0.88 : 0.9), L.H * 0.985, L.H * (L.portrait ? 0.26 : 0.34), 460 / 520, 0.985);
+    Object.assign(e.style, { left: `${L.W * geo.x}px`, width: `${L.W * geo.w}px`, top: `${L.H * geo.top}px`, height: `${L.H * geo.h}px` });
+    stand(q('.aud'), L.W * (L.portrait ? 0.1 : 0.095), L.H * 0.985, L.H * (L.portrait ? 0.22 : 0.32), 320 / 480);
+    stand(q('.stl'), L.W * (L.portrait ? 0.9 : 0.905), L.H * 0.985, L.H * (L.portrait ? 0.24 : 0.34), 460 / 520, 0.985);
     Object.assign(q('.ct-back').style, { left: `${Math.max(72, 76 * L.u) + 28}px`, top: '12px' });
   };
   relayout(ctx.layout);
+  const timers = [];
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
   const firstVisit = !ctx.sitting.chapters.has(chapter);
   if (firstVisit) {
     ctx.sitting.chapters.add(chapter);
     ctx.sfx.motif(chapter);
-    if (!ps.some((p) => d.done[p.id])) setTimeout(() => ctx.say(CHAPTER_ENTRANCE[chapter], { who: 'stella', at: { x: ctx.layout.W * 0.1, y: ctx.layout.H * (ctx.layout.portrait ? 0.2 : 0.2), w: ctx.layout.W * 0.8 } }), 900);
+    // the welcome sits on the floor strip under the table, so the sun or moon behind the banner stays clear
+    if (!ps.some((p) => d.done[p.id])) later(() => { const L = ctx.layout; ctx.say(CHAPTER_ENTRANCE[chapter], { who: 'stella', at: { x: L.W * (L.portrait ? 0.2 : 0.2), y: L.H * (L.narrow ? 0.84 : 0.865), w: L.W * (L.portrait ? 0.6 : 0.6), h: L.H * (L.narrow ? 0.11 : 0.1), cap: true } }); }, 900);
   }
-  return { el, relayout, test: { state: () => ({ phase: 'chapter', chapter }), rects: () => ({ letters: Object.fromEntries(ps.map((p) => [p.id, ctx.rect(q(`[data-id="letters.${p.id}"]`))])), back: ctx.rect(q('[data-id=back]')) }) } };
+  return { el, relayout, destroy: () => timers.forEach(clearTimeout), test: { state: () => ({ phase: 'chapter', chapter }), rects: () => ({ letters: Object.fromEntries(ps.map((p) => [p.id, ctx.rect(q(`[data-id="letters.${p.id}"]`))])), back: ctx.rect(q('[data-id=back]')) }) } };
 }
 
 /** A resting scene: the veranda at the chapter's hour, three equal tickets, nothing starts by itself. */

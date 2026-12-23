@@ -28,30 +28,30 @@ export function glow(g, cx, cy, r0, r1, { cell = 6, angle = 0, max = 0.6, t0 = 0
   g.restore();
 }
 
-/** Rows of scallop waves knocked out of the sea (call inside the sea plate after the solid fill). */
-export function scallops(g, x0, x1, y0, y1, { seed = 3, r0 = 12, r1 = 40, growth = 1.4, width0 = 2, width1 = 4.5 } = {}) {
+/**
+ * The sea as a travel poster draws it: flat horizontal bars knocked out of the water, broken into dashes of
+ * different lengths, thin at the horizon and fat in front (call inside the sea plate after the solid fill).
+ * The name stays from when these were scallops; the signature too, so every scene keeps calling it.
+ */
+export function scallops(g, x0, x1, y0, y1, { seed = 3, r0 = 12, r1 = 40, growth = 1.4 } = {}) {
   const rnd = rng(seed);
   g.save();
   g.globalCompositeOperation = 'destination-out';
-  g.lineCap = 'round';
-  let y = y0 + r0 * 0.9;
-  let k = 0;
-  let spacing = r0 * 1.15;
+  let y = y0 + r0 * 0.5;
+  let step = Math.max(6, r0 * 0.7);
   while (y < y1) {
     const t = Math.min(1, (y - y0) / Math.max(1, y1 - y0));
-    const r = r0 + (r1 - r0) * t;
-    g.lineWidth = width0 + (width1 - width0) * t;
-    const shift = (k % 2) * r + rnd() * r * 0.3;
-    g.beginPath();
-    for (let x = x0 - shift - r; x < x1 + r; x += r * 2) {
-      const jitter = (rnd() - 0.5) * r * 0.25;
-      g.moveTo(x + jitter, y);
-      g.arc(x + r + jitter, y, r, Math.PI, Math.PI * 2);
+    const bar = 2 + t * Math.max(8, r1 * 0.3);
+    let x = x0 - rnd() * 120;
+    while (x < x1) {
+      const len = (40 + rnd() * 150) * (0.5 + t * 1.2);
+      g.fillRect(x, y, len, bar);
+      // a short step above some dashes, like the stepped crest of a poster wave
+      if (rnd() < 0.35) g.fillRect(x + len * 0.25, y - bar * 0.9, len * 0.4, bar * 0.7);
+      x += len + (24 + rnd() * 80) * (0.6 + t);
     }
-    g.stroke();
-    spacing *= growth ** 0.4;
-    y += spacing;
-    k += 1;
+    step *= growth ** 0.3;
+    y += step + bar * 0.6;
   }
   g.restore();
 }
