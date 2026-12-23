@@ -787,6 +787,12 @@ The six sets are also the Poster Press inks. Contrast: all text on a plate is pa
 
 **Halftone ramp.** `halftone(ctx, rect, { cell: 6, angle, from, to, dir, color })` draws dots on a rotated grid; the dot radius is `cell * 0.5 * sqrt(t)` with `t` the ramp value at the dot's centre. Screen angles per ink to avoid moire: gold 0, coral 75, teal 15, ultramarine 45, navy 45 with cell 5. Use for every sky gradient, shadow fade, fog and glow. One path per ramp (batch the arcs).
 
+**Recipe proof (throwaway, not in the repo: `sparkle-studio/qa/tmp/shape-of-the-world/recipe.mjs`).** I drew a harbour dawn with exactly these plates, wear tile, halftone, scallop waves, misregistration offsets and multiply compositing, and looked at it: the poster look works, with coloured fringes where plates miss each other by a pixel, a visible dot screen in the sky, and ink dropout in the sea. Four things the first look taught, now rules:
+1. Blue dots over coral dots multiply to **brown**. Keep the ultramarine top-of-sky ramp and the coral horizon ramp from overlapping by more than a 15 percent band (there they make a plum, which is wanted). Plan every sky as two or three ramps that hand over, not stack.
+2. A sun halo must be a **radial** halftone (`halftone(..., { shape: 'radial', cx, cy, r0, r1 })`), not a rectangle; the test image showed square edges.
+3. Dot cell 6 is coarse at 1024 px; use **cell 5** for navy, 6 for coral and gold, and keep coverage under 85 percent so the paper still shows between dots.
+4. Titles are drawn last in paper white with `source-over` (not multiply) over the navy banner, with the vermilion offset plate beneath; the sea's wave knock-outs must stop above the banner. Use League Gothic, not a fallback.
+
 **Flat light and shadow.** A scene's `sun` is `{ az, el, color, long }`. A cast shadow is the object's silhouette with the transform `matrix(1, 0, -k, h, ox, oy)` anchored at its base, `k = long` (dawn 1.5, noon 0.2, dusk 1.4, night 0.9 for the moon), `h = 0.32`, filled navy at 30 percent multiply. Mountains split into a lit and a shade polygon along the ridge line facing the sun; the shade polygon is the plate's ink multiplied once more with navy at 35 percent.
 
 **Standard parts** (each is a pure function returning canvas calls or an SVG string, parameterised by ink set and seed):
