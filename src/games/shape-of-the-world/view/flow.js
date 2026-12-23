@@ -152,7 +152,7 @@ function verandaDecor(ctx, el, go, lift = false) {
       cell('.press', L.W * 0.84, L.H * (0.84 + dy), big * 1.15, big * 1.05);
     }
     const wp = q('.wall-posters');
-    const [px, py, pw, ph] = L.portrait ? [L.W * 0.06, L.H * 0.4, L.W * 0.88, L.H * 0.13] : [L.W * 0.04, L.H * 0.52, L.W * 0.92, L.H * 0.14];
+    const [px, py, pw, ph] = L.portrait ? [L.W * 0.06, L.H * 0.4, L.W * 0.88, L.H * 0.13] : [L.W * 0.04, L.H * (lift ? 0.45 : 0.52), L.W * 0.92, L.H * 0.14];
     Object.assign(wp.style, { left: `${px}px`, top: `${py}px`, width: `${pw}px`, height: `${ph}px` });
     // the globe stands in front of the middle of the wall: the frames hang to either side of it
     const gl = q('.globe').getBoundingClientRect();
@@ -164,14 +164,15 @@ function verandaDecor(ctx, el, go, lift = false) {
     Object.assign(gc.style, { width: `${gs}px`, height: `${gs}px`, left: `${(gl.width - gs) / 2}px`, top: `${(gl.height - 22) * 0.45 - gs / 2}px` });
     mini.redraw();
     const wmap = q('.wall-map');
-    const [wx0, wy0, ww0, wh0] = L.portrait ? [0, L.H * 0.37, L.W, L.H * 0.2] : [0, L.H * 0.49, L.W, L.H * 0.25];
+    const [wx0, wy0, ww0, wh0] = L.portrait ? [0, L.H * 0.37, L.W, L.H * 0.2] : [0, L.H * (lift ? 0.42 : 0.49), L.W, L.H * 0.25];
     Object.assign(wmap.style, { left: `${wx0}px`, top: `${wy0}px`, width: `${ww0}px`, height: `${wh0}px` });
     Object.assign(q('.lights').style, { left: '0px', top: '0px', width: `${L.W}px`, height: `${Math.max(46, L.H * 0.075)}px` });
     // Stella perches on the desk among the letters (landscape) or on top of the press (taller screens), facing the room
     const dk = q('.desk').getBoundingClientRect();
     const pr = q('.press').getBoundingClientRect();
     if (L.portrait) return { cx: pr.left - st.left + pr.width * 0.5, ground: pr.top - st.top + (pr.height - 22) * 0.2, flip: true };
-    return { cx: dk.left - st.left + dk.width * 0.3, ground: dk.top - st.top + (dk.height - 22) * 0.46, flip: false };
+    // she perches on the top edge of the last poster, to the right of the window, so no poster title is ever hidden
+    return { cx: L.W * 0.925, ground: L.H * (lift ? 0.45 : 0.52) - 4, flip: false };
   };
 }
 
@@ -323,7 +324,7 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   const el = document.createElement('div');
   el.className = 'rest';
   el.innerHTML = `<div class="fig stl"></div><div class="fig aud"></div>
-    <div class="rest-tickets">${ticket({ word: 'Stay and look', icon: 'eye', id: 'stay' })}${ticket({ word: 'Next chapter', icon: 'next', id: 'next' })}${ticket({ word: 'Free play', icon: 'press', id: 'free' })}</div>
+    <div class="rest-tickets" ${ending ? 'hidden' : ''}>${ticket({ word: 'Stay and look', icon: 'eye', id: 'stay' })}${ticket({ word: ending ? 'Letters' : 'Next chapter', icon: ending ? 'page' : 'next', id: 'next' })}${ticket({ word: 'Free play', icon: 'press', id: 'free' })}</div>
     <div class="rest-more" hidden>${ticket({ word: 'Choose', icon: 'next', id: 'choose', ink: 'teal' })}</div>`;
   const q = (s) => el.querySelector(s);
   const timers = [];
@@ -349,7 +350,7 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   ctx.bind(q('[data-id=free]'), () => ctx.go('press'));
   const relayout = (L) => {
     const perch = decor(L);
-    stand(q('.aud'), L.W * (L.narrow ? 0.35 : 0.3), L.H * (L.narrow ? 0.8 : L.portrait ? 0.78 : 0.82), L.H * (L.narrow ? 0.2 : L.portrait ? 0.22 : 0.28), 320 / 480);
+    stand(q('.aud'), L.W * (L.narrow ? 0.35 : L.portrait ? 0.3 : 0.27), L.H * (L.narrow ? 0.8 : L.portrait ? 0.78 : 0.87), L.H * (L.narrow ? 0.2 : L.portrait ? 0.22 : 0.26), 320 / 480);
     stand(q('.stl'), perch.cx, perch.ground, L.H * (L.portrait ? 0.2 : 0.25), 460 / 520, 0.985);
     q('.stl').classList.toggle('flip', perch.flip);
     const rp = q('.rest-poster');
@@ -366,9 +367,11 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
     el.insertAdjacentHTML('afterbegin', `<div class="end-windows">${five.map((k) => `<div class="end-win" data-kid="${k}"><span class="ew-face">${portrait(KIDS[k].look)}</span><span class="ew-hi">${ctx.esc(KIDS[k].hello[0])}</span></div>`).join('')}</div>`);
     five.forEach((k, i) => later(() => { const w = el.querySelector(`[data-kid=${k}]`); if (!w) return; w.classList.add('lit'); ctx.sfx.bell(); ctx.speakText(KIDS[k].hello[0]); }, 1200 + i * 1500));
   }
+  // the ending shows its three tickets only once the fifth window is lit, so nothing is offered while the last child is still saying thank you
+  if (ending) later(() => { q('.rest-tickets').hidden = false; }, ctx.reduce ? 600 : 9600);
   let k = 0;
   const speak = () => {
-    if (ending) ctx.say(lines[k], { who: ENDING[k]?.who === 'narrator' ? 'narrator' : 'stella', at: { x: ctx.layout.W * 0.08, y: ctx.layout.H * 0.12, w: ctx.layout.W * 0.84 }, hold: true });
+    if (ending) { const L = ctx.layout; const x = Math.max(96, 96 * L.u) + 14; ctx.say(lines[k], { who: ENDING[k]?.who === 'narrator' ? 'narrator' : 'stella', at: { x, y: 10, w: L.W - x - 14, h: Math.max(56, Math.min(88, L.H * 0.16 - 16)), cap: true }, hold: true }); }
     else { const ln = q('.rp-line'); if (ln) ln.textContent = lines[k]; ctx.speakText(lines[k]); }
     k += 1;
     if (k < lines.length) later(speak, 4200);

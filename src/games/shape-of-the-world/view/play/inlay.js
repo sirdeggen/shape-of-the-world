@@ -125,9 +125,9 @@ export function createInlay(ctx, play, saved) {
   function nameRibbon(id, text, [cx0, cy0], { two = false } = {}) {
     const k = 1 / scale;
     const lines = two ? text.split(' ') : [text];
-    const fs = (two ? 15 : 17) * k;
+    const fs = (two ? 17 : 19) * k;
     const longest = Math.max(...lines.map((l) => l.length));
-    const w = (longest * 0.47 * (two ? 15 : 17) + 24) * k;
+    const w = (longest * 0.47 * (two ? 17 : 19) + 24) * k;
     const h = fs * (1.5 + 1.05 * (lines.length - 1) + 0.3);
     // keep the whole ribbon (and its swallowtails) inside the frame
     const [fx, fy, fw, fh] = frame;
