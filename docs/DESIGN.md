@@ -134,7 +134,7 @@ Night veranda, five small windows light up one by one and each child says their 
 
 continent, ocean, compass rose, north/south/east/west, neighbour, equator, hemisphere, tropics ("the hot belt where the sun can stand right overhead"), Arctic Circle ("inside it the sun can stay up all night, or all day dark"), landlocked ("no sea coast"), panhandle ("a long thin handle"), Pangaea, great circle ("the shortest way round a ball"), thermal ("warm air that rises"). Each is a line in `story.js` and shows once on a paper tag when the idea first appears.
 
-### 2.10 Interface words (icon plus word; ticket words League Gothic caps, 22 px or more, typically 34; captions under icons Andika 700, 16 px or more)
+### 2.10 Interface words (icon plus word; ticket words League Gothic caps, 22 px or more, typically 34; captions under icons League Gothic caps, 22 px or more)
 
 Begin, Continue, New game, Grown-ups, Home, Help, Hear, Skip, Next, Letters, Trunk, Globe, Press, Take back, Yes, No, Keep flying, Rest, Stay and look, Next chapter, Free play, Another door, Not now, Wave goodbye, Ask more, Say sorry, Print, Save, More inks.
 
@@ -178,7 +178,7 @@ LANDSCAPE                                      PORTRAIT
                                                +---------------------------+
 ```
 - The board's pixel aspect comes from the layout; the map frame adapts to it with `regionFrame(boxes, vb, { aspect })`, and the sea or paper extends past the map where the frame is wider than the map.
-- Audrey is at least 230 px tall in landscape 768 and 250 px in portrait 1024 (about a quarter of the height). Stella is a little taller. They stand on a printed ledge that is part of the poster (a flat navy plinth with a cream edge), never floating, never over a face or the sun.
+- Audrey is about 240 px tall in landscape 768 and in portrait 1024 (a quarter of the height; the portrait figure band is 240 px, 270 for the clue rows). Stella is a little taller. They stand on a printed ledge that is part of the poster (a flat navy plinth with a cream edge), never floating, never over a face or the sun.
 - Every control is a "ticket" at least 64 x 64, main actions 84 high, with a word of 16 px or more (tickets use League Gothic at 22 px or more). Safe-area insets apply on all four sides (`env(safe-area-inset-*)`).
 - No scrolling. The longest strings in the game (the longest letter line, the longest card, the longest near-miss, the longest reply) are measured at every viewport in the play script (9.5).
 
@@ -216,7 +216,7 @@ LANDSCAPE                                      PORTRAIT
 - **p3.3 sealed letter:** two cards are visible, the third is inside the sealed envelope (drawn as a closed flap with a vermilion wax seal). **Keep it closed** and **Peek inside** are two equal tickets; the puzzle is solvable either way (the outside cards leave Oregon and Washington; Washington's near-miss note, spoken by Wes, points to Oregon). Peek cracks the seal, shows the third card, and sets `peeked: true` for the door scene.
 - **p5.3 assignment:** four letter cards in a row; one is selected at a time (its cards show in the column). A flag dropped on a place colours itself with that letter's friend and stays if the place is free and every card of that letter ticks. A place holding a flag refuses a second one with a small shake and "That door has a letter already." The first time she places the letter that has only one door (L5, the Mediterranean letter), Stella says: "That letter has only one door." Solved when the five letters stand on five doors. Deliveries then run in short doors (hello and one question each).
 
-**route (p6.2): Stella's road.** A map of Europe and Africa with perches (round stamps, 72 px hit area) and dotted links. Two letter cards (Fatou, Neema) are the goals; tap one to build its route from the chimney.
+**route (p6.2): Stella's road.** A map of Europe and Africa with perches (round stamps, 72 px hit area) and dotted links. The map is a camera: it frames Stella and the perches she can try (a window at least 28 degrees wide) and glides with her; a goal out of view is pinned to the board's edge with its face, name and an arrow. Two letter cards (Fatou, Neema) are the goals; tap one to build its route from the chimney.
 - Tap a perch next to the end of the chain, or drag Stella onto it. She hops (400 ms) and a gold trail stays. Tap the last perch again, or **Take back**, to remove it.
 - Sea shortcuts are drawn as wavy dotted lines. If she taps across one, Stella droops one wing and says (first time): "No warm air over the sea. Let's find land." and later only droops. The narrow crossings (Gibraltar 14 km, the Bosphorus 1 km) are drawn short and work. The rule card says: "A stork may cross at most 30 km of open sea."
 - A route is complete when its chain reaches its goal. Both routes complete: **Fly**.
@@ -670,12 +670,12 @@ p2.2 d4 bearing "Beside the Bridge": 40 solutions; 5 sentences; north is up; sto
 p2.3 d5 bearing "North Is on the Left": 10 solutions; 5 sentences; north is left; stored {"mill":[0,1],"school":[1,2],"pen":[3,0],"house":[2,0]}
 p3.1 d4 clue "A Handle on the West": valid [OK]; a: alone 2, without it [OK,NE], decoys [NE] ; b: alone 2, without it [OK,NM], decoys [NM]
 p3.2 d5 clue "Corn Country": valid [IA]; a: alone 2, without it [IA,MN], decoys [MN] ; b: alone 2, without it [IA,IL], decoys [IL]
-p3.3 d6 clue "The Gust": valid [OR]; outside cards leave [OR,WA], the sealed card decides; a: alone 5, without it [OR,WA,NV], decoys [NV] ; b: alone 3, without it [OR,WA,CA,AK,HI], decoys [CA,AK,HI] ; c: alone 1, without it [OR,WA], decoys [WA]
-p4.1 d5 clue "The Hot Belt": valid [KEN,TZ]; a: alone 5, without it [KEN,TZ,ZA,MZ], decoys [ZA,MZ] ; b: alone 4, without it [KEN,TZ,UG,ET,NG], decoys [UG,ET,NG]
-p4.2 d6 clue "The Sun That Does Not Set": valid [NO]; a: alone 4, without it [NO,IS], decoys [IS] ; b: alone 3, without it [NO,GL,CAN], decoys [GL,CAN] ; c: alone 4, without it [NO,FIN], decoys [FIN]
-p4.3 d7 clue "Christmas at the Beach": valid [AU,NZ,CL]; a: alone 8, without it [AU,NZ,CL,JP,USA], decoys [JP,USA] ; b: alone 7, without it [AU,NZ,CL,PE,PG], decoys [PE,PG] ; c: alone 7, without it [AU,NZ,CL,AR,ZA], decoys [AR,ZA]
-p5.1 d5 clue "Hola, No Sea": valid [BOL]; a: alone 2, without it [BOL,PE,COL,VE,BR], decoys [PE,COL,VE,BR] ; b: alone 5, without it [BOL,PY], decoys [PY]
-p5.2 d7 clue "Marhaba and the Nile": valid [EG]; a: alone 4, without it [EG,LBY,DZ], decoys [LBY,DZ] ; b: alone 3, without it [EG,SDN,UG,ET], decoys [SDN,UG,ET]
+p3.3 d6 clue "The Gust": valid [OR]; outside cards leave [OR,WA], the sealed card decides; a: alone 5, without it [OR,WA,NV,UT,MT,WY], decoys [NV,UT,MT,WY] ; b: alone 6, without it [OR,WA,CA,AK,HI], decoys [CA,AK,HI] ; c: alone 1, without it [OR,WA], decoys [WA]
+p4.1 d5 clue "The Hot Belt": valid [KEN,TZ]; a: alone 11, without it [KEN,TZ,ZA,MZ,AU], decoys [ZA,MZ,AU] ; b: alone 5, without it [KEN,TZ,UG,ET,NG,SDN,BR,VE,COL,PG,MX], decoys [UG,ET,NG,SDN,BR,VE,COL,PG,MX]
+p4.2 d6 clue "The Sun That Does Not Set": valid [NO]; a: alone 5, without it [NO,IS], decoys [IS] ; b: alone 5, without it [NO,GL,CAN], decoys [GL,CAN] ; c: alone 4, without it [NO,FIN,RU], decoys [FIN,RU]
+p4.3 d7 clue "Christmas at the Beach": valid [AU,NZ,CL]; a: alone 12, without it [AU,NZ,CL,JP,USA], decoys [JP,USA] ; b: alone 10, without it [AU,NZ,CL,PE,PG], decoys [PE,PG] ; c: alone 8, without it [AU,NZ,CL,AR,ZA,UY,MZ], decoys [AR,ZA,UY,MZ]
+p5.1 d5 clue "Hola, No Sea": valid [BOL]; a: alone 2, without it [BOL,PE,COL,VE,BR,MX,KEN,TZ,SDN,PG], decoys [PE,COL,VE,BR,MX,KEN,TZ,SDN,PG] ; b: alone 10, without it [BOL,PY], decoys [PY]
+p5.2 d7 clue "Marhaba and the Nile": valid [EG]; a: alone 4, without it [EG,LBY,DZ,ES], decoys [LBY,DZ,ES] ; b: alone 4, without it [EG,SDN,UG,ET], decoys [SDN,UG,ET]
 p5.3 d8 clue "Five Letters, Five Doors": each letter alone: L1=[MX,COL] L2=[PE,COL] L3=[PE,CL] L4=[CL,ES] L5=[ES]; together exactly 1 way; start with the letter that has one door
 p6.1 d8 string "The Shortest String": great circle 9559 km, peaks at 70.9 N; string via the flat-map midpoint 10968 km (+14.7%); the long way round is 30471 km; stored solution: handle at [lon, lat] 89.7,69; tolerance 1.2%
 p6.2 d9 route "Stella's Own Road": fatou to Senegal: 30 land routes, shortest 8 hops (poland>germany>france>spain>gibraltar>morocco>wsahara>mauritania>senegal); a sea shortcut would be 7 hops (poland>germany>france>algeria>morocco>wsahara>mauritania>senegal) | neema to Tanzania, by the sea: 30 land routes, shortest 12 hops (poland>slovakia>hungary>serbia>bulgaria>istanbul>turkey>levant>nile>sudan>ethiopia>kenya>tanzania); a sea shortcut would be 10 hops (poland>germany>france>italy>tunisia>libya>nile>sudan>ethiopia>kenya>tanzania)
@@ -1265,3 +1265,7 @@ Written by the engineer after building and playing every chapter. Where this sec
 - **Hello at the door** is heard first; the bubble says "Listen!" while the voice is on (the written hello comes with the card or when the voice is off). The mend step has a roll of tape, a pointing cue, a spoken instruction and Stella's offer to do it with her after 12 s.
 - **Press drag** redraws only the poster once per frame and the shape stays above the headline.
 - **Skipped as not true:** none. Not done: the veranda window still shows the same dawn sea in every chapter (the rest scene hangs the chapter's poster there instead), and a dropped piece on empty sea still returns to the tray at once.
+
+**Bearing boards (p2.x) are printed village maps.** Under the squares: furrowed fields in two inks (olive and wheat, checkered), a river through the bridge's square (across the map when there is no bridge), a dashed road crossing it, a thin printed grid. The compass rose has its own gutter to the right of the grid, at least 120 px (84 on a phone), with an upright N whatever way the rose is turned. The house's chimney smoke rises from wherever the house stands.
+
+**Still not done (honest list).** The veranda wall has no cork board or clock; the portrait title has no foreground crate or ropes; in the portrait resting scene Audrey still stands partly behind the globe's base; the clue boards of p4.x and p5.x show the whole world, so small countries (Norway, Uganda) have small tap shapes and rely on their town pins; p4.2's pool is eight places because a wider one would make Norway, Sweden and Finland a cluster of pins.
