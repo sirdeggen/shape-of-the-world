@@ -62,6 +62,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     ctx.save();
   };
   const pickHello = (i) => {
+    if (d.helloOk) return;
     const c = cards[i];
     if (c.real) {
       d.helloOk = true;

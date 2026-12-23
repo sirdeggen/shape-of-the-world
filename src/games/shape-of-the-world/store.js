@@ -76,7 +76,7 @@ function sanitizeState(puzzle, st) {
       }
       return {
         card: typeof st.card === 'string' && cards.includes(st.card) ? st.card : null, flags,
-        peeked: bool(st.peeked), visited: uniq(st.visited, (x) => puzzle.pool.includes(x), 12),
+        peeked: bool(st.peeked), choice: st.choice === 'keep' || st.choice === 'peek' ? st.choice : null, visited: uniq(st.visited, (x) => puzzle.pool.includes(x), 12),
       };
     }
     case 'route': {

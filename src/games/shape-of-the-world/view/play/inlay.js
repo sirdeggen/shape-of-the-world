@@ -190,7 +190,7 @@ export function createInlay(ctx, play, saved) {
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', o.name);
     el.innerHTML = `<span>${o.name}</span>`;
-    hand.movable(el, o.id, { size: () => [el.offsetWidth, el.offsetHeight], drop: (x, y) => dropOcean(o, x, y, el) });
+    hand.movable(el, o.id, { size: () => [el.offsetWidth, el.offsetHeight], drop: (x, y, info) => dropOcean(o, info.cx ?? x, info.cy ?? y, el) });
     return el;
   }
 
@@ -387,7 +387,7 @@ export function createInlay(ctx, play, saved) {
     testRects: () => ({}),
     solution() {
       if (!atlas) return [];
-      if (phase2) return allOceans.filter((o) => !state.oceans.includes(o.id)).map((o) => { const [x, y] = fromUnits(o.e[0][0], o.e[0][1]); return { drag: [centerOf(items.get(o.id)), [x, y + 40]] }; });
+      if (phase2) return allOceans.filter((o) => !state.oceans.includes(o.id)).map((o) => { const [x, y] = fromUnits(o.e[0][0], o.e[0][1]); return { drag: [centerOf(items.get(o.id)), [x, y + hand.liftFor(64)]] }; });
       return p.solution.filter(([id]) => !state.seated.includes(id)).map(([id]) => ({ drag: [centerOf(items.get(id)), aim(id, holeCenterPx(id))] }));
     },
     longest: () => ({ note: Math.max(0, ...Object.values(p.notes || {}).map((n) => n.length)) }),

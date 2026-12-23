@@ -6,8 +6,11 @@ import { stand, place } from '../layout.js';
 import { createHand } from './hand.js';
 import { createInlay } from './play/inlay.js';
 import { createBearing } from './play/bearing.js';
+import { createClue } from './play/clue.js';
+import { createRoute } from './play/route.js';
+import { createString, createTour } from './play/globeplay.js';
 
-const KINDS = { inlay: createInlay, bearing: createBearing };
+const KINDS = { inlay: createInlay, bearing: createBearing, clue: createClue, route: createRoute, string: createString, tour: createTour };
 export const LETTER_NAME = (p) => (Array.isArray(p.from) ? 'Audrey' : p.from === 'audrey' ? 'Audrey' : (CAST[p.from]?.name || KIDS[p.from]?.name || 'a friend'));
 
 /**
@@ -139,7 +142,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
       ctx.bind(actions.firstElementChild, () => { ctx.sfx.paper(); posted(); });
     } else {
       actions.innerHTML = ticket({ word: 'Fly', icon: 'fly', ink: 'vermilion', id: 'fly', main: true });
-      ctx.bind(actions.firstElementChild, () => { const place = doors?.() || kind?.firstDoor?.(); play.openDoor(place?.place || place, place?.extra || {}); });
+      ctx.bind(actions.firstElementChild, () => { const place = doors?.() || kind?.firstDoor?.(); const pl = place?.place || place; play.openDoor(pl, place && typeof place === 'object' ? { kid: place.kid || null, short: Boolean(place.short) } : {}); });
     }
     relayout(ctx.layout);
   }
@@ -183,7 +186,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   el.addEventListener('pointerdown', wake, true);
   // the letter folds down to its stamp once she starts; tapping the head opens it again
   const fold = (on) => panel.classList.toggle('folded', on);
-  ctx.bind(q('.l-head'), (e) => { if (e.target.closest('.speaker')) return; fold(!panel.classList.contains('folded')); });
+  ctx.bind(q('.l-head'), (e) => { if (e.target.closest('.speaker')) return; userFolded = true; fold(!panel.classList.contains('folded')); });
   const autoFold = () => { fold(true); boardFrame.removeEventListener('pointerdown', autoFold, true); trayEl.removeEventListener('pointerdown', autoFold, true); };
   boardFrame.addEventListener('pointerdown', autoFold, true);
   trayEl.addEventListener('pointerdown', autoFold, true);
@@ -218,6 +221,18 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     if (L.portrait) Object.assign(rib.style, { left: `${L.W * 0.5}px`, top: `${L.hdr.h + 2}px`, height: `${Math.max(46, 46 * L.u)}px`, fontSize: `${fs}px`, transform: 'none' });
     else Object.assign(rib.style, { left: `${L.W * 0.405}px`, top: `${12 * L.u}px`, height: `${Math.max(56, 60 * L.u)}px`, fontSize: `${fs}px`, transform: 'translateX(-50%)' });
     kind?.relayout?.(L);
+    settlePanel(L);
+  }
+  let userFolded = false;
+  /** If the unfolded letter would run into the figures, it folds to its stamp (tap the head to read again). */
+  function settlePanel(L) {
+    if (userFolded || !panel.isConnected) return;
+    panel.classList.remove('folded');
+    const limit = L.portrait ? L.audrey.ground - L.audrey.h - 6 : L.stella.ground - L.stella.h - 6;
+    const r = panel.getBoundingClientRect();
+    const s = ctx.stage.getBoundingClientRect();
+    if (!L.portrait && r.bottom - s.top > limit) panel.classList.add('folded');
+    if (L.portrait && r.bottom - s.top > L.tray.y - 4) panel.classList.add('folded');
   }
   relayout(ctx.layout);
   wake();

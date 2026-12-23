@@ -311,6 +311,9 @@ export function child(look, pose = 'idle', opts = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" class="fig child ${pose}" focusable="false" aria-hidden="true">${body}${pointArm}</svg>`;
 }
 
+/** Looks of the children, registered by content so portraits can be drawn anywhere. */
+const KIDS_LOOKS = {};
+export const registerLooks = (kids) => { for (const [id, k] of Object.entries(kids)) KIDS_LOOKS[id] = k.look; };
 const AUDREY_LOOK = { skin: 1, hair: CAST.audrey.hair, style: 'ponytail', outfit: 'audrey', prop: null };
 export const audreyLook = AUDREY_LOOK;
 
@@ -321,6 +324,8 @@ export function audrey(pose = 'idle', opts = {}) {
 
 /** A friend's portrait stamp (a round bust). */
 export function friend(id) {
+  if (id === 'audrey') return child(AUDREY_LOOK, 'idle', { bust: true, goggles: true });
+  if (KIDS_LOOKS[id]) return portrait(KIDS_LOOKS[id]);
   const c = CAST[id];
   const looks = {
     hugh: { skin: 1, style: 'short', outfit: 'rain' }, mia: { skin: 1, style: 'long', outfit: 'coast' }, olivia: { skin: 1, style: 'bun', outfit: 'arctic' },

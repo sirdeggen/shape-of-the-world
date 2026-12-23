@@ -10,6 +10,9 @@ import { homeBadge, esc } from './art/ui.js';
 import { icon } from './art/icons.js';
 import { loadAtlas } from './logic/atlas.js';
 import { setPosterAtlas } from './art/poster.js';
+import { registerLooks } from './art/characters.js';
+import { KIDS } from './content/puzzles.js';
+registerLooks(KIDS);
 import { views } from './view/index.js';
 
 /**
