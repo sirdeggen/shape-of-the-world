@@ -74,7 +74,7 @@ Plain, warm, a little witty; never baby talk. Lines are at most 12 words, one id
 3. Close on Stella holding a wet bundle of letters. *Stella:* "Clack-clack! I carry the post. But my letters have no addresses."
 4. Audrey and Stella side by side. *Stella:* "Each letter has clues. Will you help me find the doors?" The one big ticket says **Yes, let's go**; it leads to the veranda.
 
-On first arrival at the veranda *Stella:* "This is our post office. The letters wait on the desk." and the desk glows once.
+On first arrival at the veranda *Stella:* "This is our post office. The letters wait on the desk." and the desk glows once. Then *Stella:* "Here is the first label for your trunk. It is mine." Her label (STELLA) prints onto the trunk, the first of the collection.
 
 ### 2.4 Chapters, places, words
 
@@ -118,7 +118,7 @@ Skippable flight (3.5 seconds; tap to skip). Then the door scene:
 - Stella: "What would you like to know?" Buttons **Your home?** and **Your day?** Each reads that child's line (data file). Afterwards: **Ask more** (if one is left) and **Wave goodbye**, equal weight.
 - Child: "Goodbye, Audrey! Goodbye, Stella!" A luggage label for the place prints onto the trunk (1.2 seconds), Narrator: "A new label for the trunk: {Place}."
 - If other doors fit: Stella: "Another door fits the clues. Shall we try it?" **Another door** / **Not now**.
-Chapter 1 has no children: each seated piece plays the stamp line (`notes` / old `fact`) and prints its label; the last piece of p1.3 prints "Five oceans" as a label for each ocean.
+Chapter 1 has no children: each continent piece, when seated, speaks its stamp line and prints its label; each ocean ribbon prints its label too. The seven stamp lines (final wording, from `places.js`): Africa "Africa has the Sahara, the biggest hot desert in the world." Asia "Asia is the biggest continent, and the most people live there." Europe "Europe is a small continent with many countries close together." North America "North America reaches from icy Greenland down to warm Panama." South America "South America has the Amazon rainforest and the long Andes mountains." Oceania "Oceania is Australia and the many islands of the Pacific around it." Antarctica "Antarctica is the coldest continent, covered in thick ice and home to penguins." (Antarctica adds: "Nobody lives there all year. Scientists visit." when its piece is seated.) The five oceans' lines are in section 4 (p1.3).
 
 ### 2.7 Resting scenes and pauses
 
@@ -257,7 +257,15 @@ Step 1 and 2 for clue puzzles use the card with the smallest "alone" set (listed
 
 **Idle wiggle.** After about 25 quiet seconds (no pointer input), Stella tilts her head and clacks her bill once, and the Help ticket gives one small bounce. She repeats at most once a minute and never speaks unasked.
 
-### 3.7 Autosave and restore
+### 3.7 Calm and Montessori check (design rules this section obeys)
+
+- One difficulty at a time: inlay isolates shape; bearing isolates compass words on an invented map; clue isolates one kind of fact per card; route isolates land and sea; string isolates the round world; tour isolates adding up legs.
+- Concrete before abstract: pieces, stickers, flags, thread and a bag are things she moves; the stencil shows a meaning before she has to hold it in her head; the ticks come after she tries.
+- Control of error is in the material (a hole that is not filled, an open ring, a slack thread), never in a message about her.
+- No buzzer, red, X, wrong, lives, timer, streak, score, star, count, or reward for speed; no lock; nothing starts by itself; praise (Stella's lines) names the effect ("The post can find Pilar now").
+- A bright five-year-old reads the short lines and listens; the cards, near-miss notes and replies are all spoken; the later chapters ask for two- and three-step reasoning (intersect clues, eliminate, compare routes, optimise a loop) without any new reading.
+
+### 3.8 Autosave and restore
 
 Autosave after every meaningful action (seat, sticker, card pick, flag drop, hop, bead release, slot change, label print, finished puzzle, pref toggle): serialise `current` (8.1) and write after 120 ms of quiet, and also on `pagehide` and `visibilitychange`. Reload in the middle of a puzzle: Continue returns to that puzzle with the same pieces seated, stickers down, card in hand, flag position, route chain, bead and slots. Storage can throw: wrap every read and write, keep the game state in memory, and keep playing.
 
@@ -887,3 +895,266 @@ Everything slow and physical. Transforms and opacity only. At 60 fps on an iPad 
 - **Hub tile** (`meta.js` icon, 160 x 150, no text): a paper frame with a navy keyline, inside a small poster: ultramarine sky halftone to coral, a vermilion sun, a navy globe (diameter 70) with gold Africa and Europe and a cream dashed arc, a white stork crossing the sun; flat shadow offset (4, 5).
 - **`public/favicon.svg`** and `scripts/make-icons.mjs` (currently draws the old wooden style; rewrite): 512 x 512 ultramarine `#274BA0` background with gold sunburst rays at 10 percent, a navy globe (62 percent of the width) with gold land and a cream orbit arc, a white stork silhouette with a vermilion bill across the upper left, a flat navy shadow; the maskable version keeps the globe and stork inside the 66 percent safe circle. Apple touch icon 180 from the same drawing.
 - **`manifest.webmanifest`**: name "Shape of the World", short_name "World", description "Fly letters with a stork, and read the world like a map.", `background_color` `#14264A`, `theme_color` `#274BA0`. `index.html`: same theme-color, `<style>html, body { background: #14264A }`, the new description. README: one paragraph on the new game, the data scripts and the gate.
+
+## 7. Sound spec
+
+### 7.1 Principles
+
+Everything goes through `withMix(audio, (ctx, dest, time) => ...)` from `src/sound.js` (never touch `src/audio.js`); every call is wrapped in try/catch and rate-limited by a per-name gap, as `tones.js` does today. Quiet: no single note above gain 0.05, the whole mix under 0.12, at most six voices at once. The game is fully playable with sound off, voice off, or both. Prefs: `voice`, `sound` (effects and music), `ambient` (the bed); each has an icon-plus-word ticket (the ambient bed follows `sound` and has its own switch in the grown-ups note). A sound never means failure: there is no buzzer, low-pass "wah" or descending run anywhere.
+
+### 7.2 Voice
+
+All lines are spoken by the narrator through `createSpeech(audio)` in `speech.js` (kept; `RESPELL` extended). Spoken: every story and instruction line, every letter line, every card (on its speaker), every near-miss note, hint lines, hellos (respelled), replies. A tap on any text or its speaker repeats it. A new line cancels the old one; lines are asked for from inside the `pointerdown` that wanted them (the iPad rule the old code already follows). `prepare()` the next likely lines (the hello respellings, the card lines, the two replies) when a door opens.
+
+**Respelling.** The voice is English-only, so foreign words are given as respellings (only the voice sees them). Start from this list and run the Whisper sweep (9.4) on every line until each is heard right: Tromsø "Trom-suh"; Asunción "Ah-soon-see-on"; Paraguay "Para-gwai"; Bolivia "Bo-liv-ee-a"; Kenya "Ken-ya"; Tanzania "Tan-za-nee-a"; Senegal "Sen-eh-gall"; Mauritania "More-ih-tay-nee-a"; Kilimanjaro "Kil-ih-man-jar-oh"; Pilar "Pee-lar"; Wren "Wren"; Zawadi "Za-wah-dee"; Neema "Nee-ma"; Leif "Layf"; Aroha "Ah-ro-ha"; Lucía "Loo-see-a"; Tomás "To-mahs"; Sofía "So-fee-a"; Zainab "Zy-nab"; Haru "Ha-roo"; Fatou "Fa-too"; Quechua "Keh-chwa"; Guaraní "Gwa-ra-nee"; Gibraltar "Jih-brawl-ter"; Bosphorus "Bos-for-us"; Levant "Leh-vant"; cochineal "Kotch-ih-neel"; piñata "Pin-yah-ta"; sabar "Sah-bar"; mandazi "Man-dah-zee"; Pangaea "Pan-jee-a"; Maori "Mow-ree" (to rhyme with "how"); the nine greetings use the second field in `KIDS.hello` (Hola "Oh-la", Konnichiwa "Koh-nee-chee-wa", Jambo "Jahm-bo", Hei "Hay", Marhaba "Mar-ha-ba", Kia ora "Kee-ah or-ah", G'day "Guh-day", Salaam aleekum "Sa-lahm a-lay-koom", Howdy "How-dee"). The existing entries (Chile, Czechia, Illinois, Uruguay, ...) stay.
+
+### 7.3 Effects (all synthesised; durations in ms; gains are peaks)
+
+| Name | When | Recipe |
+|---|---|---|
+| `pluck` | pick up a piece, sticker, flag | triangle 523 to 587 Hz, 90 ms, 0.03 |
+| `seat` | a piece or sticker settles | sine 196 to 131 Hz 60 ms 0.05 + a 20 ms noise tick (band-pass 1.2 kHz) + sine 294 Hz 140 ms 0.025 |
+| `tick` | a card stamps a tick | two sines 880 and 1320 Hz, 220 ms decay, 0.03 |
+| `aside` | something does not fit | sine 311 to 247 Hz, 130 ms, 0.02 (the existing `aside`) |
+| `paper` | letters, envelopes, cards | band-pass noise 2 to 5 kHz, 160 ms, 0.02 |
+| `print` | a label or poster is printed | 70 ms low-passed (700 Hz) noise thump + sine 110 to 70 Hz + paper rustle |
+| `clatter` | Stella glad | six 18 ms clicks of noise at 2.5 kHz, 60 ms apart, 0.025 |
+| `flap` | flight | band-pass noise 400 to 900 Hz swelling for 1.2 s with a 3 Hz tremolo, 0.03 |
+| `knock` | a door | two sine thumps at 160 Hz, 60 ms each, 140 ms apart, 0.04 |
+| `bell` | the door opens, the puzzle is done | sine 1318 Hz + 1975 Hz, 900 ms decay, 0.025 (a postal bell) |
+| `warm` | a resting scene | the existing three-note chord (262, 330, 392 Hz) |
+| `press` | tickets | the existing `press` thud, softer |
+
+### 7.4 Chapter motifs and the ambient beds
+
+A five-note motif (about 3 s) plays once when a chapter table is first entered in a sitting, each in its own timbre; the same notes slow and soften under the resting scene. Beds loop at gain 0.018 with 1.5 s fades, one at a time, stopped by the sound toggle and by `document.hidden`.
+
+| Chapter | Motif (notes) and timbre | Bed |
+|---|---|---|
+| 1 | E4 G4 A4 G4 E4, kalimba (sine + triangle at 2x, fast decay) | surf: low-passed noise (600 Hz) with a 0.12 Hz swell, a buoy bell (sine 880 + 1760 Hz, 2 s decay, 0.01) every 9 to 14 s |
+| 2 | D4 F4 G4 A4 G4, panpipe (sine + band-passed breath noise, 40 ms attack) | thin wind: band-pass 700 Hz Q 0.7 with a 0.07 Hz LFO; a panpipe note now and then |
+| 3 | G3 D4 G4 F4 D4, plucked string (noise burst into a feedback delay, Karplus-Strong) | low wind; far thunder: 90 Hz low-passed noise rumble 2 s, 0.012, once every 25 to 50 s |
+| 4 | A3 C4 D4 E4 D4, steel pan (sine + 2.76x partial) | surf and a soft cicada (sine 5.5 kHz amplitude-modulated at 90 Hz, 0.006) |
+| 5 | E4 G#4 B4 C#5 B4, music box (sine with a bright 3x partial, tiny decay) | a warm hum and slow chimes among the lanterns |
+| 6 | C4 E4 G4 B4 + a shimmer, celesta | a drone (sine 110 and 164.8 Hz, slow LFO) with sparse star chimes (sine 1760 Hz 1.5 s) |
+
+Entrance and ending moments use `warm` and the chapter motif at half speed; the print of a trunk label uses `print` then `bell`.
+
+## 8. Save schema and migration
+
+Storage key stays `sparkle-games:shape-of-the-world`. The payload is versioned (`v: 2`). Everything read from storage goes through `sanitize(raw)`: unknown ids dropped, numbers clamped, types checked, no throw, no prototype keys (use `Map`/`Object.create(null)` for lookups).
+
+### 8.1 The v2 payload
+
+```js
+{
+  v: 2,
+  chapter: 1,                    // 1..6, the chapter last visited; default 1
+  puzzle: 'p1.1' | null,         // the puzzle last opened
+  seenIntro: false,
+  prefs: { voice: true, sound: true, ambient: true },
+  done: {                        // finished puzzles, by id (p1.1 ... p6.3)
+    'p4.1': { at: 1767225600, doors: ['KEN'], asked: { zawadi: ['home', 'day'] }, peeked: false }
+  },
+  stickers: ['AFRICA', 'OCEANIA', 'PACIFIC', 'PE', 'STELLA'],   // trunk labels in the order found (place, ocean, or STELLA)
+  met: ['TX', 'FL'],             // places named in the old game, plus every door found (feeds the Press shapes and the globe pins)
+  posters: [ { id, at, paper, ink, place, head, items: [] } ],   // max 24
+  current: null | {              // the puzzle she is in the middle of
+    id: 'p1.2',
+    phase: 'work' | 'solved' | 'flight' | 'door',
+    state: { /* by kind, below */ },
+    door: null | { place: 'KEN', step: 'hello' | 'ask' | 'bye', helloOk: false, asked: [], short: false }
+  },
+  legacy: { stamps: [], journeys: [] }   // the old album, kept, never shown as a score
+}
+```
+`current.state` by kind: inlay `{ seated: ['AFRICA'], oceans: ['PACIFIC'], pangaea: false }` (held pieces return to the tray on reload); bearing `{ at: { school: [0, 0] } }`; clue `{ card: 'a' | null, flags: { letter or 'main': 'OK' }, peeked: false, visited: ['KEN'] }`; route `{ chains: { fatou: ['PL', 'DE'] }, sel: 'fatou' }`; string `{ handle: [lon, lat], rot: [lon, lat] }`; tour `{ order: ['TRO'] }`. A sanitised `current` is dropped (set to null) if its puzzle id, kind or any id inside is unknown or malformed.
+
+### 8.2 Sanitise rules (the gate sends two bad payloads; both are test fixtures)
+
+- Not JSON, or not an object: fresh save. `{"v":99,"x":[1,` is not JSON: fresh.
+- `v` missing or 1: migrate (8.3). `v` 2: sanitise field by field. `v` greater than 2 (a newer save): read the known fields the same way and ignore the rest; never write back a lower version than found (write v 2 only to a fresh or v1 payload; if `v > 2` keep playing in memory and do not overwrite storage).
+- `{"v":2,"chapter":"zz","done":7,"progress":null}`: chapter not a number 1..6 becomes 1; `done` not an object becomes `{}`; `progress` is not a field and is ignored; the result is a valid fresh-looking save.
+- `done[id]`: id must be a known puzzle id; `doors` must be a subset of that puzzle's `expect` list (or its assign values); `asked` a map of known kid ids to arrays from `['home','day']`.
+- `stickers`: known label ids only, unique, at most 40. `met`: known place ids, unique. `posters`: at most 24, each validated (known place and ink, 0 <= x,y <= 1, scale and rotation clamped, at most 40 items).
+- Time values are numbers in a sane range or dropped.
+
+### 8.3 Migration from the current save (no `v`)
+
+The current payload is `{ stamps, misses, seen, unlocked, journeys, got, players }`. Migration: `legacy = { stamps, journeys }` (known ids only, so nothing is lost); `met = unique(stamps, seen)` filtered to known place ids; everything else (`misses`, `unlocked`, `got`, `players`) is dropped; `seenIntro = false`; `stickers = []` (labels are earned in the new story); `done = {}`. With `done` empty and no `current`, a returning player sees **Begin** (not Continue), and the grown-ups note says that the old album's places were kept as shapes in the press and pins on the globe. After the first write the payload is v2. The old key is the same, so no second key exists to clean up.
+
+### 8.4 New game
+
+**New game** asks once (picture and voice: 2.10). On yes: write the current payload to `sparkle-games:shape-of-the-world:previous` (overwriting an older backup), then replace the main key with a fresh v2 (`prefs` kept, `posters` kept: her posters are hers). The play script proves the reset by `__sparkleTest.state().done` being empty and `Continue` gone.
+
+### 8.5 Storage failures
+
+`localStorage` can throw on read, write, or access. Wrap all of it in one `store` module (`get`, `set` return success flags, never throw); on failure keep an in-memory copy and keep playing; a small paper tag "Your trip is not being saved on this device" appears once in the grown-ups note only, never in play.
+
+## 9. Module plan, tests, gate
+
+### 9.1 Modules (vanilla JS + Vite, no new runtime dependency; remove `matter-js` and `kit/physics.js`)
+
+```
+src/main.js                      whenStyled(() => mount(root, { audio, onHome }))  (9.3)
+src/ready.js, test/ready.test.js copied from sparkle-studio/shared/
+src/games/shape-of-the-world/
+  game.js              mount(): screen router, prefs, autosave, sparkleTest hook, resize observer, lifecycle (<= 400 lines)
+  store.js             storage wrapper, sanitize, migrate, new game, backup           (replaces progress.js)
+  content/
+    puzzles.js         from docs/design-data/puzzles.mjs (unchanged)
+    facts.js           from facts.mjs
+    story.js           every line of 2.3 to 2.10 and the hint lines, keyed, with who speaks
+    places.js          kept (118 rows + 5 new); chapters/journeys removed
+    kids.js            KIDS, FRIENDS and look params (from puzzles.mjs)
+    emblems.js         label emblem drawings (6.7)
+  logic/
+    geo.js             from geo.mjs        bearing.js from bearing.mjs        clues.js from clues.mjs
+    route.js           graph and sea rule, chain building, goal checks
+    tour.js            great-circle legs, bag, order checks
+    placing.js         kept (judgeTap, regionFrame, placeFrame) trimmed
+    hints.js           the ladder (3.6), pure: (puzzle, state, level) -> an action
+    spring.js          critically damped spring (replaces settle.js and flight.js maths)
+  art/
+    paint.js           plates, wear tile, halftone, paper; the SVG/canvas to bitmap cache
+    parts.js           sunburst, sea, cloud, mountain, terrace, lantern, aurora, ship, stars
+    scenes.js          the six chapter scenes + title, veranda, press, door sets, in both layouts
+    globe.js           drawGlobe (6.4), projection, great-circle arcs, hit tests
+    characters.js      audrey(state), stella(state), kid(look, state), friend(id)
+    ui.js              ticket, frame, letter, card, ribbon, label, stencil builders (6.5)
+  view/
+    title.js intro.js veranda.js mailbag.js chapter.js letter.js flight.js door.js rest.js
+    trunk.js globe-room.js press.js grownups.js pause.js newgame.js
+    play/ inlay.js bearing.js clue.js route.js string.js tour.js   one view per kind, one shared play shell (play.js)
+  sound.js (tones)     effects and beds (7)       speech.js   kept, extended
+  meta.js              the 160x150 tile (6.10)
+  game.css             tokens from 6.2, --u layout, tickets, frames; remove the old 1,754 lines
+  data/atlas.json      unchanged        data/globe.json   new (9.2)
+scripts/build-atlas.mjs   adds globe.json and the five new places' shapes check   scripts/make-icons.mjs  rewritten   scripts/play.mjs  new (9.5)
+docs/DESIGN.md, docs/design-data/   keep; the verifier runs in `npm test`
+```
+Keep each file under about 500 lines. Delete: `passport.js`, `piece.js`, `scenery.js`, `postcards.js`, `journeys.js`, `questions.js`, `settle.js`, `flight.js`, `map-view.js` and `atlas-view.js` (their useful parts move into `art/` and `logic/`), `tones.js` (becomes `sound.js` of the game), `src/kit/wood.js` and `physics.js`.
+
+### 9.2 Data scripts
+
+- `scripts/build-atlas.mjs`: keep everything; add (a) `data/globe.json` = `{ land: [[[lon, lat], ...], ...] }` from `world-atlas/land-110m.json` simplified with Douglas-Peucker at 0.4 degree, 5 decimals trimmed to 1; (b) a check that the five new ids (KEN 404, SDN 729, LBY 434, BOL 068, SEN 686) exist in `atlas.world.shapes`; (c) add the two projection fits to the output (`atlas.world.fit = { k: 174.65227693064648, tx: 480, ty: 285.4195488858523 }`, `atlas.continents.fit = { k: 172.78748238889148, tx: 480, ty: 246.22872536816072 }`) so `geo.js` can read them instead of hard-coding. Run `npm run atlas`, commit the data.
+- `places.js`: add rows for the five new places, with fact and clue lines in the old style. `CHAPTERS`, `JOURNEYS`, `TWIN_OF` and `FAMILIES` go.
+
+### 9.3 Start guard (binding)
+
+```js
+// src/main.js
+import './style.css';
+import { whenStyled } from './ready.js';
+import { mount } from './games/shape-of-the-world/game.js';
+import { installGuards } from './guards.js';
+import { registerServiceWorker } from './pwa.js';
+import { createAudio } from './sound.js';
+import { installVoiceInput } from './voice/system.js';
+const root = document.querySelector('#app');
+const audio = createAudio();
+installVoiceInput(); installGuards(); registerServiceWorker();
+const onHome = () => { window.location.href = 'https://sparkle-games.vercel.app'; };
+whenStyled(() => mount(root, { audio, onHome }));
+```
+`game.js` observes the stage with a `ResizeObserver` and re-lays out from that, never only from `window` resize. Layout sizes come from CSS (`--u: min(calc(100vw / 1024), calc(100dvh / 768))` in landscape, the portrait pair in `@media (orientation: portrait)`), so a late stylesheet cannot leave a scene mis-measured.
+
+### 9.4 Test plan (`npm test`, node:test)
+
+Keep and adapt: `press`, `kit-motion`, `kit-touch`, `audio-session`, all `voice-*`, `ready`. Rewrite or add:
+1. `design-data.test.js`: spawn `node docs/design-data/verify.mjs` and `node docs/design-data/topo-check.mjs` and assert exit code 0 (solvability of every puzzle, counts, card fairness, route shortcuts, tour margins). This is the solvability test the bible asks for. If `places.js` moves, update the one import path at the top of `verify.mjs`.
+2. `bearing.test.js`, `clues.test.js`, `geo.test.js` (projection against known d3 numbers, `invert`, great-circle distances London-Tokyo 9,559 km, zones), `route.test.js` (sea rule, narrow crossings, chain building), `tour.test.js` (bag arithmetic, ordering), `spring.test.js` (settles, no overshoot beyond 8 percent), `hints.test.js` (every kind, every level returns a legal action that never breaks a rule; step 3 repeated solves the puzzle).
+3. `store.test.js`: sanitise fixtures: `{}`, a real v1 payload with stamps and misses, the gate's two payloads (`'{"v":99,"x":[1,'` is invalid JSON; `'{"v":2,"chapter":"zz","done":7,"progress":null}'`), v2 with unknown puzzle ids, doors not in `expect`, 10,000-element arrays, `__proto__` keys, storage that throws on get and on set, `v: 7`; migration keeps `met` and `legacy`; new game archives to `:previous` and keeps posters and prefs.
+4. `content.test.js`: every place id unique and its geo exists in the atlas; every string in `story.js`, the data file and the hint table is 12 words or fewer unless marked long (replies and near-misses up to 14), has no ellipsis, no emoji; every KIDS hello respelling exists; every puzzle id referenced exists; no line contains "wrong" or "oops".
+5. `speech.test.js` keeps the Whisper sweep method as a documented manual script (`scripts/voice/`): render every spoken line with the narrator and transcribe; fix `RESPELL` until each is heard correctly (the old comment records the method and results).
+6. `a11y.test.js` (jsdom-free string checks on the builders): every ticket has an aria-label and a visible word; every image has `alt=""` or a label; `aria-live="polite"` on the story line.
+7. `art.test.js`: `paintScene` is deterministic (same spec gives the same bytes), every ink hex is in the palette table, no `filter` or `blur` appears in any string (flat shadows only), contrast ratios of the text token pairs are at least 4.5.
+Delete the tests for removed code (see 1).
+
+### 9.5 `window.__sparkleTest` and `scripts/play.mjs`
+
+`window.__sparkleTest` is installed by `mount()` in every build (not only dev). It reads state and measures the DOM; it never writes or changes play.
+
+```js
+window.__sparkleTest = {
+  state() { return { screen, chapter, puzzleId, kind, phase, done: [...], stickers: [...], hasSave, seated: [...], placed: {...}, canFly, door: {...} | null, vw, vh }; },
+  rects() { return { begin, continue_: , newGame, newYes, newNo, skip, next, help, fly, wave, ask: {home, day}, hello: [..3 rects], letters: { 'p1.1': rect }, chapters: { 1: rect }, back, home }; }, // CSS px, centres included
+  solution() { /* steps for the CURRENT puzzle, in CSS px: */ },
+  longest() { return { letter, card, nearMiss, reply, ticketWord } },   // strings and their measured widths vs their holders
+};
+```
+`solution()` returns an array of steps the play script performs with real pointer input: inlay `{ drag: [[x1, y1], [x2, y2]] }` for each piece (tray centre to hole centre); bearing `{ drag }` from the tray sticker to the cell centre, in the order that never breaks a sentence; clue `{ tap: [x, y] }` on the first valid door (and for assign puzzles one per letter with `{ tap: letterCard }` before it); route `{ tap }` per perch along the stored route, plus `{ tap: goalCard }` to switch; string `{ drag }` from the bead to the stored handle; tour `{ tap }` per pin in the stored order. After `canFly` is true the script taps `rects().fly`, then (skip flight) taps `skip`, then `hello[trueIndex]`, `ask.home`, `wave`.
+
+```js
+// scripts/play.mjs  (the gate calls play({ page, shot, reload, assert, tap, drag, viewport, browser }))
+export async function play({ page, shot, reload, assert, tap, drag }) {
+  const T = (fn, ...a) => page.evaluate((f, ...x) => window.__sparkleTest[f](...x), fn, ...a);
+  const at = async (name) => { const r = (await T('rects')); const rect = name.split('.').reduce((o, k) => o?.[k], r); assert(rect, `no ${name}`); return [rect.cx, rect.cy]; };
+  const press = async (name) => { await tap(...(await at(name))); await page.waitForTimeout(450); };
+  const finishDoor = async () => { await press('skip'); await press(`hello.${(await T('state')).door.trueIndex}`); await press('ask.home'); await press('wave'); };
+  const solve = async () => { for (const s of await T('solution')) { if (s.drag) await drag(...s.drag[0], ...s.drag[1]); else await tap(...s.tap); await page.waitForTimeout(250); } };
+  let solved = 0;
+  await shot('title'); await press('begin');
+  for (let i = 0; i < 4; i += 1) await press('next');               // intro (or: press('skip'))
+  await press('letters'); await press('chapters.1'); await press('letters.p1.1');
+  await solve(); assert((await T('state')).canFly, 'p1.1 not solved'); await shot('p1.1-solved');
+  await press('fly'); await press('skip'); solved += 1; /* chapter 1 has no hello: the postcards print */
+  await press('letters.p1.2');
+  const first = (await T('solution'))[0]; await drag(...first.drag[0], ...first.drag[1]);   // one piece, then reload
+  await page.waitForTimeout(300); await reload();
+  await press('continue'); assert((await T('state')).puzzleId === 'p1.2' && (await T('state')).seated.length === 4, 'puzzle not restored');
+  const continued = true;
+  await solve(); await press('fly'); await press('skip'); solved += 1; await shot('p1.2-done');
+  await press('back'); await press('back'); await press('chapters.2'); await press('letters.p2.1');
+  await solve(); await press('fly'); await finishDoor(); solved += 1; await shot('p2.1-door');
+  await reload(); await press('newGame'); await press('newYes');
+  assert((await T('state')).done.length === 0, 'new game did not reset');
+  return { solved, continued, reset: true };
+}
+```
+(The engineer adapts names to the real rects; the contract with the gate is only the return value and that the script never taps Home, because Home leaves the page for the hub.)
+
+### 9.6 Gate notes (I read `sparkle-studio/qa/gate.mjs`; I did not edit it)
+
+- **Layout check** counts a page that scrolls as a failure and `button,[role=button],a[href]` under 60 x 60 as warnings. Keep every ticket 64 or more; no scrolling anywhere; modal layers use `position: fixed; inset: 0` inside the stage.
+- **Late-stylesheet check** compares the sizes of the first 80 `button, [role=button], canvas, svg` elements with CSS delayed 500 ms. So: the title DOM must be deterministic (no random count of decorative svgs), the globe canvas size comes from CSS (`--u`), not from a JS measurement at load; use `whenStyled`.
+- **Broken-storage check** reads every `'sparkle-...'` string literal under `src/games/shape-of-the-world` as a storage key and writes the two bad payloads into each. So keep the literals `sparkle-games:shape-of-the-world` and `...:previous` as plain string literals and nothing else starting with `sparkle-`. Both payloads must leave the app mounted (innerHTML over 100 chars).
+- **External requests** fail the gate: no `https://` in anything fetched. The hub URL only appears in `onHome`, which the script must not tap.
+- **Offline** needs every `REQUIRED` path in the service worker to exist in `dist` (the three fonts, plus `/assets/*` stamped by `stamp-sw.mjs`, including `globe` and `atlas` JSON).
+- The voice model requests (`.onnx`, `.wasm`) are aborted by the gate and must not throw (they already degrade to the system voice).
+- One observation: the gate's "Continue was not proven" depends on the play script, not on the page; `scripts/play.mjs` is therefore part of the deliverable and part of the commit plan.
+
+### 9.7 Commit plan (the owner's rule: commit very regularly; each commit builds)
+
+About 80 commits, in this order (each is a real finished step; do not pad):
+1. Foundations: copy `ready.js` and its test; start through `whenStyled`; fonts and licences in; sw.js REQUIRED; tokens and `--u` layout; `store.js` with fixtures; `geo.js`, `bearing.js`, `clues.js` and the data files with the verifier as a test; delete matter-js; delete the old views (a "gutted" game that shows only the title) so every later commit builds.
+2. Art kit: wear tile; paper; plates and multiply composite; halftone; flat shadow; sunburst; sea; cloud; mountain; terrace; lantern; aurora; stars; ship; each with a screenshot check (one commit each).
+3. UI kit: ticket; frame; letter; card; ribbon; label; stencil; Home and Help.
+4. Characters: Audrey (idle, then one commit per other state), Stella (idle, then each state), the kid builder and the eight outfits, the friends' stamps.
+5. Scenes and layouts: title (both orientations), intro, veranda, mailbag, six chapter scenes (one commit each), door scenes, flight.
+6. Play shell, then one commit per kind: inlay (with ocean ribbons), bearing, clue (cards and stencils, flag and ticks, fragment, sealed letter, assignment), route, globe, string, tour.
+7. Flow: letter, door (hello, ask, goodbye), another door, resting scenes, pause, ending, new game dialog, grown-ups note.
+8. Keeping: trunk and labels (one commit per shape family), globe room with routes, Poster Press (shapes, inks, stamps, words, print, drawer, wall).
+9. Sound: effects, motifs, beds, respellings and the Whisper sweep results.
+10. Polish passes (at least four look-and-improve rounds, each a few commits): screenshots at 1024x768, 768x1024, 1366x1024, 744x1133 and 390x844; fix every overlap, clipped label, small target; the longest line of the game in every holder; reduced-motion pass.
+11. Gate: `scripts/play.mjs`, `__sparkleTest`, icons and manifest, README, the full gate until `GATE PASS`.
+
+### 9.8 Definition of done (checklist for the builder)
+
+- [ ] `npm test` and `npm run build` pass; JS under 900 kB (the old build was 277 kB; the art code will add some); no new runtime dependency.
+- [ ] All 18 puzzles playable and restorable mid-puzzle; hints reach "show me" on all six kinds; every near-miss note reachable.
+- [ ] Title: Begin / Continue / New game / Grown-ups; the title name is lettered into the art; Audrey 30 percent of the height.
+- [ ] Every chapter has its own scene and light; four look-and-improve rounds in the commit log.
+- [ ] Every control has an icon and a word, 64 px or more, with room around its label at all five viewports; the longest line fits every holder (the play script asserts it).
+- [ ] No red, no buzzer, no count, no timer under pressure, no lock, no streak, no auto-advance; the pause appears once.
+- [ ] Reload mid-puzzle restores; storage that throws does not stop play; both gate payloads survive.
+- [ ] `public/favicon.svg`, icons, manifest, theme-color, index.html background and description, `meta.js` tile, README updated; no use of Fredoka left; every `REQUIRED` path exists in `dist`.
+- [ ] `docs/DESIGN.md` left in place; the verifier and `topo-check` run in tests.
+
+### 9.9 Grown-ups note (final copy; long-press the title or the small Grown-ups ticket)
+
+**What this teaches.** Reading maps and a globe: the shapes of continents, seas, states and countries; compass words and why north is not always up; neighbours; the hot belt, the polar circles and why the seasons flip south of the equator; languages and a first word in nine of them; why the shortest way round a ball is curved; and why storks go round the sea. It also practises listening and respect: copying how someone says hello, asking before assuming, and mending a mistake.
+**A question to talk about.** "Stella flies round the sea instead of over it. What would you do if you could not fly over the water?"
+**One thing to do away from the screen.** Find north with a compass, or with the sun at noon, and draw a map of one room with a compass rose on it. Then give it to someone and ask them to find the treasure using only compass words.
+**Credits.** Map shapes: Natural Earth and the U.S. Census Bureau (both public domain). Fonts: League Gothic and Andika (SIL Open Font Licence). The voices are made by a computer (Supertonic 3) (use `VOICE_CREDIT`). Facts were checked against standard references; if you find one that is wrong, tell us.
+**Your old album.** If this device played the first version, the places it learned are kept as shapes in the Poster Press and pins on the globe.
