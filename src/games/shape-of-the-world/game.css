@@ -1,3 +1,70 @@
-.stage { position: absolute; inset: 0; background: #274ba0; color: #fff8e6; font-family: 'League Gothic', sans-serif; display: grid; place-items: center; }
-.stage h1 { font-size: 96px; letter-spacing: 0.05em; text-transform: uppercase; margin: 0; }
-.stage .home { position: absolute; top: 12px; left: 12px; width: 72px; height: 72px; border-radius: 50%; background: #14264a; color: #fff8e6; }
+/* Shape of the World: golden-age travel poster. Flat inks, no blur, no soft shadows. */
+.stage {
+  --navy: #14264a; --ultra: #274ba0; --cerulean: #5bb4dc; --teal: #1d8f94; --turq: #14a3a8; --verm: #e5472b; --coral: #f2705c;
+  --gold: #f4b731; --sun: #ffd23f; --olive: #9aae35; --paper: #f6eacb; --paper-shade: #e7d3a6; --paper-white: #fff8e6;
+  --u: calc(min(100vw / 1024, 100dvh / 768));
+  --tk: max(64px, calc(var(--u) * 72));
+  --fs-line: max(18px, calc(var(--u) * 26));
+  position: absolute; inset: 0; overflow: hidden; background: var(--navy); color: var(--navy);
+  font-family: Andika, 'Trebuchet MS', sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.stage[data-orient='portrait'] { --u: calc(min(100vw / 768, 100dvh / 1024)); }
+.stage > * { position: absolute; }
+.scene, .grain, .veil { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: block; }
+.scene { z-index: 0; }
+.clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.clouds canvas { position: absolute; will-change: transform; }
+.veil { z-index: 2; background-image: radial-gradient(circle, rgba(20, 38, 74, 0.55) 1.2px, transparent 1.7px); background-size: 6px 6px; opacity: 0.22; }
+.grain { z-index: 90; mix-blend-mode: multiply; opacity: 0.55; background-size: 256px 256px; }
+.screen { position: absolute; inset: 0; z-index: 10; }
+.chrome { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.chrome > * { pointer-events: auto; }
+.overlay { position: absolute; inset: 0; z-index: 70; }
+
+/* ---- tickets */
+.ticket, .tool { position: relative; display: inline-block; color: var(--paper-white); font-family: 'League Gothic', 'Arial Narrow', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+.ticket { height: var(--tk); min-width: var(--tk); }
+.ticket.main { height: max(84px, calc(var(--u) * 84)); }
+.ticket .sh, .tool .sh, .ticket .face, .tool .face {
+  position: absolute; inset: 0; display: flex; align-items: center;
+  -webkit-mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+}
+.ticket .sh, .tool .sh { background: var(--navy); transform: translate(4px, 6px); }
+.ticket.navy .face, .tool.navy .face { background: var(--navy); }
+.ticket.navy .sh, .tool.navy .sh { background: #0b1736; }
+.ticket.vermilion .face, .tool.vermilion .face { background: var(--verm); }
+.ticket.teal .face, .tool.teal .face { background: var(--teal); }
+.ticket.gold .face { background: var(--gold); color: var(--navy); }
+.ticket .face { position: relative; inset: auto; height: 100%; padding: 0 22px 0 0; gap: 0; transition: transform 70ms; }
+.ticket:active .face, .tool:active .face { transform: translate(3px, 4px); }
+.ticket:active .sh, .tool:active .sh { transform: translate(1px, 2px); }
+.ticket .sh { inset: 0; }
+.ticket .stub { flex: none; width: calc(var(--tk) * 0.78); height: 100%; display: grid; place-items: center; border-right: 4px dashed rgba(255, 248, 230, 0.6); margin-right: 14px; }
+.ticket.gold .stub { border-right-color: rgba(20, 38, 74, 0.5); }
+.ticket .word { font-size: max(22px, calc(var(--u) * 34)); line-height: 1; white-space: nowrap; padding-top: 2px; }
+.ticket .ic, .tool .ic { display: block; width: calc(var(--tk) * 0.46); height: calc(var(--tk) * 0.46); }
+.ticket.compact .word { display: none; }
+.ticket.compact .face { padding-right: 0; }
+.ticket.compact .stub { border-right: 0; margin-right: 0; width: 100%; }
+.tool { width: max(96px, calc(var(--u) * 112)); height: max(96px, calc(var(--u) * 112)); }
+.tool .face { flex-direction: column; justify-content: center; gap: 4px; padding-top: 4px; }
+.tool .cap { font-family: Andika, sans-serif; font-weight: 700; font-size: max(16px, calc(var(--u) * 17)); text-transform: none; letter-spacing: 0; line-height: 1.05; text-align: center; }
+.home-badge { position: absolute; width: max(72px, calc(var(--u) * 76)); height: max(72px, calc(var(--u) * 76)); border-radius: 50%; background: var(--navy); color: var(--paper-white); border: 4px solid var(--gold); display: grid; place-items: center; box-shadow: 4px 6px 0 var(--navy); }
+.home-badge:active { transform: translate(3px, 4px); box-shadow: 1px 2px 0 var(--navy); }
+
+/* ---- poster frame, paper tags, letters */
+.frame { position: absolute; background: var(--paper); padding: calc(var(--u) * 14); box-shadow: 6px 8px 0 rgba(20, 38, 74, 0.32); }
+.frame::before { content: ''; position: absolute; inset: calc(var(--u) * 6); border: 3px solid var(--navy); pointer-events: none; z-index: 3; }
+.frame > .inner { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--paper-shade); }
+.frame .corner { position: absolute; width: 14px; height: 14px; background: var(--gold); transform: rotate(45deg); z-index: 4; }
+.frame .corner.tl { left: -3px; top: -3px; } .frame .corner.tr { right: -3px; top: -3px; } .frame .corner.bl { left: -3px; bottom: -3px; } .frame .corner.br { right: -3px; bottom: -3px; }
+.tag { background: var(--paper); border: 3px solid var(--navy); padding: 10px 16px; font-weight: 700; font-size: var(--fs-line); line-height: 1.22; box-shadow: 4px 5px 0 rgba(20, 38, 74, 0.35); }
+.hdr { position: absolute; left: 0; right: 0; top: 0; height: max(84px, calc(var(--u) * 84)); z-index: 62; pointer-events: none; }
+.hdr > * { pointer-events: auto; }
+.ribbon { position: absolute; background: var(--navy); color: var(--paper-white); font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; text-align: center; white-space: nowrap; clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%, 16px 50%); padding: 4px 34px 0; }
+.ribbon span { display: block; text-shadow: 2px 3px 0 var(--verm); }
+.fig { position: absolute; display: block; pointer-events: none; overflow: visible; }
+.ledge { position: absolute; background: var(--navy); border-top: 5px solid var(--paper); z-index: 4; }
+[data-orient='portrait'] .ledge { border-top-width: 4px; }

@@ -1,0 +1,74 @@
+/**
+ * Where everything sits, computed from the stage size (design 3.2). Rects are CSS px, relative to the
+ * stage. Landscape is designed at 1024 x 768, portrait at 768 x 1024; `u` is px per design unit and the
+ * extra room of other shapes goes to the board, never to empty margins.
+ */
+export function computeLayout(W, H) {
+  const portrait = H > W * 1.05;
+  const u = portrait ? Math.min(W / 768, H / 1024) : Math.min(W / 1024, H / 768);
+  const Wd = W / u;
+  const Hd = H / u;
+  const narrow = W < 520;
+  const px = (r) => ({ x: r.x * u, y: r.y * u, w: r.w * u, h: r.h * u });
+  const tk = Math.max(64, 72 * u);
+  const m = 24;
+  const hdrH = Math.max(84, 84 * u) / u;
+  let d;
+  if (!portrait) {
+    const rc = Math.min(330, Wd * 0.31);
+    const boardW = Wd - m * 2 - rc - 18;
+    const boardY = Math.max(hdrH + 56, Hd * 0.197);
+    const boardH = Hd * 0.56;
+    const trayY = boardY + boardH + 12;
+    const ground = Hd - 16;
+    d = {
+      board: { x: m, y: boardY, w: boardW, h: boardH },
+      tray: { x: m, y: trayY, w: boardW, h: Hd - trayY - 14 },
+      letter: { x: Wd - m - rc, y: hdrH + 6, w: rc, h: Math.max(250, Hd * 0.30 + (Hd - 768) * 0.4) + 110 },
+      audrey: { cx: Wd - m - rc + rc * 0.24, h: Math.min(Hd * 0.32, 270), ground },
+      stella: { cx: Wd - m - rc * 0.28, h: Math.min(Hd * 0.35, 300), ground },
+      ledge: { x: Wd - m - rc - 6, y: ground, w: rc + m + 6, h: Hd - ground },
+    };
+    d.letter.h = d.audrey.ground - Math.max(d.audrey.h, d.stella.h) - d.letter.y - 12;
+  } else {
+    const boardW = Wd - 48;
+    const boardY = hdrH + (narrow ? 8 : 40);
+    const boardH = Hd * 0.40 + (narrow ? 60 : 0);
+    const panelY = boardY + boardH + 10;
+    const bandH = Math.min(250, Hd * 0.24);
+    const ground = Hd - 14;
+    const panelH = Math.max(150, ground - bandH - panelY - 10);
+    d = {
+      board: { x: 24, y: boardY, w: boardW, h: boardH },
+      letter: { x: 24, y: panelY, w: boardW, h: panelH },
+      tray: { x: 24 + Math.min(130, Wd * 0.17), y: ground - bandH + 4, w: boardW - Math.min(130, Wd * 0.17) * 2, h: bandH - 4 },
+      audrey: { cx: 24 + 54, h: Math.min(bandH, 250), ground },
+      stella: { cx: Wd - 24 - 62, h: Math.min(bandH + 20, 270), ground },
+      ledge: { x: 0, y: ground, w: Wd, h: Hd - ground },
+    };
+  }
+  const rects = {};
+  for (const k of ['board', 'tray', 'letter', 'ledge']) rects[k] = px(d[k]);
+  return {
+    W, H, u, Wd, Hd, portrait, narrow, tk, ...rects,
+    audrey: { cx: d.audrey.cx * u, h: d.audrey.h * u, ground: d.audrey.ground * u },
+    stella: { cx: d.stella.cx * u, h: d.stella.h * u, ground: d.stella.ground * u },
+    hdr: { h: hdrH * u },
+  };
+}
+
+export const place = (el, r) => {
+  el.style.left = `${r.x}px`;
+  el.style.top = `${r.y}px`;
+  el.style.width = `${r.w}px`;
+  el.style.height = `${r.h}px`;
+};
+
+/** Position a figure SVG by the centre of its feet and its height. aspect = width / height of its viewBox. */
+export function stand(el, cx, ground, h, aspect, footFrac = 0.97) {
+  const w = h * aspect;
+  el.style.width = `${w}px`;
+  el.style.height = `${h}px`;
+  el.style.left = `${cx - w / 2}px`;
+  el.style.top = `${ground - h * footFrac}px`;
+}

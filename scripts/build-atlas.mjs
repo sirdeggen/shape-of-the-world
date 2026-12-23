@@ -22,7 +22,7 @@ import {
   geoPath,
 } from 'd3-geo';
 import { feature, merge } from 'topojson-client';
-import { PLACES } from '../src/games/shape-of-the-world/places.js';
+import { PLACES } from '../src/games/shape-of-the-world/content/places.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = resolve(root, 'src/games/shape-of-the-world/data/atlas.json');
@@ -437,12 +437,17 @@ for (const place of PLACES) {
   }
 }
 
+function fitOf(projection) {
+  const [tx, ty] = projection.translate();
+  return { k: projection.scale(), tx, ty };
+}
+
 const atlas = {
   credit:
     'State shapes: U.S. Census Bureau via us-atlas. Country shapes: Natural Earth via world-atlas. Both public domain.',
   us: { vb: [0, 0, 960, 600], insets, shapes: usShapes },
-  world: { vb: [0, 0, 960, 500], shapes: worldShapes },
-  continents: { vb: [0, 0, 960, 500], shapes: continentShapes },
+  world: { vb: [0, 0, 960, 500], fit: fitOf(worldProjection), shapes: worldShapes },
+  continents: { vb: [0, 0, 960, 500], fit: fitOf(continentProjection), shapes: continentShapes },
 };
 
 writeFileSync(outPath, JSON.stringify(atlas));
@@ -461,3 +466,40 @@ for (const place of PLACES) {
     `${place.id.padEnd(10)} ${place.geo.padEnd(10)} ${box.map((n) => String(n).padStart(7)).join(' ')}${trimmed}`,
   );
 }
+
+// ---- globe.json: Natural Earth 110m land as [lon, lat] rings, simplified (Douglas-Peucker, 0.4 degree), one decimal.
+function douglasPeucker(points, tol) {
+  if (points.length < 3) return points;
+  const [ax, ay] = points[0];
+  const [bx, by] = points[points.length - 1];
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len = Math.hypot(dx, dy) || 1e-9;
+  let max = 0;
+  let at = 0;
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const d = Math.abs(dy * points[i][0] - dx * points[i][1] + bx * ay - by * ax) / len;
+    if (d > max) { max = d; at = i; }
+  }
+  if (max <= tol) return [points[0], points[points.length - 1]];
+  return [...douglasPeucker(points.slice(0, at + 1), tol).slice(0, -1), ...douglasPeucker(points.slice(at), tol)];
+}
+/** A closed ring: split at the point farthest from the start so Douglas-Peucker has a real baseline. */
+function simplifyLonLatRing(ring, tol) {
+  let k = 1;
+  let far = 0;
+  for (let i = 1; i < ring.length - 1; i += 1) {
+    const d = Math.hypot(ring[i][0] - ring[0][0], ring[i][1] - ring[0][1]);
+    if (d > far) { far = d; k = i; }
+  }
+  return [...douglasPeucker(ring.slice(0, k + 1), tol).slice(0, -1), ...douglasPeucker(ring.slice(k), tol)];
+}
+const landTopo = JSON.parse(readFileSync(resolve(root, 'node_modules/world-atlas/land-110m.json'), 'utf8'));
+const landFeature = feature(landTopo, landTopo.objects.land);
+const rings = [];
+for (const poly of landFeature.type === 'FeatureCollection' ? landFeature.features.flatMap((f) => f.geometry.coordinates) : landFeature.geometry.type === 'MultiPolygon' ? landFeature.geometry.coordinates : [landFeature.geometry.coordinates]) {
+  const ring = simplifyLonLatRing(poly[0], 0.4).map(([lo, la]) => [Math.round(lo * 10) / 10, Math.round(la * 10) / 10]);
+  if (ring.length >= 4) rings.push(ring);
+}
+writeFileSync(resolve(root, 'src/games/shape-of-the-world/data/globe.json'), JSON.stringify({ land: rings }));
+console.log(`wrote globe.json ${rings.length} rings`);
