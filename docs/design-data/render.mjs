@@ -16,6 +16,25 @@ const grid = (p, at) => {
   const rose = { up: 'North is up.', left: 'North is on the LEFT (east is up).', down: 'North is down.', right: 'North is right.' }[p.grid.north];
   return `\`\`\`\n${rows.join('\n')}\n\`\`\`\n${rose}`;
 };
+out('| Puzzle | Title | Kind | Difficulty | The one new idea | Valid answers |');
+out('|---|---|---|---|---|---|');
+for (const p of PUZZLES) {
+  let ans = '1 layout';
+  if (p.kind === 'inlay') ans = '1 (shape fits)';
+  if (p.kind === 'bearing') ans = `${solutions(p).length} layouts`;
+  if (p.kind === 'clue' && !p.assign) ans = `${p.expect.length} door${p.expect.length > 1 ? 's' : ''}: ${p.expect.join(', ')}`;
+  if (p.assign) ans = '1 assignment';
+  if (p.kind === 'string') ans = 'one taut string (two ways round)';
+  if (p.kind === 'route') {
+    const adj = {}; const add = (a, b) => { (adj[a] ||= new Set()).add(b); (adj[b] ||= new Set()).add(a); };
+    for (const [a, b] of [...p.land, ...p.narrow]) add(a, b);
+    const count = (goal) => { let n = 0; (function go(x, seen) { if (x === goal) { n += 1; return; } for (const m of adj[x] || []) if (!seen.has(m)) { seen.add(m); go(m, seen); seen.delete(m); } })(p.start, new Set([p.start])); return n; };
+    ans = p.goals.map((g) => `${count(g.node)} land routes to ${g.kid}`).join(', ');
+  }
+  if (p.kind === 'tour') ans = '3 different loops fit the bag';
+  out(`| ${p.id} | ${p.title} | ${p.kind} | ${p.d} | ${p.idea} | ${ans} |`);
+}
+out();
 for (const ch of CHAPTERS) {
   out(`### Chapter ${ch.id}: ${ch.name}`);
   out();
