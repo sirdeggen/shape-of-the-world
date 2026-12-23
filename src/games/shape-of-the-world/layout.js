@@ -44,7 +44,7 @@ export function computeLayout(W, H, mode = '') {
     const panelH = Math.max(150, ground - bandH - panelY - 10);
     if (narrow) {
       // a phone: the tray runs the full width; the two figures stand small at its ends
-      const trayH = (mode === 'rows' ? 120 : 196) / u;
+      const trayH = (mode === 'rows' ? 120 : mode === 'tall' ? 252 : 196) / u;
       const g2 = Hd - 6 / u;
       const bY = hdrH + 8 + capH + 4 / u;
       // the globe puzzles give the round world more of the board: the letter is folded away once she starts, so it can sit lower
@@ -61,9 +61,10 @@ export function computeLayout(W, H, mode = '') {
     } else d = {
       board: { x: 24, y: boardY, w: boardW, h: boardH },
       letter: { x: 24, y: panelY, w: boardW, h: panelH },
-      tray: { x: 24 + Math.min(130, Wd * 0.17), y: ground - bandH + 4, w: boardW - Math.min(130, Wd * 0.17) * 2, h: bandH - 4 },
+      // Audrey keeps a column on the left; Stella a slightly wider one on the right, so her wing never lies over the tray's last control
+      tray: { x: 24 + Math.min(130, Wd * 0.17), y: ground - bandH + 4, w: boardW - Math.min(130, Wd * 0.17) - Math.min(140, Wd * 0.18), h: bandH - 4 },
       audrey: { cx: 24 + 54, h: Math.min(bandH, 250), ground },
-      stella: { cx: Wd - 24 - 62, h: Math.min(bandH + 20, 270), ground },
+      stella: { cx: Wd - 54, h: Math.min(bandH + 20, 210), ground },
       ledge: { x: 0, y: ground, w: Wd, h: Hd - ground },
     };
   }

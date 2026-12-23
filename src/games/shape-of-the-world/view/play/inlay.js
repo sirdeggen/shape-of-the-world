@@ -205,6 +205,8 @@ export function createInlay(ctx, play, saved) {
     }
   }
 
+  /** Shrinks the loose pieces step by step until every one lies inside the tray (a phone, or a tall piece such as South America, would push a row out of the screen). */
+  let trayFit = 1;
   function trayPiece(id) {
     const s = shapeOf(id);
     const [bx, by, bw, bh] = s.b;
@@ -216,7 +218,7 @@ export function createInlay(ctx, play, saved) {
     const Lr = ctx.layout;
     const n = Math.max(1, (phase2 ? 5 : order.filter((x) => !state.seated.includes(x)).length) + 0);
     const fitPx = Math.sqrt(((Lr.tray.w - 110) * (Lr.tray.h - 20)) / (Math.max(3, order.length - state.seated.filter((x) => order.includes(x)).length) * 2.5));
-    const px = Math.max(60, Math.min(140, fitPx * (Lr.narrow ? 0.72 : 1), Math.max(96, Math.max(bw, bh) * 0.36)));
+    const px = Math.max(60, Math.min(140, fitPx * (Lr.narrow ? 0.72 : 1), Math.max(96, Math.max(bw, bh) * 0.36))) * trayFit;
     const pad = 6;
     // a thin piece (Antarctica) is scaled up until its short side can be seen and pressed, within a cap on the long side
     const kBase = Math.max(bw, bh) / px;
@@ -248,6 +250,24 @@ export function createInlay(ctx, play, saved) {
   }
 
   function buildTray() {
+    fillTray();
+    fitTray();
+  }
+
+  function fitTray() {
+    for (let i = 0; i < 6 && !phase2; i += 1) {
+      const r = play.rail.getBoundingClientRect();
+      const rects = [...play.rail.querySelectorAll('.tp')].map((e) => e.getBoundingClientRect());
+      if (!r.height || !rects.length) return;
+      const top = Math.min(...rects.map((q) => q.top));
+      const bottom = Math.max(...rects.map((q) => q.bottom));
+      if ((top >= r.top - 1 && bottom <= r.bottom + 1) || trayFit <= 0.55) return;
+      trayFit *= 0.9;
+      fillTray();
+    }
+  }
+
+  function fillTray() {
     parked.forEach((pk) => pk.remove());
     parked.clear();
     play.rail.innerHTML = '';
@@ -433,7 +453,7 @@ export function createInlay(ctx, play, saved) {
 
   return {
     serialise: () => ({ seated: [...state.seated], oceans: [...state.oceans], pangaea: state.pangaea }),
-    relayout() { if (atlas) { const keep = [...state.seated]; build(); void keep; if (solved()) { buildTray(); if (p.pangaea) addEpilogue(); } } },
+    relayout() { if (atlas) { const keep = [...state.seated]; build(); void keep; if (solved()) { buildTray(); if (p.pangaea) addEpilogue(); } else fitTray(); } },
     atlasReady() {},
     hint(level) {
       if (!atlas) return null;
