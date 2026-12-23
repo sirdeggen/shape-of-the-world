@@ -54,6 +54,47 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     });
     assert(!r.length, `clipped at ${where}: ${r.join('; ')}`);
   };
+  /** The Poster Press (free play): Audrey never stands on a control, every row of the panel is whole, no label is cut, no two controls touch. */
+  const pressCheck = async (tab) => {
+    const bad = await page.evaluate(() => {
+      const out = [];
+      const view = document.querySelector('.press-view');
+      if (!view) return ['the press is not on show'];
+      const vis = (e) => { const q = e.getBoundingClientRect(); return q.width > 2 && q.height > 2 && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); };
+      const name = (e) => (e.getAttribute('aria-label') || e.textContent || e.className).toString().trim().replace(/\s+/g, ' ').slice(0, 22);
+      const hit = (a, b, m = 3) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > m && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > m;
+      const ctrls = [...view.querySelectorAll('button')].filter(vis);
+      // Audrey's outline (the box of what is drawn, not of her picture)
+      const fig = view.querySelector('.aud');
+      let a = fig.getBoundingClientRect();
+      try {
+        const svg = fig.querySelector('svg'); const bb = svg.getBBox(); const vb = svg.viewBox.baseVal; const sx = a.width / vb.width; const sy = a.height / vb.height;
+        a = { left: a.left + (bb.x - vb.x) * sx, top: a.top + (bb.y - vb.y) * sy, right: a.left + (bb.x + bb.width - vb.x) * sx, bottom: a.top + (bb.y + bb.height - vb.y) * sy };
+      } catch { /* the box of the picture is stricter anyway */ }
+      for (const c of ctrls) if (hit(a, c.getBoundingClientRect(), 4)) out.push(`Audrey stands on [${name(c)}]`);
+      // the panel's rows are whole
+      const pn = view.querySelector('.ppanel').getBoundingClientRect();
+      for (const c of view.querySelectorAll('.ppanel .pcell, .ppanel .pword, .ppanel .pink, .ppanel .ppaper, .ppanel .pager .ticket')) {
+        if (!vis(c)) continue;
+        const q = c.getBoundingClientRect();
+        if (q.bottom > pn.bottom - 3 || q.top < pn.top + 3 || q.left < pn.left + 3 || q.right > pn.right - 3) out.push(`[${name(c)}] is cut by the panel`);
+      }
+      // a label never leaves its cell
+      for (const c of view.querySelectorAll('.pcell')) {
+        if (!vis(c)) continue;
+        const q = c.getBoundingClientRect(); const l = c.querySelector('span').getBoundingClientRect();
+        if (c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1 || l.left < q.left || l.right > q.right || l.bottom > q.bottom) out.push(`the label of [${name(c)}] is clipped`);
+      }
+      // no two controls touch, and every control is on the screen
+      for (let i = 0; i < ctrls.length; i += 1) {
+        const q = ctrls[i].getBoundingClientRect();
+        if (q.left < -2 || q.top < -2 || q.right > innerWidth + 2 || q.bottom > innerHeight + 2) out.push(`[${name(ctrls[i])}] is off the screen`);
+        for (let j = i + 1; j < ctrls.length; j += 1) if (!ctrls[i].contains(ctrls[j]) && !ctrls[j].contains(ctrls[i]) && hit(q, ctrls[j].getBoundingClientRect(), 4)) out.push(`[${name(ctrls[i])}] meets [${name(ctrls[j])}]`);
+      }
+      return [...new Set(out)];
+    });
+    assert(!bad.length, `Poster Press, ${tab}: ${bad.join('; ')}`);
+  };
   let solved = 0;
   await shot('title');
   await press(['begin'], 600);
@@ -61,6 +102,12 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   for (let i = 0; i < 4; i += 1) await press(['next'], 480);
   await screen('veranda');
   assert((await T('state')).stickers.includes('STELLA'), 'Stella label missing on arrival at the veranda');
+  // the press, on every tab, before the first letter
+  await press(['press'], 600); await screen('press');
+  await pressCheck('shapes');
+  for (const tab of ['inks', 'stamps', 'words']) { await press(['tabs', tab], 450); await pressCheck(tab); }
+  await shot('press');
+  await press(['back'], 500); await screen('veranda');
   await press(['letters'], 500); await screen('mailbag');
   await press(['chapters', '1'], 500); await screen('chapter');
   await press(['letters', 'p1.1'], 700); await screen('play');

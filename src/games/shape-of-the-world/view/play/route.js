@@ -6,6 +6,7 @@ import { KIDS } from '../../content/puzzles.js';
 import { NOTES, HINT, WORDS } from '../../content/story.js';
 import { portrait } from '../../art/characters.js';
 import { stella } from '../../art/characters.js';
+import { placeLabels, box } from '../../logic/labels.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -146,10 +147,37 @@ export function createRoute(ctx, play, saved) {
       const k = e < 0.5 ? 2 * e * e : 1 - ((-2 * e + 2) ** 2) / 2;
       cam = from.map((v, i) => v + (target[i] - v) * k);
       applyCam();
-      if (e < 1) camAnim = requestAnimationFrame(frameAt);
+      if (e < 1) camAnim = requestAnimationFrame(frameAt); else settlePerchLabels();
     };
     frameAt(t0);
   }
+  /**
+   * The named perches in view each take a free spot for their name (below the perch if it is free, else beside or above it), so on a small
+   * board two close countries (Germany, Czechia, Slovakia) never write over each other, over another perch, or over Stella.
+   */
+  function settlePerchLabels() {
+    if (!svg || !cam) return;
+    const br = play.boardEl.getBoundingClientRect();
+    const rows = [...svg.querySelectorAll('.rperch')].map((g) => {
+      const t = g.querySelector('.plabel');
+      const cr = g.querySelector('circle').getBoundingClientRect();
+      return { g, t, cx: cr.left + cr.width / 2, cy: cr.top + cr.height / 2, r: cr.width / 2 + 1, f: Number(g.dataset.f || 1), on: !g.classList.contains('far') };
+    });
+    for (const o of rows) { if (o.t.dataset.y0 === undefined) o.t.dataset.y0 = o.t.getAttribute('y'); o.t.setAttribute('x', '0'); o.t.setAttribute('y', o.t.dataset.y0); }
+    for (const o of rows) { const q = o.t.getBoundingClientRect(); o.w = o.on ? q.width + 4 : 0; o.h = o.on ? q.height : 0; o.top = q.top - o.cy; }
+    const pin = layer.querySelector('.stella-pin');
+    const keepout = [];
+    if (pin) { const q = pin.getBoundingClientRect(); keepout.push(box(q.left, q.top, q.width, q.height)); }
+    layer.querySelectorAll('.goalpin .gp-face, .goalpin .gp-name').forEach((e) => { const q = e.getBoundingClientRect(); keepout.push(box(q.left - 2, q.top - 2, q.width + 4, q.height + 4)); });
+    const spots = placeLabels(rows.map((o) => ({ px: o.cx, py: o.cy, r: o.r, w: o.w, h: o.h })), { bounds: box(br.left + 2, br.top + 2, br.width - 4, br.height - 4), keepout, rings: 1 });
+    rows.forEach((o, i) => {
+      if (!o.on) return;
+      const sp = spots[i];
+      o.t.setAttribute('x', String((sp.dx + o.w / 2) / o.f));
+      o.t.setAttribute('y', String(Number(o.t.dataset.y0) + (sp.dy - o.top) / o.f));
+    });
+  }
+
   /** Everything that depends on the camera: the viewBox, perch sizes, Stella's pin and the pins for goals out of view. */
   function applyCam() {
     if (!svg || !cam) return;

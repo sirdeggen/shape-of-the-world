@@ -788,3 +788,6 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 
 /* ---- phone, chapter table: three stacked letters only lean a little, so they never ride over each other */
 .narrow .chapter-table[data-ch] .envs .env:nth-child(n) { transform: rotate(calc(var(--rot) * 0.3)); }
+
+/* phone: two names in the tray (llama pen, mill) may break onto two lines, so no two names in a row ever touch */
+.narrow .tray .rail .badge .bn { top: calc(100% - 8px); bottom: auto; white-space: normal; width: max-content; max-width: 64px; text-align: center; line-height: 17px; }

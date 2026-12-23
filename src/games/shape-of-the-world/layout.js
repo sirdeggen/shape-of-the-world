@@ -97,3 +97,68 @@ export function stand(el, cx, ground, h, aspect, footFrac = 0.97) {
   el.style.left = `${cx - w / 2}px`;
   el.style.top = `${ground - h * footFrac}px`;
 }
+
+/**
+ * Where everything sits on the Poster Press (free play), from the stage layout. Rects are CSS px relative to the stage.
+ * Tall screens: the poster with its four item tools beside it, then the tabs, the panel and the action row to the right of
+ * Audrey's own column. Phones: the poster in the middle with Audrey beside it, rows below. Wide screens: the poster at the
+ * left, the tabs, panel and action row at the right, Audrey in front of the poster's foot.
+ */
+export function pressGeometry(L) {
+  const toolH = Math.max(80, 92 * L.u); // the four tabs
+  const itH = L.narrow ? 72 : Math.max(84, 88 * L.u); // the item tools
+  const printH = Math.max(84, 84 * L.u);
+  const gap = 10;
+  const audAspect = 320 / 480;
+  const r = (x, y, w, h) => ({ x, y, w, h });
+  if (L.portrait && !L.narrow) {
+    // Audrey has her own column on the floor at the left; the poster, its four item tools and everything else stay clear of it.
+    const audH = Math.min(270, L.H * 0.25);
+    const col = audH * audAspect + 24;
+    const right = 12;
+    const gutter = itH * 2 + 12;
+    const need = 306; // the panel: two full rows of shapes with the pager, or four rows of words
+    const panelBottom = L.H - 10 - printH - 10;
+    const frameMax = panelBottom - need - gap - toolH - 12 - (L.hdr.h + 6);
+    const ph = Math.max(220, Math.min(frameMax - 28, (L.W - gutter - 64) * 4 / 3, L.H * 0.5));
+    const pw = ph * 3 / 4;
+    const groupW = pw + 28 + 20 + gutter;
+    const fx = (L.W - groupW) / 2;
+    const fy = L.hdr.h + 6;
+    const ty = fy + ph + 28 + 12;
+    const py = ty + toolH + gap;
+    return {
+      frame: r(fx, fy, pw + 28, ph + 28), items: r(fx + pw + 28 + 20, fy + (ph + 28 - (itH * 2 + 12)) / 2, gutter, itH * 2 + 12), side: true,
+      tools: r(col, ty, L.W - col - right, toolH), panel: r(col, py, L.W - col - right, panelBottom - py), panelPadBottom: 0,
+      actions: r(col, panelBottom + 10, L.W - col - right, printH), actionsAlign: 'flex-end', aud: { cx: col / 2 + 2, ground: L.H * 0.99, h: audH, aspect: audAspect },
+    };
+  }
+  if (L.portrait) {
+    // a phone: the poster stays in the middle, Audrey stands to its left, the tools run in rows below
+    const ph = L.H * 0.25;
+    const pw = ph * 3 / 4;
+    const fx = (L.W - pw) / 2 - 14;
+    const fy = L.hdr.h + 6;
+    const ty = fy + ph + 28 + 10;
+    const panelBottom = L.H - 10 - printH - 12;
+    const py = ty + toolH + 10;
+    return {
+      frame: r(fx, fy, pw + 28, ph + 28), tools: r(12, ty, L.W - 24, toolH), panel: r(12, py, L.W - 24, panelBottom - py), panelPadBottom: itH + 14,
+      items: r(22, panelBottom - 10 - itH, L.W - 44, itH), side: false, actions: r(12, panelBottom + 12, L.W - 24, printH), actionsAlign: 'center',
+      aud: { cx: (fx + 8) / 2 + 4, ground: fy + ph + 20, h: Math.min(150, (fx - 8) / audAspect), aspect: audAspect },
+    };
+  }
+  const ph = L.H * 0.7;
+  const pw = ph * 3 / 4;
+  const fx = L.W * 0.14;
+  const fy = L.H * 0.12;
+  const x = fx + pw + 54;
+  const ty = L.H * 0.11;
+  const panelBottom = L.H - 14 - printH - 14;
+  const py = ty + toolH + 14;
+  return {
+    frame: r(fx, fy, pw + 28, ph + 28), tools: r(x, ty, L.W - x - 14, toolH), panel: r(x, py, L.W - x - 14, panelBottom - py), panelPadBottom: itH + 18,
+    items: r(x + 12, panelBottom - 8 - itH, L.W - x - 14 - 24, itH), side: false, actions: r(x, L.H - 14 - printH, L.W - x - 14, printH), actionsAlign: 'flex-start',
+    aud: { cx: L.W * 0.08, ground: L.H * 0.99, h: L.H * 0.34, aspect: audAspect },
+  };
+}

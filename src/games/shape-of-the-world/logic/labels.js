@@ -31,14 +31,14 @@ export function spreadPins(items, { min = 80, bounds = null } = {}) {
  * pins: [{ px, py, r, w, h }] (pin centre, pin radius, name size). Returns [{ dx, dy, clash }]: the name's top-left corner
  * relative to its pin's centre; `clash` is 0 when the spot is entirely free.
  */
-export function placeLabels(pins, { bounds, keepout = [], gap = 4 } = {}) {
+export function placeLabels(pins, { bounds, keepout = [], gap = 4, rings = 2 } = {}) {
   const discs = pins.map((p) => box(p.px - p.r, p.py - p.r, p.r * 2, p.r * 2));
   const placed = [];
   return pins.map((p, n) => {
     const { r, w, h } = p;
     // round the pin: below, above, right, left first, then every 22.5 degrees, then one ring further out
     const spots = [];
-    for (const ring of [0, h + gap]) {
+    for (const ring of rings > 1 ? [0, h + gap] : [0]) {
       for (const deg of [90, 270, 0, 180, 45, 135, 315, 225, 67.5, 112.5, 247.5, 292.5, 22.5, 157.5, 337.5, 202.5]) {
         const t = (deg * Math.PI) / 180;
         const d = r + gap + ring;

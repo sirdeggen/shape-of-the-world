@@ -5,7 +5,7 @@ import { PLACE } from '../content/places.js';
 import { HEADLINES } from '../content/story.js';
 import { PRESS_INKS, STAMPS, MAX_POSTERS } from '../store.js';
 import { CONTINENTS } from '../content/puzzles.js';
-import { stand } from '../layout.js';
+import { stand, pressGeometry } from '../layout.js';
 
 const STARTERS = ['AU', 'BR', 'IT', 'JP', 'GB', 'IN', 'CAN', 'MG', 'MX', 'EG', 'TX', 'FL'];
 const PAGE_SIZE = 8;
@@ -158,81 +158,22 @@ export function mountPress(ctx) {
   };
 
   const relayout = (L) => {
+    const G = pressGeometry(L);
     const px = (n) => `${Math.round(n)}px`;
-    const box = (e, x, y, w, h) => Object.assign(e.style, { left: px(x), top: px(y), width: px(w), height: px(h), right: 'auto', bottom: 'auto' });
-    const f = q('.pframe-big');
-    const tl = q('.ptools'); const pn = q('.ppanel'); const ac = q('.pactions'); const pi = q('.pitems');
-    const toolH = Math.max(80, 92 * L.u); // the four tabs
-    const itH = L.narrow ? 72 : Math.max(84, 88 * L.u); // the item tools and Take back / Posters
-    const printH = Math.max(84, 84 * L.u);
-    const gap = 10;
-    const audAspect = 320 / 480;
-    let ph; let pw; let fx; let fy; let aud;
-    if (L.portrait && !L.narrow) {
-      // Audrey has her own column on the floor at the left; the poster, its four item tools and everything else stay clear of it.
-      const audH = Math.min(270, L.H * 0.25);
-      const col = audH * audAspect + 24;
-      const right = 12;
-      const gutter = itH * 2 + 12; // the item tools sit beside the poster they change
-      const need = 306; // the panel: two full rows of shapes with the pager, or four rows of words
-      const bottom = L.H - 10;
-      const panelBottom = bottom - printH - 10;
-      const frameMax = panelBottom - need - gap - toolH - 12 - (L.hdr.h + 6);
-      ph = Math.max(220, Math.min(frameMax - 28, (L.W - gutter - 64) * 4 / 3, L.H * 0.5));
-      pw = ph * 3 / 4;
-      const groupW = pw + 28 + 20 + gutter;
-      fx = (L.W - groupW) / 2;
-      fy = L.hdr.h + 6;
-      box(f, fx, fy, pw + 28, ph + 28);
-      box(pi, fx + pw + 28 + 20, fy + (ph + 28 - (itH * 2 + 12)) / 2, gutter, itH * 2 + 12);
-      pi.classList.add('side');
-      const ty = fy + ph + 28 + 12;
-      box(tl, col, ty, L.W - col - right, toolH);
-      const py = ty + toolH + gap;
-      box(pn, col, py, L.W - col - right, panelBottom - py);
-      pn.style.paddingBottom = '';
-      box(ac, col, panelBottom + 10, L.W - col - right, printH);
-      ac.style.justifyContent = 'flex-end';
-      aud = { cx: col / 2 + 2, ground: L.H * 0.99, h: audH };
-    } else if (L.portrait) {
-      // a phone: the poster stays in the middle, Audrey stands to its left, the tools run in rows below
-      ph = L.H * 0.25; pw = ph * 3 / 4;
-      fx = (L.W - pw) / 2 - 14; fy = L.hdr.h + 6;
-      box(f, fx, fy, pw + 28, ph + 28);
-      const ty = fy + ph + 28 + 10;
-      box(tl, 12, ty, L.W - 24, toolH);
-      const panelBottom = L.H - 10 - printH - 12;
-      const py = ty + toolH + 10;
-      box(pn, 12, py, L.W - 24, panelBottom - py);
-      pn.style.paddingBottom = px(itH + 14);
-      box(pi, 12 + 10, panelBottom - 10 - itH, L.W - 24 - 20, itH);
-      pi.classList.remove('side');
-      box(ac, 12, panelBottom + 12, L.W - 24, printH);
-      ac.style.justifyContent = 'center';
-      const audH = Math.min(150, (fx - 8) / audAspect);
-      aud = { cx: (fx + 8) / 2 + 4, ground: fy + ph + 20, h: audH };
-    } else {
-      ph = L.H * 0.7; pw = ph * 3 / 4;
-      fx = L.W * 0.14; fy = L.H * 0.12;
-      box(f, fx, fy, pw + 28, ph + 28);
-      const x = fx + pw + 54;
-      const ty = L.H * 0.11;
-      box(tl, x, ty, L.W - x - 14, toolH);
-      const panelBottom = L.H - 14 - printH - 14;
-      const py = ty + toolH + 14;
-      box(pn, x, py, L.W - x - 14, panelBottom - py);
-      pn.style.paddingBottom = px(itH + 18);
-      box(pi, x + 12, panelBottom - 8 - itH, L.W - x - 14 - 24, itH);
-      pi.classList.remove('side');
-      box(ac, x, L.H - 14 - printH, L.W - x - 14, printH);
-      ac.style.justifyContent = 'flex-start';
-      aud = { cx: L.W * 0.08, ground: L.H * 0.99, h: L.H * 0.34 };
-    }
-    stand(q('.aud'), aud.cx, aud.ground, aud.h, audAspect);
+    const box = (e, r) => Object.assign(e.style, { left: px(r.x), top: px(r.y), width: px(r.w), height: px(r.h), right: 'auto', bottom: 'auto' });
+    box(q('.pframe-big'), G.frame);
+    box(q('.ptools'), G.tools);
+    box(q('.ppanel'), G.panel);
+    q('.ppanel').style.paddingBottom = G.panelPadBottom ? px(G.panelPadBottom) : '';
+    box(q('.pitems'), G.items);
+    q('.pitems').classList.toggle('side', G.side);
+    box(q('.pactions'), G.actions);
+    q('.pactions').style.justifyContent = G.actionsAlign;
+    stand(q('.aud'), G.aud.cx, G.aud.ground, G.aud.h, G.aud.aspect);
     Object.assign(q('.trunk-top').style, { left: `${Math.max(72, 76 * L.u) + 28}px`, top: '12px' });
   };
   relayout(ctx.layout);
   toolbar();
   render();
-  return { el, relayout, atlasReady: () => render(), test: { state: () => ({ phase: 'press', posters: d.posters.length }), rects: () => ({ back: ctx.rect(q('[data-id=back]')), print: ctx.rect(q('[data-id=print]')) }) } };
+  return { el, relayout, atlasReady: () => render(), test: { state: () => ({ phase: 'press', posters: d.posters.length }), rects: () => ({ back: ctx.rect(q('[data-id=back]')), print: ctx.rect(q('[data-id=print]')), tabs: Object.fromEntries(['shape', 'inks', 'stamps', 'words'].map((t) => [t, ctx.rect(q(`[data-id="tool.${t}"]`))])) }) } };
 }
