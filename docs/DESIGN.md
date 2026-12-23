@@ -666,3 +666,224 @@ projection ok (Nairobi 577.7,289.4)
 18 children answer; 6 friends from cast.js write
 VERIFY OK
 ```
+
+## 5. What she builds, and free play
+
+### 5.1 The veranda (home of everything she keeps)
+
+The post office veranda is where she returns. It is one illustration in the hub inks (6.8, scene S3) with four things she can touch, all at least 120 px, each with a word under it:
+- the **desk** with a stack of letters and Stella's perch: **Letters** (opens the mailbag, 5.6);
+- the **trunk**, open at the end of the bench: **Trunk** (5.2);
+- the **globe** on its brass stand: **Globe** (5.3);
+- the small cast-iron **press** in the corner: **Press** (5.5).
+The wall shows her six latest posters in frames. The window shows the harbour at the time of day of the chapter she last played (dawn, late morning, afternoon, noon, dusk, night; before chapter 1, golden hour). Nothing here moves or counts; it only grows: a label on the trunk, a line on the globe, a poster on the wall.
+
+### 5.2 The trunk (the suitcase of poster stickers)
+
+A travelling trunk covered in **luggage labels**, one for every door she has found, in the order found. This is also her new address book, which is how the story ends.
+- Capacity 40: 20 on the front panel (5 x 4), 15 inside the lid (5 x 3), 5 on the ends. The labels in the data (7 continents, 5 oceans, about 22 places, Stella's own) fit with room to spare. A label is added by an animation of 1.2 s in which it is printed on the press and flies to its spot.
+- **Label design:** six shapes chosen by a hash of the place id (round, shield, diamond, rectangle, oval, hexagon), 84 to 104 px, two inks from the chapter's set plus paper, an emblem (6.7), the name in League Gothic caps along the bottom, and the word that says what it is in 16 px Andika ("country", "state", "ocean", "continent"). Each is slightly rotated (-9 to +9 degrees by hash), and printed with the same misregistration as the posters. Positions come from a seeded jittered grid so they never overlap by more than a third.
+- **Tap a label:** it lifts into a large card showing the label, its postcard (the two reply lines she has heard; the second is shown dimmed with "Ask?" if she never asked it) and two tickets: **Visit again** (goes to that letter in its chapter) and **Back**.
+- Free play shapes and the globe's pins use the same list: the trunk is the single source of "doors found".
+
+### 5.3 The globe (her routes)
+
+A turning globe on its stand (the same canvas globe as chapter 6, 6.4). Every delivery adds a great-circle arc: the first from the post office (an unnamed harbour at [lon -28, lat 38.5], mid-Atlantic) to the first door, then door to door in the order she found them; arcs are lifted in the middle like flight paths and drawn as gold dashes with a navy shadow dash. Pins are the children's portrait stamps; old "met" places (from an old save) are tiny paper pins. She spins it with a finger; it also turns by itself, slowly, and stops while touched. Tap a pin: a card shows the label and her postcard; tap an arc: a card shows the two names it joins. No distance is shown on the globe room, and nothing is ever scored. If she has found no doors, the globe still turns, with Stella's chimney as the only pin.
+
+### 5.4 Visiting again
+
+Every finished letter can be opened again from its chapter table (a stamped envelope). Replays run the puzzle fresh and award nothing new, except "another door" labels for doors not yet found. Nothing can be lost or made worse by a replay.
+
+### 5.5 Free play: the Poster Press (open from the first minute)
+
+She prints her own travel posters. This is the open-ended maker mode.
+- **Start:** a poster (3:4 paper, a stock of three papers: cream, pale sky, pale rose) already printed with a sky, a sea band, a sun and one shape, so the paper is never empty. The shape is her most recently met place, or a continent.
+- **Tools** (a tool rail, each at least 72 px with a word): **Shape** (a grid of every shape she has met: the seven continents, 12 starter places (Australia, Brazil, Italy, Japan, United Kingdom, India, Canada, Madagascar, Mexico, Egypt, Texas, Florida) and every place in `met` and on the trunk; 12 per page, arrows to page), **Inks** (six sets, the six chapter inks), **Stamps** (sun, moon, star, cloud, wave, ship, stork, plane, mountain, palm, pine, lighthouse), **Words** (eight headlines: VISIT {NAME}, FLY TO {NAME}, {NAME}!, SEE {NAME} BY AIR, GREETINGS FROM {NAME}, {NAME} AWAITS, THE SHAPE OF {NAME}, THIS WAY TO {NAME}), **Take back**, **Print** (84 px).
+- **Moving things:** drag any item; pinch or two-finger twist to resize and rotate; or tap an item to show two 64 px rings (grow/turn) and a bin ticket. A tapped item is "in hand" (dashed gold ring). Items have a z-order: tapping an item that is behind brings it to the front.
+- **Print:** the press roller crosses the paper in 900 ms laying the plates one after another (the misregistration settles), the poster slides out into the **My posters** drawer. Printing never costs or ends anything; she may print again from the same poster.
+- **Keeping:** up to 24 posters (4 x 3 per page, 2 pages). At 24 the next print asks with a picture which poster to put away (Stella holds two posters side by side; tap the one to replace). The six newest hang on the veranda wall.
+- **Poster data** (about 400 bytes each): `{ id, at, paper: 0|1|2, ink: 'dawn'|'andes'|'prairie'|'noon'|'dusk'|'night', place: 'OK', head: 0..7, items: [{ k: 'sun'|'shape'|..., x: 0..1, y: 0..1, s: 0.3..3, r: -180..180 }] }`; `shape` is always item 0 and cannot be deleted (she can swap it).
+
+### 5.6 The mailbag (choosing a chapter)
+
+Six small travel posters on a rail, in the chapter inks, each with the chapter name in League Gothic, one emblem, and three envelopes underneath (stamped when done, plain when not). No lock, no fog, no number. Stella perches on the poster of the first chapter with an unfinished letter (never hidden, never pulsing). Tapping a poster opens the chapter table: the chapter scene (6.8) with its three envelopes laid on a table; finished ones are stamped and open again to replay. The chapter title in League Gothic sits on a ribbon inside the scene.
+
+## 6. Art spec
+
+### 6.1 The look in six rules
+
+1. **Golden-age travel poster screen print.** Flat colour plates laid one over another with a little misregistration, bold light and shadow, big simple shapes, a few inks, and a strong headline. Paper shows through only in highlights (clouds, a stork's white, a lit wall), never as a big field.
+2. **Limited inks.** Each scene uses four or five inks plus paper. Overlaps are real overprints (multiply): gold over teal is leaf green, coral over ultramarine is plum, gold over vermilion is orange. Gradients are not smooth: they are halftone dots, as on a poster.
+3. **One light, flat shadows.** Every scene has one sun or moon with a direction. Objects have a lit plane and a shadow plane in flat colour, and a cast shadow as a flat skewed copy. No blur, no soft drop-shadow anywhere (the single exception is the globe's glow at night, built from halftone rings).
+4. **No outlines on big shapes.** The key (navy) plate carries details, creases, windows, eyes and shadow shapes; big areas have no keyline.
+5. **The screen is a poster.** Every full screen is composed with a foreground, middle ground, background, a light source and atmosphere, and a headline or a cartouche that belongs to the art. No card floats on a plain background; every button, frame, letter and tag is made of the same inks and paper.
+6. **Everything code-drawn:** SVG strings and canvas 2D, no images, no external requests.
+
+### 6.2 Palette (hex)
+
+Global tokens (UI and shared):
+
+| Name | Hex | Use |
+|---|---|---|
+| navy (key ink) | `#14264A` | type, details, shadow planes, plinths |
+| ultramarine | `#274BA0` | sea, title sky, buttons |
+| cerulean | `#5BB4DC` | light water, goggle lenses, sky tint |
+| teal | `#1D8F94` | tags, hills, buttons |
+| turquoise | `#14A3A8` | noon sea |
+| vermilion | `#E5472B` | seals, bill and legs, primary ticket |
+| coral | `#F2705C` | dawn, cheeks, warm tints |
+| magenta | `#D13F7A` | dusk |
+| gold | `#F4B731` | suns, brass, ticks, rings |
+| sun yellow | `#FFD23F` | noon sun, stars |
+| olive | `#9AAE35` | terraces, grass |
+| leaf | `#2F8F6B` | leaves |
+| plum | `#3E1F4E` | dusk shadows, mixes |
+| violet | `#7A4FD0` | night, aurora edge |
+| paper lit | `#F6EACB` | paper |
+| paper shade | `#E7D3A6` | paper shadow plane |
+| paper white | `#FFF8E6` | highlights, stork white, snow |
+| Audrey skin (`CAST` SKIN) | `#F2D0B1` | Audrey, her family and friends |
+| Audrey hair (`CAST`) | `#E2BD5F` / shade `#C79A3A` | golden blonde |
+| skin ramp 1..6 | `#F6D9BC` `#EFC7A0` `#D9A678` `#BA8052` `#8E5A38` `#5E3B26` | the children, with shade planes at 85 percent multiply of navy |
+
+Chapter ink sets (plates; every scene, poster, label and button in the chapter uses these):
+
+| Set | Chapter | Plates (in print order) | Paper |
+|---|---|---|---|
+| `hub` | title, veranda, press | gold `#F4B731`, teal `#1D8F94`, vermilion `#E5472B`, ultramarine `#274BA0`, navy `#14264A` | lit |
+| `dawn` | 1 harbour | gold `#F4B731`, coral `#F2705C`, teal `#1D8F94`, ultramarine `#274BA0`, navy `#14264A` | lit |
+| `andes` | 2 | gold `#F2B632`, olive `#9AAE35`, vermilion `#D9472B`, ultramarine `#2F55B5`, navy `#1B2A5C` | lit |
+| `prairie` | 3 | wheat `#EDB233`, green-teal `#2F8F78`, rust `#BF4B2A`, storm blue `#5E7FB8`, plum-slate `#3A2F63` | lit |
+| `noon` | 4 | sun `#FFD23F`, orange `#F57C1F`, coral-magenta `#E64E67`, turquoise `#14A3A8`, navy `#0F2A4D` | lit |
+| `dusk` | 5 | amber `#F7A823`, magenta `#D13F7A`, teal `#1E7F86`, plum `#3E1F4E` | peach `#F7C9A0` |
+| `night` | 6 | star gold `#F6D35C`, aurora mint `#5FE3B3`, violet `#7A4FD0`, ultramarine `#2A3FA0`, midnight `#0B1736` | lit (moon and globe highlights only) |
+
+The six sets are also the Poster Press inks. Contrast: all text on a plate is paper-white or navy; check every pair at 4.5:1 or better (a unit test computes the ratios of the token pairs used for text).
+
+### 6.3 Fonts
+
+- **League Gothic**, `@fontsource/league-gothic@5.3.1`, file `files/league-gothic-latin-400-normal.woff2` (about 10 KB). Display only: titles, tickets, banners, label words. Always uppercase with `letter-spacing: 0.05em`, never smaller than 22 px (the label under an icon is Andika 700 at 16 px, see below).
+- **Andika**, `@fontsource/andika@5.3.1`, files `files/andika-latin-400-normal.woff2` and `files/andika-latin-700-normal.woff2` (about 19 KB each). All reading text.
+- Copy the woff2 files into `public/fonts/` (get them with `npm pack @fontsource/league-gothic@5.3.1 @fontsource/andika@5.3.1` in a temp folder), keep the licences as `public/fonts/OFL-league-gothic.txt` and `OFL-andika.txt` (each package's LICENSE file), delete `public/fonts/fredoka-700.woff2` and the old `OFL.txt`, and replace the Fredoka line in `public/sw.js` REQUIRED with `/fonts/league-gothic-latin-400-normal.woff2`, `/fonts/andika-latin-400-normal.woff2`, `/fonts/andika-latin-700-normal.woff2`. Every REQUIRED path must exist in `dist` (the gate fails an offline install otherwise).
+- Latin subset only: write "Maori" (no macron), but keep `ø í ó á é ñ` (all Latin-1: Tromsø, Lucía, Tomás, Sofía, Asunción, Paraná, piñata). Use `@font-face { font-display: block }` for League Gothic (a flash of fallback caps would break tickets) and `swap` for Andika; preload both display files in `index.html`.
+- Scale (px, at 1024 x 768, scaled with `--u`): title 150; chapter title 72; ticket word 34 (min 22); letter line Andika 700 26; card text Andika 700 24; story line 28; near-miss and reply 24; small labels Andika 700 16; grown-ups note 21. Nothing under 15.
+
+### 6.4 Rendering technique (recipes)
+
+**Plates.** A scene is drawn once, by a pure function `paintScene(spec, w, h, dpr)` in `art/paint.js`, as canvas layers and flattened:
+1. `paper`: fill the stock colour, then speckle it (tile below) at 4 percent multiply.
+2. For each ink plate in print order: draw the plate's shapes in the ink colour on an offscreen canvas, drop out its wear (tile below), offset it by that plate's misregistration, and composite with `globalCompositeOperation = 'multiply'`. Offsets (px at 1x, in print order): `(0, 0)`, `(1.2, -0.8)`, `(-1.0, 1.1)`, `(0.7, 0.9)`, `(-0.8, -0.9)`. The key (navy) plate prints last at `(0.5, 0.3)`.
+3. Flatten each depth layer (sky, far, middle, near) to its own canvas, then to a `Blob` URL for an `<img>` (as `postcards.js` already does); characters and moving sprites are separate images. DPR capped at 2. Rasterise lazily when a scene is first shown and keep the most recent three in memory; free the rest.
+
+**Wear (ink drop-out).** One 256 x 256 tile built once from a seeded random (mulberry32): 1.4 percent single-pixel holes, 0.25 percent 2 to 3 px flecks, and 12 faint fibre strokes (length 20 to 60, alpha 0.5). Applied with `destination-out` to each plate at a wear of 0.05 for large solids and 0.12 for sprites and type. The final paper speckle is the same tile at 4 percent multiply over the whole flattened layer.
+
+**Halftone ramp.** `halftone(ctx, rect, { cell: 6, angle, from, to, dir, color })` draws dots on a rotated grid; the dot radius is `cell * 0.5 * sqrt(t)` with `t` the ramp value at the dot's centre. Screen angles per ink to avoid moire: gold 0, coral 75, teal 15, ultramarine 45, navy 45 with cell 5. Use for every sky gradient, shadow fade, fog and glow. One path per ramp (batch the arcs).
+
+**Flat light and shadow.** A scene's `sun` is `{ az, el, color, long }`. A cast shadow is the object's silhouette with the transform `matrix(1, 0, -k, h, ox, oy)` anchored at its base, `k = long` (dawn 1.5, noon 0.2, dusk 1.4, night 0.9 for the moon), `h = 0.32`, filled navy at 30 percent multiply. Mountains split into a lit and a shade polygon along the ridge line facing the sun; the shade polygon is the plate's ink multiplied once more with navy at 35 percent.
+
+**Standard parts** (each is a pure function returning canvas calls or an SVG string, parameterised by ink set and seed):
+- *Sunburst*: 18 wedges alternating transparent and ink at 16 percent, centred on the sun; disc in solid ink, a halftone halo ring 1.0 to 2.2 radii (t 0.7 to 0).
+- *Sea*: ultramarine (or set colour) solid; waves are scallop arcs knocked out to paper (`destination-out`) in rows, radius 12 at the horizon to 40 at the foreground, row spacing growing 1.4x; a sun reflection column of gold dashes (width shrinking with distance).
+- *Cloud*: Art Deco capsule bands: three stacked rounded bars (heights 18, 24, 18; lengths 1, 0.7, 0.45 of the cloud width, left aligned with the lit end), knocked out to paper, with the shadow plane a copy offset (6, 8) in the set's shadow ink at 60 percent.
+- *Mountain*: faceted: 3 to 5 peaks as triangles with a kink in each flank, lit/shade split, snowcap as a zigzag polygon in paper white; far ranges are halftone (navy 35 percent) not solids.
+- *Terrace* (Andes): stacked curved bands alternating olive and gold, each with a 4 px navy shadow strip under its lower edge; contour lines follow a shared sine.
+- *Hill, field and wheat*: broad bands with stripe rows (stubble strokes 2 px, spacing 9 px) knocked out of the plate.
+- *Lantern*: an amber disc with a magenta halftone halo (radius 2.4x, t 0.8 to 0) and a navy 2 px cap.
+- *Aurora*: three ribbons of vertical 3 px stripes along a sine path, mint at the bottom edge to violet at the top via halftone density; animated by shifting stripe phase.
+- *Stars*: 4-point stars (two crossed thin diamonds) in star gold, sizes 6 to 20.
+- *Ship* (liner): a long hull polygon in navy with a vermilion waterline, three decks in paper white with window dots, two funnels in gold with navy bands, a flat shadow on the water.
+- *Plane/biplane* (stamps and posters): top view silhouette in navy with a gold wing stripe.
+
+**Globe (canvas 2D, orthographic, one function `drawGlobe(ctx, view, opts)`).** Data: `data/globe.json` (new, built by `scripts/build-atlas.mjs`: land rings of Natural Earth 110m land as `[[lon, lat], ...]`, simplified to 0.4 degree tolerance, about 40 KB). Steps each frame: (1) sea disc in the set's water colour; (2) graticule every 30 degrees, cream at 30 percent, 1 px; (3) land: project every ring point with the standard orthographic formula; points on the back side are pushed to the limb (`p / |p| * R`); fill gold; (4) shadow: with the light vector `L = (lx, ly, lz)` in view space (default `(-0.55, -0.45, 0.70)` normalised, light from the upper left), rotate the context by `atan2(ly, lx)`, with `c = lz`, the dark region is the left half of the disc `x' < -c * sqrt(R^2 - y'^2)`: build its path as the left half-circle plus the half-ellipse `x' = -c * sqrt(R^2 - y'^2)`; clip to it and redraw sea and land in navy multiply at 38 percent, then a halftone edge band along the terminator; (5) the limb: a 3 px navy ring and a gold halftone rim on the lit side; (6) routes: sample great-circle arcs every 2 degrees, lift the middle by `1 + 0.07 * sin(pi * t)` of R, draw only front-facing segments as 6/5 dashes in gold (2.5 px) over a navy dash offset by (2, 3); (7) pins as stamps (images) positioned by the same projection, hidden on the back side. Rotation by drag with inertia (damping 0.92 per frame, none when reduced motion), idle spin 4 degrees per second, paused while hidden. The same function draws the title globe (no routes except one demo arc), the globe room, p6.1 and p6.3, and the icon (at 512 px in the icon script, with a Node port or the same code through a headless canvas).
+- Hit tests on the globe use the inverse projection (`x, y` on the disc to lon, lat), not DOM.
+
+**Performance.** Static art is bitmaps; only transforms and opacity animate (CSS on `will-change: transform` layers); the globe canvas redraws only while moving or turning; pause every loop when `document.hidden`; a layer pool keeps at most about 40 images alive on a scene.
+
+### 6.5 Buttons, frames, letters, tags
+
+- **Ticket** (every button). A rectangle with two semicircular notches (radius 10 px) at mid-height on the left and right edges (built with `mask` radial gradients), height 72 (main 84), padding 24 px, a perforation line (4 px dashes, 6 px gap, paper at 60 percent) 56 px in from the left edge separating the icon stub from the word, icon (32 px) in the stub, word in League Gothic. Fill: vermilion for the one main action of a screen, navy for the rest, teal for chapter-specific toggles; text and icon paper white. A flat shadow (navy at 100 percent, offset (4, 6)) lies under it; pressed state moves the ticket (3, 4) and the shadow collapses to (1, 2) in 70 ms (the "press" feel); focus ring: dashed gold 3 px. Equal-weight choices use two or three tickets of the same ink and size.
+- **Home**: a round enamel badge, 72 px, navy with a paper-white house, gold rim 4 px, fixed top left (safe area). Back: a square ticket with a left arrow, top left beside Home.
+- **Frames.** Boards and big pictures sit in a **poster frame**: a 14 px paper border, a 3 px navy keyline 6 px inside it, diamond corner marks in gold, the shadow plane (6, 8) in navy at 30 percent. Cards have a 3 px paper edge with a navy keyline.
+- **Letter.** An airmail envelope: a cream sheet with a border of diagonal stripes (45 degrees, 10 px bars, vermilion and ultramarine alternating with paper), a friend's portrait stamp (a perforated-edge circle, 72 px) top left, a wax-seal (vermilion disc with a gold star) used on the sealed letter, and Andika text 26 px. Letter width 300 px in landscape; 100 percent minus the character column in portrait.
+- **Clue card.** A paper tag with a punched hole and string loop at the left, a 3 px navy keyline, a tick ring (28 px) at the left that becomes a gold stamped tick, a speaker icon at the right (44 px target, the tag itself 64 px high or more), text Andika 700 24 px, two lines at most. The active card (stencil on) has a gold tint and sits 8 px forward.
+- **Tray.** A flat navy rail with a paper top edge, pieces sitting on it with shadows.
+- **Ribbons.** Names on boards print on navy ribbons with notched ends and paper-white League Gothic 28 px.
+- **Stencils** are halftone overlays in the set's warm ink (cell 6, 50 percent coverage), with captions on a paper tag.
+
+### 6.6 Characters (all drawn as plates: base colour, shade plane, navy details; heads are never covered)
+
+Figure rules: a child is 4.3 heads tall; head circle diameter `0.24 H`, short neck, torso `0.30 H`, legs `0.30 H`, boots `0.09 H`; arms `0.26 H` with mitten hands of four small rounded fingers and a thumb. **Faces** are natural children's faces: round eyes (navy discs `0.045 H` with a paper highlight `0.014 H`), short soft brows, a small nose dot, a small smile arc, round coral cheeks at 40 percent multiply; no lash wings, no lips, no make-up. Heights: Audrey and the kids are drawn at 230 to 270 px in play, 340 px on the title; never below 190 px anywhere.
+
+**Audrey.** Always the same girl: skin `#F2D0B1`, hair golden blonde `#E2BD5F` with shade `#C79A3A`, a clear high **ponytail** that swings (rotates 4 degrees about its root on movement), side-swept fringe, **flight goggles** pushed up on the forehead (brass `#C98F2D`, cerulean lenses with a paper highlight, navy strap) above the hairline so her face and ponytail show. Clothes: a mustard `#F4B731` flying jacket with a navy collar and cuffs, teal `#1D8F94` trousers, brown lace-up boots `#5B3A29`, cream mail satchel across her body with a vermilion strap and a stamped circle on the flap. States (each is a full pose, not a head swap): **idle** (weight on one leg, thumb in satchel strap, breathes 2 px, blinks every 4 to 6 s), **glad** (both arms up, a small hop of 8 px), **thinking** (right hand at chin, eyes up and right, head tilt 6 degrees), **reading** (a letter in both hands, head down 10 degrees), **pointing** (right arm out, finger extended), **waving**, and **basket** (sitting in the flying basket, one hand on the rim, goggles down over her eyes in flight only).
+
+**Stella.** A white stork drawn as a tall S-curved poster bird: body ellipse in paper white with a pale-blue shade plane (navy at 18 percent multiply), neck as a thick tapered S, small head with a gold-ringed eye, a long straight bill in vermilion (28 percent of her height), long legs in vermilion with the knee bend visible, wing primaries and secondaries in navy with a paper-white covert row, a navy post cap with a gold horn badge, and a cream satchel on a vermilion strap. States: **idle** (stands on one leg, tucks the other, shifts weight every 7 s), **glad** (wings half up, bill clatter lines, a hop), **thinking** (head tilted 15 degrees, bill down, one wing tip to the chest), **pointing** (neck stretched out, bill aimed at a given angle), **flying** (wings spread in a four-frame cycle of 1.1 s, neck forward, legs trailing, the basket hanging below on two striped ribbons), **landing** (wings flared, legs forward), **sleepy** (head tucked into the wing, small rise and fall), **droop** (one wing hangs), and **clatter** (her signature: the bill opens and shuts six times in 400 ms). She is at least 260 px tall in play.
+
+**The children.** One parametric figure builder `kid(look, state)` for all 18, plus the six friends as head-and-shoulder stamps. Parameters in the data file: `skin` 1 to 6, `hair` colour, `style` (braids, short, pigtails, bun, puffs, long, ponytail-low, plait), `outfit` family, `prop`. Outfit families (all fully covering: sleeves, long trousers or knee-length-or-longer skirts with leggings, proper shoes; fabric suits the weather):
+
+| Family | Clothes |
+|---|---|
+| `andes` | knitted sweater with zigzag bands (vermilion and gold on ultramarine), trousers, boots, a woollen earflap hat (chullo) |
+| `prairie` | checked shirt, denim overalls, boots; Wyatt a straw hat |
+| `rain` | a bright raincoat with a hood, trousers, boots |
+| `coast` | a light long-sleeved cotton shirt, long trousers, sandals or canvas shoes, a sun hat |
+| `arctic` | a padded jacket in teal, knitted hat, snow trousers, mittens, boots |
+| `beach` | a light long-sleeved shirt and long light trousers, canvas shoes, a sun hat |
+| `warm` | a tunic with sleeves over a long skirt or leggings, shoes |
+| `city` | a jacket, trousers, trainers; a scarf in cold places |
+States for every child: **idle**, **glad** (arms up), **thinking** (hand at chin) and **waving**. Props are ordinary objects (a corn cob, a football, an umbrella, a paper crane, a drum, a backpack, skis, a loaf of bread), never costume pieces. No hair covering is used on the children; the friends are as in `cast.js`.
+**Friends** (Hugh, Mia, Olivia, Bella, Luke, Tristan): bust in a 72 px circle with the same face rules, hair colour from `CAST`, a coloured collar in the chapter ink; used on letters, never full size.
+
+### 6.7 Emblems (the pictures on labels and posters)
+
+Each label's emblem is a small flat scene in two inks plus navy, at most 14 shapes. The list (31 shipped, more added with places): AFRICA acacia tree under a sun; ASIA a mountain range with a rising sun; EUROPE a clock tower; N-AMERICA a maple leaf and a compass star; S-AMERICA two Andes peaks with a condor; OCEANIA a palm and a sun; ANTARCTICA a penguin on ice; PACIFIC a big wave under a sunrise; ATLANTIC a liner; INDIAN a dhow with a triangle sail; SOUTHERN an iceberg; ARCTIC a polar sun with rays on ice; OK (Oklahoma) wheat sheaf and wind lines; IA a corn cob; OR a fir with a round lake; WA a snow-capped volcano and a raindrop; PE a llama; KEN a dhow and sun; TZ a snow-capped mountain over the plain; NO a fjord with aurora; AU sail-roofed opera house; NZ a kiwi bird; CL a long thin land between mountain and sea; BOL a cable car over rooftops; EG a pyramid; MX a cacao pod; ES a stork on a tower; GB a clock tower with a red bus; JP a paper crane; SEN a baobab tree; STELLA a stork in a circle.
+
+### 6.8 Scenes: composition for every screen, landscape and portrait
+
+All scenes are full bleed. Layer order is back to front; sizes are percentages of the stage; the sun or moon is the focal point and nothing may cover it.
+
+**S1 Title** (set `hub`, golden hour). *Landscape:* sky 0 to 62 percent (ultramarine at the top via halftone to coral then gold at the horizon), a sunburst centred at (70, 42) with a vermilion sun disc (diameter 15), the turning globe (diameter 44, centre (64, 46), the sun just above its upper right), Stella flying at (28, 22) with a wingspan of 34 percent, carrying a ribbon of letters. Below: sea (ultramarine, waves) 62 to 100, a liner on the left horizon, the post office pier in the foreground with Audrey standing at (13, 74) at 30 percent of the height, looking up. The title is lettered into the art: a navy banner ribbon across the lower third (y 80 to 94) with **SHAPE OF THE WORLD** in League Gothic 120 px paper white with a vermilion offset (3, 4), two gold stars either end; the banner overlaps the pier planks, never Audrey's face. Tickets: **Continue** (primary, vermilion, below it a 16 px line "Chapter 3: The Fifty Doors") or **Begin**, and **New game** (navy), right of the banner on the sea; **Grown-ups** small ticket bottom left; Home top left; sound toggle top right. *Portrait:* sky 0 to 56, globe centred (diameter 62 of the width, centre (50, 30)), Stella across the upper left, sunburst behind the globe, sea below, banner at 63 to 74 on two lines ("SHAPE OF" / "THE WORLD", 124 px), Audrey bottom left (height 27), tickets stacked bottom centre, 84 px high.
+
+**S2 Intro panels (4)** (set `dawn`): each is a full-bleed 16:10 poster crop reused from the harbour (the harbour scene S5.1) with a different framing: (1) wide with the roof and the stork landing; (2) medium on Stella dripping, Audrey below left; (3) close on Stella with the bundle of letters; (4) two-shot, Audrey and Stella, big. A paper tag at the lower third holds the line (28 px). Portrait crops tall on the figures.
+
+**S3 Veranda** (hub inks; the window and a wash over the whole picture take the hour of the chapter last played). *Landscape:* the veranda floor (wooden boards drawn as flat bands in ultramarine and navy, 70 to 100), railing posts and arches in teal and paper, a window onto the harbour (the chapter's sky and sea; 8 to 70, centre) showing the liner and gulls; left: the trunk on a bench at (12, 70) 22 wide; centre: the globe on its brass stand at (50, 55) 28 tall (circle diameter 30 of the height); right: the press at (86, 72); the desk with letters and Stella's perch at (70, 70); six poster frames on the wall above (14 to 40) in a row. Audrey stands at (34, 74), 30 percent of the height, near the globe, Stella on the desk perch. *Portrait:* window across the top 8 to 40, posters under it 40 to 50, globe centre (50, 62), trunk bottom left, press bottom right, desk centre bottom, Audrey at (30, 84).
+
+**S4 Mailbag** (set `hub`): six chapter posters on a rail, each a 3:4 poster (landscape: 6 across at 15 percent width each, y 20 to 72; portrait: 3 x 2, each 28 percent wide), under the rail the three envelope slots of each chapter; Stella perched on the next chapter's poster; Audrey at the bottom left, 26 percent tall, looking at the rail. Title tag "Where shall we fly?".
+
+**S5 Chapter scenes** (each is the backdrop of its chapter table, the letter-reading and the puzzle screens; seed per chapter):
+1. **Harbour at dawn** (`dawn`): sky: coral halftone rising from the horizon at 58 percent to the top at 0 (cell 6, 75 degrees); a gold sun half-risen at (68, 58) r 7 with a sunburst of 14 wedges; two Deco cloud bands (at (20, 16) and (60, 10)) drifting; the sea (ultramarine) 58 to 100 with scallop waves and a gold reflection column under the sun; a liner at (82, 56) small and far; far left a lighthouse (navy and paper stripes) on a rocky point; the post office on stilts at the right, foreground (a gabled hut in teal and coral with a gold horn sign), its pier along the bottom; mist: two halftone bands (paper at 45 percent) crossing the sea at 52 and 63 percent; gulls (V shapes) 3. Light: low, shadows skew long (k 1.5) left to right. The table with envelopes on the pier.
+2. **Andean village, late morning** (`andes`): sky ultramarine halftone at the top, paper near the horizon, three small clouds; a big gold sun (not low) at (24, 16) with 18 rays; far snow ranges (halftone navy, snowcaps paper) 30 to 48; mid ranges lit/shade in ultramarine and plum 40 to 60; terraces filling 55 to 90 in olive and gold bands with navy shadow strips, a little stone village (cube houses, flat shadows) at (60, 66); three llamas at (16, 82) in cream with navy shadow planes; a woven-pattern border (diamonds and zigzags in vermilion, gold, ultramarine) along the bottom 6 percent. Wind: tall grass flicks, a few flying kites. Shadows short (k 0.4).
+3. **Prairie under a thunderhead** (`prairie`): a huge cumulonimbus (anvil top) in plum-slate and storm-blue stacked plates 6 to 56, lit side paper white where the low gold sun hits it; hail-like halftone streaks of rain under it at the left (diagonal halftone band); a wheat field filling 58 to 100 in wheat gold stripes with a green-teal wind-bent patch; a windmill (water pump) at (78, 62) and a red barn at (34, 66) with long flat shadows (k 1.1); fence posts in the foreground; a lightning bolt only far away, a single gold zigzag, silent, in the rare frame. Light: gold sun low at the right under the cloud edge.
+4. **Coast at noon** (`noon`): turquoise sea 52 to 100 with white scallop waves and a dhow (triangular sails) at (70, 58); a hard sun disc at (48, 14) in sun yellow with orange rays (no halo, noon is flat); a palm-lined shore at the left with a white-walled market under orange roofs; a flat blue-white sky (halftone ultramarine 15 percent); shadows almost straight down (k 0.2), tiny; heat shimmer lines (three wavy horizontal strokes, animated). The table is a sailcloth awning with striped canopy.
+5. **Lantern town at dusk** (`dusk`): sky from plum at the top to magenta and amber at the horizon (halftone), a low sun half behind a hill in amber, first star; the town on a hillside in plum shapes with teal roofs; fifteen to twenty paper lanterns on strings across the street in amber, with magenta halftone halos (they sway); a cobbled square foreground; the table under the lanterns. Shadows long (k 1.4) toward the viewer's left.
+6. **Night flight** (`night`): midnight sky with halftone gradient to ultramarine near the horizon; a big paper-white moon (r 9) at (78, 20) with a gold halo; stars (60) of three sizes; three aurora ribbons in mint and violet across the top; below, a sea of cloud tops (paper-white capsule bands shaded ultramarine) and a thin sea line with the moon road. The chapter table of chapter 6 stands on the post office roof terrace under this sky: a round table with three envelopes and a lantern.
+
+**S6 Letter and puzzle screens:** the scene S5 for the chapter behind a navy 30 percent halftone veil (so the board is the brightest thing), the play layout of 3.2, and the poster-framed board. The letter opens with a 500 ms unfold (a flap and a card sliding up).
+
+**S7 Flight** (3.5 s, skippable): the chapter's sky as backdrop moving; Stella side view flying right to left at (52, 38), the basket with Audrey (goggles down, scarf streaming) under her; the target region of the map appears as a small framed inset in the lower right, the dotted route drawing itself with a stork-shaped marker; the flight line in a paper tag at the bottom. Portrait: same with the inset bottom centre.
+
+**S8 Door** (the hello and ask scene): a doorway or garden gate of the place on the right (an Andean adobe door, a prairie farm gate, a coastal arched door, a Japanese sliding door and a stone step, a Senegalese compound gate, and so on, one drawn per place with 8 to 10 shapes), the child standing in or beside it at 34 percent of the height (glad when she says hello right), Audrey left at 30 percent, Stella perched on the gate or at the left top. The hello cards (three tickets) sit along the bottom; later the two question tickets. The postcard (a large 4:3 card with the child's two lines and the label) appears centre as the answer.
+
+**S9 Rest** (veranda S3 at the chapter's hour, evening light for 5 and night for 6): Stella on the stand, the new label shining once, the chapter poster hanging; three equal tickets across the bottom.
+
+**S10 Trunk** (close-up): the open trunk 80 percent wide, bottom centre, the lid back showing its labels; behind it the veranda blurred only by halftone veil; Audrey beside it, small hand on the lid (26 percent tall); Stella on the rim.
+
+**S11 Globe room**: globe centre, 78 percent of the height; night palette; the route list (names on small ribbons) along the bottom; Stella and Audrey at each lower corner looking at it.
+
+**S12 Poster Press**: a printing-shop interior in `hub`: poster on the bench (3:4), tool rail beside it (landscape: right column; portrait: a bottom row), the press roller above the bench; Audrey at the left bottom with ink on her hands (a small navy smudge on a glove, no clothing change).
+
+**S13 Grown-ups** (a quiet card): a cream sheet in a poster frame over the hub scene; type Andika 21 px; one question, one thing to do, credits.
+
+### 6.9 Motion
+
+Everything slow and physical. Transforms and opacity only. At 60 fps on an iPad Air class device; each loop pauses on `document.hidden`; `prefers-reduced-motion` turns drifts, flaps and shimmer off (poses still change; transitions become 200 ms cross-fades).
+- Ambient: clouds drift 8 to 20 px per second (three speeds); waves scroll a 24 px pattern in 9 s; gulls glide; lanterns sway 2 degrees on a 3.5 s sine; aurora stripes shift phase over 12 s; kites and tall grass flick; the globe turns 4 degrees per second; heat shimmer 0.5 Hz.
+- Characters: Audrey breathes (2 px, 3.2 s) and blinks; her ponytail follows with a 120 ms lag. Stella shifts weight every 7 s, preens at random (once a minute), clatters when glad. Kids breathe.
+- Pieces: lift, drag, seat and return use springs: stiffness 170, damping 22, mass 1, snap pull 180 ms.
+- Ink: seating flashes the keyline plate 2 px off for 90 ms; printing a label runs the plates one at a time over 700 ms.
+- **Transitions between scenes** (the "registration slide", 700 ms): the next scene's plates slide in one after another (paper, then each ink in print order) from 14 px offset with a 90 ms stagger while the old scene's key plate fades, ending registered. Reduced motion: 200 ms cross-fade. Letter open: 500 ms. Chapter change: the veranda window sky cross-fades to the new hour over 1.2 s.
+
+### 6.10 Icon, favicon, manifest
+
+- **Hub tile** (`meta.js` icon, 160 x 150, no text): a paper frame with a navy keyline, inside a small poster: ultramarine sky halftone to coral, a vermilion sun, a navy globe (diameter 70) with gold Africa and Europe and a cream dashed arc, a white stork crossing the sun; flat shadow offset (4, 5).
+- **`public/favicon.svg`** and `scripts/make-icons.mjs` (currently draws the old wooden style; rewrite): 512 x 512 ultramarine `#274BA0` background with gold sunburst rays at 10 percent, a navy globe (62 percent of the width) with gold land and a cream orbit arc, a white stork silhouette with a vermilion bill across the upper left, a flat navy shadow; the maskable version keeps the globe and stork inside the 66 percent safe circle. Apple touch icon 180 from the same drawing.
+- **`manifest.webmanifest`**: name "Shape of the World", short_name "World", description "Fly letters with a stork, and read the world like a map.", `background_color` `#14264A`, `theme_color` `#274BA0`. `index.html`: same theme-color, `<style>html, body { background: #14264A }`, the new description. README: one paragraph on the new game, the data scripts and the gate.
