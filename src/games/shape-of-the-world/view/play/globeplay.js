@@ -25,7 +25,31 @@ function globeBoard(ctx, play, opts) {
     globe.redraw();
   };
   size();
-  return { canvas, layer, globe, size, inner };
+  // She may not know a globe turns: a drawn hand and arrow say so, Stella says so once, and an idle globe gives a small nudge
+  const cue = document.createElement('div');
+  cue.className = 'turncue';
+  cue.innerHTML = '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M14 44 Q60 4 106 44" fill="none" stroke="#FFF8E6" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/><path d="M106 44 l-14 -3 M106 44 l-4 -14" stroke="#FFF8E6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="60" cy="28" r="9" fill="#F4B731" stroke="#14264A" stroke-width="3"/></svg><span>Turn the globe</span>';
+  inner.append(cue);
+  let cueGone = false;
+  const hideCue = () => { if (cueGone) return; cueGone = true; cue.classList.add('gone'); setTimeout(() => cue.remove(), 600); clearTimeout(nudgeTimer); };
+  canvas.addEventListener('pointerdown', hideCue);
+  /** Turn smoothly to face a place (the short way round). */
+  let raf = 0;
+  const turnSmooth = (ll, ms = 800) => {
+    cancelAnimationFrame(raf);
+    const from = globe.rot.slice();
+    const to = [ll[0], Math.max(-45, Math.min(55, ll[1]))];
+    let dl = ((to[0] - from[0] + 540) % 360) - 180;
+    if (ctx.reduce) { globe.turnTo(to); return; }
+    const t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / ms); const e = k * k * (3 - 2 * k); globe.turnTo([from[0] + dl * e, from[1] + (to[1] - from[1]) * e]); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+  };
+  const nudge = () => { const r = globe.rot; turnSmooth([r[0] + 14, r[1]], 1100); };
+  let nudgeTimer = setTimeout(function again() { if (cueGone) return; nudge(); nudgeTimer = setTimeout(again, 7000); }, 6000);
+  const sayTimer = setTimeout(() => play.say('Turn the globe with your finger.'), 1400);
+  const stop = () => { clearTimeout(nudgeTimer); clearTimeout(sayTimer); cancelAnimationFrame(raf); };
+  return { canvas, layer, globe, size, inner, turnSmooth, hideCue, stop };
 }
 
 /** The shortest string: drag the bead over the round world until the thread is taut (design 3.4, string). */
@@ -149,6 +173,7 @@ export function createString(ctx, play, saved) {
       return {
         line: level === 1 ? HINT.look : level === 2 ? HINT.string : HINT.show,
         act: () => {
+          gb.hideCue();
           beadEl.classList.add('pulse'); setTimeout(() => beadEl.classList.remove('pulse'), 2600);
           if (level >= 3) { state.handle = nearestOnCircle(state.handle); const a = state.handle; state.handle = p.solution.handle; globe.redraw(); setStrings(); spool(); finish(); }
         },
@@ -170,7 +195,7 @@ export function createString(ctx, play, saved) {
       return [{ drag: [[b.cx, b.cy], [r.left + q.x, r.top + q.y + 26]] }];
     },
     longest: () => ({ line: 'The shortest way goes over the top of the world.'.length }),
-    destroy() { globe.destroy(); },
+    destroy() { gb.stop(); globe.destroy(); },
   };
 }
 
@@ -235,6 +260,7 @@ export function createTour(ctx, play, saved) {
       return {
         line: level === 1 ? HINT.look : level === 2 ? HINT.tour : HINT.show,
         act: () => {
+          const sn = stops.find((x) => x.id === next); if (sn) gb.turnSmooth(sn.ll); gb.hideCue();
           const el = pins.get(next); el?.classList.add('pulse'); setTimeout(() => el?.classList.remove('pulse'), 2600);
           if (level >= 3) { if (order.some((id, i) => id !== p.solution[i])) { order.length = 0; } add(p.solution.find((id) => !order.includes(id))); }
         },
@@ -256,6 +282,6 @@ export function createTour(ctx, play, saved) {
       return [{ tap: [r.cx, r.cy] }];
     },
     longest: () => ({ line: NOTES.bag.length }),
-    destroy() { globe.destroy(); },
+    destroy() { gb.stop(); globe.destroy(); },
   };
 }

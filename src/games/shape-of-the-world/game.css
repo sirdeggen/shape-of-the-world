@@ -159,6 +159,8 @@
 .tp { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; touch-action: none; }
 .tp .pc { position: relative; display: block; }
 .tp svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tp .notecorner { position: absolute; right: -6px; top: -6px; width: 26px; height: 30px; background: var(--paper-white); border: 3px solid var(--navy); clip-path: polygon(0 0, 70% 0, 100% 25%, 100% 100%, 0 100%); display: block; }
+.tp .notecorner::after { content: ''; position: absolute; left: 4px; right: 4px; top: 10px; height: 12px; background: repeating-linear-gradient(var(--navy) 0 2px, transparent 2px 6px); }
 .tp .nm { margin-top: 4px; background: var(--paper); border: 2px solid var(--navy); padding: 0 8px; font-weight: 700; font-size: 16px; line-height: 20px; white-space: nowrap; }
 .tp .note { margin-top: 4px; max-width: 150px; background: var(--paper); border: 2px solid var(--navy); padding: 2px 6px; font-weight: 700; font-size: 15px; line-height: 1.15; text-align: center; }
 .tp.ribbon-tp { height: 64px; padding: 0 24px; background: var(--navy); border: 3px solid var(--paper); color: var(--paper-white); font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; font-size: 30px; display: grid; place-items: center; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%); }
@@ -592,3 +594,16 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 .rest-poster .rp-plaque b { display: block; font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: max(26px, calc(var(--u) * 32)); font-weight: 400; color: var(--verm); line-height: 1.1; }
 .rest-poster .rp-line { display: block; font-weight: 700; font-size: max(20px, calc(var(--u) * 24)); line-height: 1.2; min-height: 2.4em; }
 .rest-more { position: absolute; z-index: 10; }
+
+.turncue { position: absolute; left: 50%; bottom: 0.5%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; pointer-events: none; z-index: 3; transition: opacity 500ms; animation: cue 2.4s ease-in-out infinite; }
+.turncue svg { width: 120px; height: 60px; }
+.turncue span { font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: 26px; color: var(--paper-white); background: var(--navy); padding: 2px 14px 0; }
+.turncue.gone { opacity: 0; }
+@keyframes cue { 0%, 100% { transform: translateX(-50%) translateX(-10px); } 50% { transform: translateX(-50%) translateX(10px); } }
+@media (prefers-reduced-motion: reduce) { .turncue { animation: none; } }
+
+/* the tour's bag and stops, and the string's spool, live in the tray under the globe */
+.tray .rail .bag, .tray .rail .spool { width: 100%; margin: 0 0 6px; }
+.tray .rail .slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.tray .rail .slot { width: 100%; min-height: 64px; }
+.tray .rail .sp-note { flex: 1; }

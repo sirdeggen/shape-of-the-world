@@ -87,7 +87,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   let destroyed = false;
 
   const play = {
-    ctx, puzzle, chapter, el, boardEl: boardInner, boardFrame, trayEl, rail, panelEl: q('.l-body'), panel, actions, hand, cur, resumed: useSaved, wasDone, friendId, fromName,
+    ctx, puzzle, chapter, el, boardEl: boardInner, boardFrame, trayEl, rail, panelEl: ['tour', 'string'].includes(puzzle.kind) ? rail : q('.l-body'), panel, actions, hand, cur, resumed: useSaved, wasDone, friendId, fromName,
     get phase() { return phase; },
     say: (text, o = {}) => ctx.say(text, { who: 'stella', ...o }),
     pose(a, s, ms = 0) {

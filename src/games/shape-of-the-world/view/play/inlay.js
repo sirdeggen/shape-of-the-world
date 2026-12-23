@@ -173,7 +173,7 @@ export function createInlay(ctx, play, saved) {
     const pad = 6;
     const k = Math.max(bw, bh) / px;
     const note = p.notes?.[id];
-    el.innerHTML = `<span class="pc" style="width:${bw / k + 12}px;height:${bh / k + 12}px"><svg viewBox="${bx - pad * k} ${by - pad * k} ${bw + pad * 2 * k} ${bh + pad * 2 * k}" class="tp-svg"><path d="${s.d}" fill="#14264A" opacity="0.3" transform="translate(${5 * k} ${7 * k})"/><path d="${s.d}" fill="${SHADE(CONT_INK[id])}" transform="translate(${2.5 * k} ${3.5 * k})"/><path d="${s.d}" fill="${CONT_INK[id]}"/><path d="${s.d}" fill="none" stroke="#14264A" stroke-width="${1.1 * k}"/></svg></span>${p.names === 'on-tray' ? `<span class="nm">${PLACE[id].name}</span>` : ''}`;
+    el.innerHTML = `<span class="pc" style="width:${bw / k + 12}px;height:${bh / k + 12}px"><svg viewBox="${bx - pad * k} ${by - pad * k} ${bw + pad * 2 * k} ${bh + pad * 2 * k}" class="tp-svg"><path d="${s.d}" fill="#F6EACB" stroke="#F6EACB" stroke-width="${4.4 * k}" stroke-linejoin="round"/><path d="${s.d}" fill="#14264A" opacity="0.3" transform="translate(${5 * k} ${7 * k})"/><path d="${s.d}" fill="${SHADE(CONT_INK[id])}" transform="translate(${2.5 * k} ${3.5 * k})"/><path d="${s.d}" fill="${CONT_INK[id]}"/><path d="${s.d}" fill="none" stroke="#14264A" stroke-width="${1.1 * k}"/></svg>${note ? '<i class="notecorner" aria-hidden="true"></i>' : ''}</span>${p.names === 'on-tray' ? `<span class="nm">${PLACE[id].name}</span>` : ''}`;
     el.dataset.note = note || '';
     hand.movable(el, id, {
       size: () => { const sz = [bw * scale, bh * scale]; return sz; },

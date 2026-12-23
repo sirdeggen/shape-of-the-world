@@ -38,7 +38,7 @@ export function computeLayout(W, H, mode = '') {
     const boardY = hdrH + 80;
     const boardH = Hd * 0.40 - 40;
     const panelY = boardY + boardH + 10;
-    const bandH = Math.min(mode === 'roomy' ? 205 : 250, Hd * 0.24);
+    const bandH = Math.min(mode === 'rows' ? 250 : 205, Hd * 0.24);
     const ground = Hd - 14;
     const panelH = Math.max(150, ground - bandH - panelY - 10);
     if (narrow) {
