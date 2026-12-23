@@ -301,6 +301,8 @@ All data is in `docs/design-data/puzzles.mjs`; the facts the clue cards are judg
 
 **Doors are places, drawn from `places.js` ids** (states `OK`, `IA`, `OR`...; countries `KEN`, `BOL`...). The data file's `pool` lists which places are active; other land is drawn as quiet paper. The board frame is `regionFrame` of the pool.
 
+**All 18 at a glance** (difficulty 1 to 10; chapters 1 and 2 a four-year-old can do with a grown-up near, the last three make an adult pause):
+
 | Puzzle | Title | Kind | Difficulty | The one new idea | Valid answers |
 |---|---|---|---|---|---|
 | p1.1 | Three Big Pieces | inlay | 1 | A shape fits only its own hole. | 1 (shape fits) |
