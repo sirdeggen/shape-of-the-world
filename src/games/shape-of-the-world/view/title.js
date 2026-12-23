@@ -19,7 +19,7 @@ export function mountTitle(ctx) {
   el.innerHTML = `
     <canvas class="globe-canvas" aria-label="A turning globe"></canvas>
     <div class="fig-wrap stella-fly" aria-hidden="true">${stella('flying', { frame: 1 })}<svg class="post-ribbon" viewBox="0 0 160 70" aria-hidden="true"><path d="M2 8 C40 40 80 4 150 40" fill="none" stroke="#F6EACB" stroke-width="2.4" stroke-dasharray="6 5"/><g class="env"><rect x="40" y="30" width="26" height="18" fill="#FFF8E6" stroke="#14264A" stroke-width="2"/><path d="M40 30 L53 41 L66 30" fill="none" stroke="#14264A" stroke-width="1.6"/></g><g class="env"><rect x="86" y="18" width="26" height="18" fill="#FFF8E6" stroke="#14264A" stroke-width="2" transform="rotate(8 99 27)"/><circle cx="99" cy="27" r="4" fill="#E5472B"/></g></svg></div>
-    <div class="fig-wrap audrey-fig" aria-hidden="true">${audrey('idle')}</div>
+    <div class="fig-wrap audrey-fig" aria-hidden="true">${audrey('waving')}</div>
     <div class="banner"><h1><span class="l1">Shape of</span> <span class="l2">the World</span></h1><i class="star s1"></i><i class="star s2"></i></div>
     <div class="title-tickets">
       ${saved ? `<div class="resume">${ctx.esc(resume)}</div>${ticket({ word: 'Continue', icon: 'begin', ink: 'vermilion', id: 'continue', main: true })}${ticket({ word: 'New game', icon: 'door', ink: 'navy', id: 'newGame' })}` : ticket({ word: 'Begin', icon: 'begin', ink: 'vermilion', id: 'begin', main: true })}
