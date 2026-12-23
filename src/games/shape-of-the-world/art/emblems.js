@@ -55,3 +55,13 @@ export function emblem(id, a, b) {
 }
 export const kindWord = (id) => (['PACIFIC', 'ATLANTIC', 'INDIAN', 'SOUTHERN', 'ARCTIC'].includes(id) ? 'ocean' : id === 'STELLA' ? 'stork' : PLACE[id]?.map === 'continents' ? 'continent' : PLACE[id]?.map === 'us' ? 'state' : 'country');
 export const labelName = (id) => ({ PACIFIC: 'Pacific', ATLANTIC: 'Atlantic', INDIAN: 'Indian', SOUTHERN: 'Southern', ARCTIC: 'Arctic', STELLA: 'Stella' }[id] || PLACE[id]?.name || id);
+
+/** A small badge for what a label is (a world, a flag, a star, a wave, a feather), so the label needs no printed caption. */
+const KIND_GLYPH = {
+  continent: '<circle cx="12" cy="12" r="8" fill="none" stroke="#14264A" stroke-width="2.4"/><path d="M4 12 H20 M12 4 Q7 12 12 20 M12 4 Q17 12 12 20" fill="none" stroke="#14264A" stroke-width="1.8"/>',
+  country: '<path d="M7 21 V4 M7 5 H19 L16 9.5 L19 14 H7" fill="#14264A" stroke="#14264A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>',
+  state: '<path d="M12 3 L14.6 9.2 L21 9.8 L16.2 14.2 L17.6 20.6 L12 17.2 L6.4 20.6 L7.8 14.2 L3 9.8 L9.4 9.2Z" fill="#14264A"/>',
+  ocean: '<path d="M3 10 q4.5 -5 9 0 t9 0 M3 16 q4.5 -5 9 0 t9 0" fill="none" stroke="#14264A" stroke-width="2.6" stroke-linecap="round"/>',
+  stork: '<path d="M4 19 C9 18 15 12 20 5 C18 13 13 20 6 21Z" fill="#14264A"/>',
+};
+export const kindGlyph = (id) => `<svg viewBox="0 0 24 24" class="lbl-glyph" aria-hidden="true">${KIND_GLYPH[kindWord(id)] || KIND_GLYPH.country}</svg>`;

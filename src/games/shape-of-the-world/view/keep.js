@@ -1,6 +1,6 @@
 import { ticket, tool } from '../art/ui.js';
 import { audrey, stella, portrait } from '../art/characters.js';
-import { emblem, kindWord, labelName } from '../art/emblems.js';
+import { emblem, kindWord, kindGlyph, labelName } from '../art/emblems.js';
 import { createGlobe } from '../art/globe.js';
 import { loadGlobe } from '../logic/atlas.js';
 import { lonLatOf, HARBOUR } from '../logic/places-ll.js';
@@ -10,20 +10,28 @@ import { repliesOf } from '../logic/doors.js';
 import { rng, hashSeed } from '../art/paint.js';
 import { stand } from '../layout.js';
 
-const SHAPES = ['round', 'shield', 'diamond', 'rect', 'oval', 'hex'];
+const SHAPES = ['shield', 'rect', 'hex', 'tag'];
 const SHAPE_PATH = {
-  round: 'M50 4 A46 46 0 1 1 49.9 4Z', shield: 'M8 6 H92 V52 Q92 86 50 98 Q8 86 8 52Z', diamond: 'M50 2 L98 50 L50 98 L2 50Z', rect: 'M6 14 H94 V86 H6Z',
-  oval: 'M50 10 C84 10 96 30 96 50 C96 70 84 90 50 90 C16 90 4 70 4 50 C4 30 16 10 50 10Z', hex: 'M26 6 H74 L98 50 L74 94 H26 L2 50Z',
+  shield: 'M8 6 H92 V62 Q92 90 50 98 Q8 90 8 62Z', rect: 'M6 8 H94 V92 H6Z', hex: 'M26 4 H74 L98 50 L74 96 H26 L2 50Z',
+  tag: 'M32 4 H68 L94 26 V96 H6 V26Z',
 };
 const INK_PAIRS = [['#F4B731', '#1D8F94'], ['#F2705C', '#274BA0'], ['#9AAE35', '#D13F7A'], ['#5BB4DC', '#E5472B'], ['#D13F7A', '#F4B731'], ['#1D8F94', '#F57C1F']];
+let labelSeq = 0;
 
-/** One luggage label as an HTML string (shape by a hash of the id, two inks, an emblem, the name, what it is). */
+/**
+ * One luggage label as an HTML string: a flat ink shape, the picture on top, the name on a navy band underneath
+ * (League Gothic, one or two lines), and a small badge for what it is. Nothing is printed over anything else.
+ */
 export function labelHtml(id, size = 96) {
   const h = hashSeed(id);
-  const shape = SHAPES[h % 6];
+  const shape = SHAPES[h % SHAPES.length];
   const [a, b] = INK_PAIRS[(h >>> 3) % 6];
-  const rot = (((h >>> 6) % 19) - 9);
-  return `<span class="lbl" data-label="${id}" style="--rot:${rot}deg;width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" class="lbl-bg" aria-hidden="true"><path d="${SHAPE_PATH[shape]}" fill="#14264A" opacity="0.3" transform="translate(4 5)"/><path d="${SHAPE_PATH[shape]}" fill="#FFF8E6" stroke="#14264A" stroke-width="3"/><path d="${SHAPE_PATH[shape]}" fill="${a}" opacity="0.28" transform="translate(50 50) scale(0.84) translate(-50 -50)"/></svg><span class="lbl-em">${emblem(id, a, b)}</span><span class="lbl-name">${labelName(id)}</span><span class="lbl-kind">${kindWord(id)}</span></span>`;
+  const rot = (((h >>> 6) % 15) - 7);
+  const name = labelName(id);
+  const clip = `lbl-clip-${labelSeq += 1}`;
+  const long = name.length > 9 && name.includes(' ');
+  const fs = Math.max(15, Math.round(size * (long ? 0.15 : name.length > 7 ? 0.19 : 0.23)));
+  return `<span class="lbl" data-label="${id}" style="--rot:${rot}deg;width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" class="lbl-bg" aria-hidden="true"><defs><clipPath id="${clip}"><path d="${SHAPE_PATH[shape]}"/></clipPath></defs><path d="${SHAPE_PATH[shape]}" fill="#14264A" opacity="0.32" transform="translate(4 5)"/><path d="${SHAPE_PATH[shape]}" fill="#FFF8E6"/><g clip-path="url(#${clip})"><rect x="0" y="0" width="100" height="58" fill="${a}" opacity="0.3"/><rect x="0" y="58" width="100" height="30" fill="#14264A"/><rect x="0" y="88" width="100" height="12" fill="${b}"/></g><path d="${SHAPE_PATH[shape]}" fill="none" stroke="#14264A" stroke-width="3"/>${shape === 'tag' ? '<circle cx="50" cy="15" r="5" fill="#14264A"/>' : ''}</svg><span class="lbl-em">${emblem(id, a, b)}</span><span class="lbl-kind" title="${kindWord(id)}">${kindGlyph(id)}</span><span class="lbl-name" style="font-size:${fs}px">${name}</span></span>`;
 }
 
 /** The trunk: every door she found, as a luggage label. Tap one for its postcard. */
@@ -32,7 +40,7 @@ export function mountTrunk(ctx, { from = 'veranda', chapter = null } = {}) {
   const labels = store.data.stickers;
   const el = document.createElement('div');
   el.className = 'trunk-view';
-  el.innerHTML = `<div class="trunk-box"><div class="lid"></div><div class="body"></div></div><div class="fig aud"></div><div class="fig stl"></div>
+  el.innerHTML = `<div class="trunk-box"><i class="strap s1"></i><i class="strap s2"></i><i class="brass tl"></i><i class="brass tr"></i><i class="brass bl"></i><i class="brass br"></i><div class="lining"></div><i class="clasp"></i></div><div class="fig aud"></div><div class="fig stl"></div>
     <div class="trunk-top">${ticket({ word: 'Back', icon: 'back', id: 'back' })}</div><div class="card-slot"></div>`;
   const q = (s) => el.querySelector(s);
   q('.aud').innerHTML = audrey('idle');
@@ -43,38 +51,44 @@ export function mountTrunk(ctx, { from = 'veranda', chapter = null } = {}) {
   ctx.home(false);
   const place = (L) => {
     const box = q('.trunk-box');
-    const bw = L.W * (L.portrait ? 0.94 : 0.92);
-    const bh = L.H * (L.portrait ? 0.62 : 0.74);
-    Object.assign(box.style, { width: `${bw}px`, height: `${bh}px`, left: `${(L.W - bw) / 2}px`, top: `${L.H * (L.portrait ? 0.14 : 0.14)}px` });
-    const lid = q('.lid'); const body = q('.body');
-    lid.style.height = `${bh * 0.4}px`; body.style.height = `${bh * 0.6}px`;
-    lid.innerHTML = ''; body.innerHTML = '';
-    const zones = L.narrow ? [[body, 20, bw * 0.96, bh * 0.56], [lid, 15, bw * 0.92, bh * 0.36]] : [[lid, 15, bw * 0.92, bh * 0.36], [body, 20, bw * 0.96, bh * 0.56]];
-    let i = 0;
-    for (const [zone, cap, zw, zh] of zones) {
-      const cols = L.narrow ? 4 : L.portrait ? 5 : 7;
-      const rows = Math.ceil(cap / cols);
-      const cw = zw / cols; const ch = zh / rows;
-      const sz = Math.max(L.narrow ? 64 : 64, Math.min(100, Math.min(cw, ch) * (L.narrow ? 0.8 : 0.9)));
-      for (let n = 0; n < cap && i < labels.length; n += 1, i += 1) {
-        const id = labels[i];
-        const r = rng(hashSeed(id));
-        const col = n % cols; const row = Math.floor(n / cols);
-        const x = (col + 0.5) * cw + (r() - 0.5) * Math.max(0, cw - sz) * 0.5 - sz / 2 + (zone === body ? bw * 0.02 : bw * 0.04);
-        const y = (row + 0.5) * ch + (r() - 0.5) * Math.max(0, ch - sz) * 0.5 - sz / 2 + 4;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'lbl-btn';
-        b.dataset.id = `label.${id}`;
-        b.setAttribute('aria-label', `${labelName(id)}, ${kindWord(id)}`);
-        b.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${sz}px`;
-        b.innerHTML = labelHtml(id, sz);
-        zone.append(b);
-        ctx.bind(b, () => openCard(id));
-      }
-    }
-    stand(q('.aud'), L.W * 0.08, L.H * 0.99, L.H * (L.portrait ? 0.2 : 0.26), 320 / 480);
-    stand(q('.stl'), L.W * 0.92, L.H * 0.99, L.H * (L.portrait ? 0.2 : 0.27), 460 / 520);
+    const bw = L.W * (L.narrow ? 0.96 : 0.94);
+    const bh = L.H * (L.portrait ? (L.narrow ? 0.76 : 0.7) : 0.78);
+    const top = L.H * (L.narrow ? 0.12 : 0.13);
+    Object.assign(box.style, { width: `${bw}px`, height: `${bh}px`, left: `${(L.W - bw) / 2}px`, top: `${top}px` });
+    const lining = q('.lining');
+    lining.innerHTML = '';
+    // the labels cover the whole lining: the grid is sized from how many there are, so a few labels are big and many are snug
+    const side = L.narrow ? 0.05 : 0.11;
+    const zw = bw * (1 - 2 * side) - 20;
+    const zh = bh - 70;
+    Object.assign(lining.style, { left: `${bw * side}px`, top: '26px', width: `${zw}px`, height: `${zh}px` });
+    const n = Math.max(1, labels.length);
+    const cols = Math.max(1, Math.min(n, Math.ceil(Math.sqrt((n * zw) / zh))));
+    const rows = Math.ceil(n / cols);
+    const cw = zw / cols;
+    const ch = zh / rows;
+    const sz = Math.round(Math.max(L.narrow ? 76 : 96, Math.min(170, Math.min(cw, ch) * 1.08)));
+    const lastRow = n - cols * (rows - 1);
+    labels.forEach((id, i) => {
+      const r = rng(hashSeed(id));
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const rowN = row === rows - 1 ? lastRow : cols;
+      const x0 = (zw - rowN * cw) / 2;
+      const x = x0 + (col + 0.5) * cw - sz / 2 + (r() - 0.5) * Math.max(4, cw - sz * 0.9) * 0.6;
+      const y = (row + 0.5) * ch - sz / 2 + (r() - 0.5) * Math.max(4, ch - sz * 0.9) * 0.6;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lbl-btn';
+      b.dataset.id = `label.${id}`;
+      b.setAttribute('aria-label', `${labelName(id)}, ${kindWord(id)}`);
+      b.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;z-index:${1 + Math.floor(r() * 5)}`;
+      b.innerHTML = labelHtml(id, sz);
+      lining.append(b);
+      ctx.bind(b, () => openCard(id));
+    });
+    stand(q('.aud'), L.W * (L.narrow ? 0.1 : 0.075), L.H * 0.995, L.H * (L.portrait ? 0.2 : 0.27), 320 / 480);
+    stand(q('.stl'), L.W * (L.narrow ? 0.9 : 0.925), L.H * 0.995, L.H * (L.portrait ? 0.2 : 0.28), 460 / 520);
     Object.assign(q('.trunk-top').style, { left: `${Math.max(72, 76 * L.u) + 28}px`, top: '12px' });
   };
   const openCard = (id) => {

@@ -367,16 +367,22 @@
 /* ---- keeping: trunk, globe room, press */
 .trunk-view, .globe-room, .press-view { position: absolute; inset: 0; }
 .trunk-top { position: absolute; z-index: 9; }
-.trunk-box { position: absolute; background: #8B5A2B; border: 6px solid var(--navy); box-shadow: 8px 10px 0 rgba(20, 38, 74, 0.4); z-index: 4; }
-.trunk-box .lid { position: relative; background: #1D8F94; border-bottom: 8px solid var(--gold); border-radius: 40px 40px 0 0; }
-.trunk-box .body { position: relative; background: #8B5A2B; background-image: repeating-linear-gradient(90deg, rgba(20, 38, 74, 0.14) 0 3px, transparent 3px 36px); }
+.trunk-box { position: absolute; background: #8B5A2B; background-image: repeating-linear-gradient(90deg, rgba(20, 38, 74, 0.18) 0 3px, transparent 3px 44px), linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(20, 38, 74, 0.2)); border: 6px solid var(--navy); border-radius: 36px 36px 10px 10px; box-shadow: 8px 10px 0 rgba(20, 38, 74, 0.4); z-index: 4; }
+.trunk-box .strap { position: absolute; top: 0; bottom: 0; width: 5%; background: #5A3416; border-left: 3px solid var(--navy); border-right: 3px solid var(--navy); }
+.trunk-box .strap.s1 { left: 5%; } .trunk-box .strap.s2 { right: 5%; }
+.trunk-box .brass { position: absolute; width: 34px; height: 34px; background: var(--gold); border: 3px solid var(--navy); border-radius: 6px; }
+.trunk-box .brass.tl { left: -4px; top: -4px; border-top-left-radius: 30px; } .trunk-box .brass.tr { right: -4px; top: -4px; border-top-right-radius: 30px; }
+.trunk-box .brass.bl { left: -4px; bottom: -4px; } .trunk-box .brass.br { right: -4px; bottom: -4px; }
+.trunk-box .clasp { position: absolute; left: 50%; bottom: -3px; width: 56px; height: 30px; margin-left: -28px; background: var(--gold); border: 3px solid var(--navy); border-radius: 6px 6px 0 0; }
+.trunk-box .lining { position: absolute; background: var(--paper); background-image: repeating-linear-gradient(90deg, rgba(29, 143, 148, 0.2) 0 18px, transparent 18px 36px), radial-gradient(rgba(20, 38, 74, 0.2) 1.2px, transparent 1.6px); background-size: auto, 7px 7px; border: 4px solid var(--navy); border-radius: 26px 26px 6px 6px; box-shadow: inset 0 8px 0 rgba(20, 38, 74, 0.22); z-index: 1; }
 .lbl-btn { position: absolute; padding: 0; background: none; }
 .lbl { position: relative; display: block; transform: rotate(var(--rot)); }
-.lbl-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lbl-em { position: absolute; left: 22%; top: 8%; width: 56%; height: 52%; display: block; }
+.lbl-bg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lbl-em { position: absolute; left: 24%; top: 5%; width: 52%; height: 48%; display: block; }
 .lbl-em svg { width: 100%; height: 100%; display: block; }
-.lbl-name { position: absolute; left: 4%; right: 4%; top: 54%; text-align: center; font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; font-size: calc(var(--u) * 18); line-height: 1; color: var(--navy); }
-.lbl-kind { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; font-weight: 700; font-size: 15px; color: var(--navy); opacity: 0.8; }
+.lbl-name { position: absolute; left: 8%; right: 8%; top: 55%; height: 33%; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; line-height: 0.95; color: var(--paper-white); }
+.lbl-kind { position: absolute; right: 7%; top: 5%; width: 22%; height: 22%; display: grid; place-items: center; background: var(--paper-white); border: 2px solid var(--navy); border-radius: 50%; }
+.lbl-glyph { width: 74%; height: 74%; display: block; }
 .card-slot { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 .card-slot > * { pointer-events: auto; }
 .lbl-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 640px); background: var(--paper); border: 6px solid var(--navy); box-shadow: 8px 10px 0 rgba(20, 38, 74, 0.45); padding: 16px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
@@ -500,7 +506,6 @@
 [data-orient='portrait'] .rule { font-size: max(17px, calc(var(--u) * 19)); }
 
 .narrow .tray .rail .badge.sticker { width: 60px; }
-.narrow .lbl-name { font-size: 15px; white-space: normal; line-height: 1; top: 52%; }
 .narrow .pitem .word, .narrow .pactions .ticket:not(.main) .word { font-size: 18px; }
 .narrow .pitem .stub, .narrow .pactions .stub { width: 44px; margin-right: 6px; }
 .narrow .pitem .face, .narrow .pactions .ticket .face { padding-right: 10px; }
