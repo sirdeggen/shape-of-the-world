@@ -262,9 +262,22 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     const done = phase === 'solved' && collapsed;
     panel.classList.toggle('done', done);
     const w = L.letter.w;
+    const h84 = Math.max(84, 84 * L.u);
+    if (done && L.portrait && !L.narrow) {
+      // a wide folded letter has room beside a short head: the ticket sits there, inside the letter's own band, clear of the words
+      const from = panel.querySelector('.l-from').getBoundingClientRect();
+      const spk = panel.querySelector('.speaker').getBoundingClientRect();
+      const st = ctx.stage.getBoundingClientRect();
+      const tw = 200;
+      if (spk.left - (from.right + 24) >= tw + 16) {
+        actions.style.left = `${from.right - st.left + 24 + tw / 2}px`;
+        actions.style.top = `${panel.offsetTop + panel.offsetHeight / 2}px`;
+        return;
+      }
+    }
     const top = done ? panel.offsetTop + panel.offsetHeight + 12 : L.letter.y + L.letter.h + 8;
     actions.style.left = `${L.letter.x + w / 2}px`;
-    actions.style.top = `${top + Math.max(84, 84 * L.u) / 2}px`;
+    actions.style.top = `${top + h84 / 2}px`;
   }
   /** If the unfolded letter would run into the figures, it folds to its stamp (tap the head to read again). */
   function settlePanel(L) {

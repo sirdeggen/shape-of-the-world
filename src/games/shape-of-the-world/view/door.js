@@ -70,7 +70,8 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
   kidEl.setAttribute('role', 'button');
   kidEl.tabIndex = 0;
   kidEl.setAttribute('aria-label', `Hear ${kid.name} say hello`);
-  ctx.bind(kidEl, () => { if (d.step === 'hello') ctx.speakText(kid.hello[1]); });
+  // tapping the child hears the hello again and shows it in writing (also her way in when nothing can be heard)
+  ctx.bind(kidEl, () => { if (d.step === 'hello') { ctx.say(kid.hello[0], { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false, hold: true }); ctx.speakText(kid.hello[1]); } });
   const peeked = puzzle.id === 'p3.3' && cur.state?.choice === 'peek';
   const closedKept = puzzle.id === 'p3.3' && cur.state?.choice === 'keep';
   /** She peeked: the flap is open, so she tapes it and says sorry before the hello (mending is the good act). */

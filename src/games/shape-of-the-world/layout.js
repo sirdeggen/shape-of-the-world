@@ -37,7 +37,7 @@ export function computeLayout(W, H, mode = '') {
     const boardW = Wd - 48;
     // the caption band (Stella's lines) sits between the buttons and the board; the board gives up the room it takes
     const boardY = hdrH + 80;
-    const boardH = Hd * 0.40 - 40;
+    const boardH = Hd * 0.40 - 52;
     const panelY = boardY + boardH + 10;
     const bandH = Math.min(mode === 'rows' ? 270 : 240, Hd * 0.26);
     const ground = Hd - 14;

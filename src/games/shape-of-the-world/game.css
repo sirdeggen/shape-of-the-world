@@ -679,7 +679,9 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 
 /* a solved letter keeps only its head; the Fly / Post ticket takes the room under it, fading in after the ticks have been seen */
 .panel.letter.done .l-lines, .panel.letter.done .l-body { display: none; }
-.panel.letter.done { padding-bottom: calc(var(--u) * 12); }
+.panel.letter.done { padding: calc(var(--u) * 8) calc(var(--u) * 20); }
+.panel.letter.done .stamp { width: 56px; height: 56px; }
+.panel.letter.done .speaker { width: 56px; height: 56px; }
 .actions > .ticket { animation: ticket-in 0.4s ease-out 0.9s backwards; }
 @keyframes ticket-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .actions > .ticket { animation: none; } }

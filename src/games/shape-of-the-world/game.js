@@ -87,6 +87,7 @@ export function mount(root, { audio, onHome } = {}) {
       bubble.style.top = `${where.y}px`;
       bubble.style.width = `${where.w}px`;
       bubble.style.maxWidth = `${layout.W - 16}px`;
+      bubble.style.fontSize = '';
       bubble.classList.toggle('cap', Boolean(where.cap));
       bubble.classList.toggle('tail', Boolean(where.head));
       if (where.head) {
@@ -98,6 +99,11 @@ export function mount(root, { audio, onHome } = {}) {
         bubble.style.setProperty('--tail', `${Math.max(22, Math.min(bw - 22, where.head[0] - left))}px`);
       }
       // a line in the caption band is centred in it; any other line slides up rather than hang below its limit
+      if (where.cap && where.h) {
+        // a long line shrinks (never below 18 px) until it fits its band, so it can never run over the board
+        let fs = parseFloat(globalThis.getComputedStyle(bubble).fontSize);
+        while (bubble.offsetHeight > where.h + 2 && fs > 18) { fs -= 1; bubble.style.fontSize = `${fs}px`; }
+      }
       if (where.cap) bubble.style.top = `${where.y + Math.max(0, (where.h - bubble.offsetHeight) / 2)}px`;
       else if (where.maxBottom) bubble.style.top = `${Math.max(where.minTop ?? 4, Math.min(where.y, where.maxBottom - bubble.offsetHeight))}px`;
       bubble.classList.remove('in');

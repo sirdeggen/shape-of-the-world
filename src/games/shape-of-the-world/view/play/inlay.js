@@ -90,6 +90,7 @@ export function createInlay(ctx, play, saved) {
     }
     for (const id of state.seated) seat(id, true);
     for (const o of state.oceans) drawOcean(o, true);
+    settleRibbons();
     scale = pxPerUnit();
     styleHoles();
     buildTray();
@@ -167,6 +168,39 @@ export function createInlay(ctx, play, saved) {
     g.classList.add('ocean-ribbon');
     svg.querySelector('.oceans').append(g);
     if (!quiet) { g.classList.add('seating'); }
+    settleRibbons();
+  }
+
+  /**
+   * An ocean ribbon that lands on another ribbon moves to the nearest free spot (a search outward in eight directions), inside
+   * the frame. Continents never move: their names belong on them.
+   */
+  function settleRibbons() {
+    const [fx, fy, fw, fh] = frame;
+    const k = 1 / scale;
+    const all = [...svg.querySelectorAll('.ribbon-name')];
+    // getBBox ignores the element's own transform, so it is always the ribbon's home place
+    const boxOf = (g) => { const b = g.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+    const base = new Map(all.map((g) => [g, boxOf(g)]));
+    const placed = [];
+    for (const g of all.filter((e) => !e.classList.contains('ocean-ribbon'))) placed.push(base.get(g));
+    const clash = (r) => placed.some((q) => Math.min(r.x + r.w, q.x + q.w) - Math.max(r.x, q.x) > -3 * k && Math.min(r.y + r.h, q.y + q.h) - Math.max(r.y, q.y) > -3 * k);
+    const inside = (r) => r.x >= fx + 4 * k && r.x + r.w <= fx + fw - 4 * k && r.y >= fy + 4 * k && r.y + r.h <= fy + fh - 4 * k;
+    for (const g of all.filter((e) => e.classList.contains('ocean-ribbon'))) {
+      const b0 = base.get(g);
+      let best = [0, 0];
+      search: for (let step = 0; step <= 30; step += 1) {
+        const rad = step * 7 * k;
+        const dirs = step === 0 ? [[0, 0]] : [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+        for (const [ux, uy] of dirs) {
+          const r = { x: b0.x + ux * rad, y: b0.y + uy * rad, w: b0.w, h: b0.h };
+          if (inside(r) && !clash(r)) { best = [ux * rad, uy * rad]; break search; }
+        }
+      }
+      g.dataset.off = JSON.stringify(best);
+      g.setAttribute('transform', `translate(${best[0]} ${best[1]})`);
+      placed.push({ x: b0.x + best[0], y: b0.y + best[1], w: b0.w, h: b0.h });
+    }
   }
 
   function trayPiece(id) {
