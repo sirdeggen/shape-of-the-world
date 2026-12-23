@@ -162,6 +162,7 @@ export function createInlay(ctx, play, saved) {
       g.classList.add('seating');
       setTimeout(() => g.classList.remove('seating'), 400);
     }
+    settleRibbons();
   }
 
   function drawOcean(id, quiet = false) {
@@ -185,10 +186,11 @@ export function createInlay(ctx, play, saved) {
     const boxOf = (g) => { const b = g.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
     const base = new Map(all.map((g) => [g, boxOf(g)]));
     const placed = [];
-    for (const g of all.filter((e) => !e.classList.contains('ocean-ribbon'))) placed.push(base.get(g));
+    // every ribbon, the continents' names first (the widest keeps its place), looks for the nearest free spot; a name that clashes with nothing stays where it is
+    const order = [...all.filter((e) => !e.classList.contains('ocean-ribbon')).sort((a, b) => base.get(b).w - base.get(a).w), ...all.filter((e) => e.classList.contains('ocean-ribbon'))];
     const clash = (r) => placed.some((q) => Math.min(r.x + r.w, q.x + q.w) - Math.max(r.x, q.x) > -3 * k && Math.min(r.y + r.h, q.y + q.h) - Math.max(r.y, q.y) > -3 * k);
     const inside = (r) => r.x >= fx + 4 * k && r.x + r.w <= fx + fw - 4 * k && r.y >= fy + 4 * k && r.y + r.h <= fy + fh - 4 * k;
-    for (const g of all.filter((e) => e.classList.contains('ocean-ribbon'))) {
+    for (const g of order) {
       const b0 = base.get(g);
       let best = [0, 0];
       search: for (let step = 0; step <= 30; step += 1) {
@@ -200,7 +202,7 @@ export function createInlay(ctx, play, saved) {
         }
       }
       g.dataset.off = JSON.stringify(best);
-      g.setAttribute('transform', `translate(${best[0]} ${best[1]})`);
+      if (best[0] || best[1]) g.setAttribute('transform', `translate(${best[0]} ${best[1]})`); else g.removeAttribute('transform');
       placed.push({ x: b0.x + best[0], y: b0.y + best[1], w: b0.w, h: b0.h });
     }
   }

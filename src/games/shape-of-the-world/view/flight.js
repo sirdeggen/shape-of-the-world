@@ -47,7 +47,14 @@ export function mountFlight(ctx, { id }) {
   sceneFor(ctx, puzzle.chapter, { play: false });
   ctx.veil(false);
   ctx.sfx.flap();
-  ctx.later(() => ctx.say(line, { who: 'stella', at: { x: ctx.layout.W * 0.12, y: ctx.layout.H * 0.035, w: ctx.layout.W * (ctx.layout.portrait ? 0.56 : 0.55) } }), 200);
+  ctx.later(() => {
+    const L = ctx.layout;
+    // beside the Home badge and left of the Skip ticket, never under either
+    const home = Math.max(72, 76 * L.u) + 24;
+    const x = L.narrow ? home : L.W * 0.12;
+    const w = L.narrow ? L.W - x - 150 : L.W * (L.portrait ? 0.56 : 0.55);
+    ctx.say(line, { who: 'stella', at: { x, y: L.H * 0.035, w } });
+  }, 200);
   return {
     el,
     relayout: () => mini.redraw(),
