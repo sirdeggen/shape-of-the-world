@@ -35,8 +35,8 @@
 .ticket .sh, .tool .sh { background: var(--navy); transform: translate(4px, 6px); }
 .ticket.navy .face, .tool.navy .face { background: var(--navy); }
 .ticket.navy .sh, .tool.navy .sh { background: #0b1736; }
-.ticket.vermilion .face, .tool.vermilion .face { background: var(--verm); }
-.ticket.teal .face, .tool.teal .face { background: var(--teal); }
+.ticket.vermilion .face, .tool.vermilion .face { background: #c93a1e; }
+.ticket.teal .face, .tool.teal .face { background: #15737a; }
 .ticket.gold .face { background: var(--gold); color: var(--navy); }
 .ticket .face { position: relative; inset: auto; height: 100%; padding: 0 22px 0 0; gap: 0; transition: transform 70ms; }
 .ticket:active .face, .tool:active .face { transform: translate(3px, 4px); }

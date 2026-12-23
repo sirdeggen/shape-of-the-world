@@ -12,7 +12,7 @@ import { FACTS } from './facts.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
 const atlas = JSON.parse(readFileSync(resolve(repo, 'src/games/shape-of-the-world/data/atlas.json'), 'utf8'));
-const { PLACE } = await import(pathToFileURL(resolve(repo, 'src/games/shape-of-the-world/places.js')).href);
+const { PLACE } = await import(pathToFileURL(resolve(repo, 'src/games/shape-of-the-world/content/places.js')).href);
 const out = [];
 let bad = 0;
 const say = (s) => { out.push(s); console.log(s); };
@@ -24,7 +24,8 @@ const long = (where, s, max = 14) => { if (words(s) > max) fail(`${where}: ${wor
 const US_GEO = {}; const WORLD_GEO = {};
 for (const p of Object.values(PLACE)) (p.map === 'us' ? US_GEO : p.map === 'world' ? WORLD_GEO : {})[p.id] = p.geo;
 for (const [id, [geo]] of Object.entries(NEW_PLACES)) {
-  if (PLACE[id]) fail(`new id ${id} collides with an old place`);
+  // the build has added the six new rows to places.js: each must now exist, on the world map, with the geo the design names
+  if (!PLACE[id] || PLACE[id].geo !== geo || PLACE[id].map !== 'world') fail(`new id ${id} is missing from places.js or has the wrong shape`);
   WORLD_GEO[id] = geo;
   if (!atlas.world.shapes[geo]) fail(`new id ${id} has no shape ${geo}`);
 }
