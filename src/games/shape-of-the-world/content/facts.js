@@ -71,6 +71,10 @@ export const NEI = {
   CA: { N: ['OR'], E: ['NV', 'AZ'] },
   ID: { N: [], E: ['MT', 'WY'], S: ['NV', 'UT'], W: ['WA', 'OR'] },
   NV: { N: ['OR', 'ID'], E: ['UT', 'AZ'], S: ['AZ', 'CA'], W: ['CA'] },
+  UT: { N: ['ID', 'WY'], E: ['WY', 'CO'], S: ['AZ'], W: ['NV'] },
+  WY: { N: ['MT'], E: ['SD', 'NE'], S: ['CO', 'UT'], W: ['ID', 'UT'] },
+  MT: { E: ['ND', 'SD'], S: ['WY', 'ID'], W: ['ID'] },
+  AZ: { N: ['UT'], E: ['NM'], W: ['NV', 'CA'] },
 };
 /** Shape cues the letters use, from the state's own outline. */
 export const SHAPE = {
@@ -84,4 +88,5 @@ export const INSET_STATES = ['AK', 'HI'];
 /** Which states touch which, from the us-atlas topology (topojson neighbors), for the states a puzzle uses. */
 export const TOUCH = {
   OR: ['WA', 'ID', 'NV', 'CA'], WA: ['OR', 'ID'], ID: ['WA', 'OR', 'NV', 'UT', 'WY', 'MT'], CA: ['OR', 'NV', 'AZ'], NV: ['OR', 'ID', 'UT', 'AZ', 'CA'], AK: [], HI: [],
+  UT: ['ID', 'WY', 'CO', 'AZ', 'NV'], WY: ['MT', 'SD', 'NE', 'CO', 'UT', 'ID'], MT: ['ID', 'WY', 'SD', 'ND'], AZ: ['CA', 'NV', 'UT', 'NM'],
 };

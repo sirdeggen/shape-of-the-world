@@ -101,7 +101,7 @@ export const PUZZLES = [
     expect: ['OK'], solution: ['OK'],
     nearMiss: { NM: 'New Mexico has Texas to the south too. But it has no handle.', NE: 'Nebraska has a handle on the west. Its south is Kansas, not Texas.' } },
   { id: 'p3.2', chapter: 3, n: 2, title: 'Corn Country', d: 5, kind: 'clue', idea: 'Two clues leave one state. Each clue is needed.', from: 'bella', to: 'ruby',
-    board: 'us', pool: ['IA', 'MN', 'WI', 'IL', 'MO', 'NE', 'SD', 'KS', 'ND'], fragment: true,
+    board: 'us', pool: ['IA', 'MN', 'WI', 'IL', 'MO', 'NE', 'SD', 'KS', 'ND', 'OK', 'CO', 'AR-US', 'TX', 'WY', 'MT', 'NM'], fragment: true,
     cards: [
       { id: 'a', type: 'nei', arg: ['S', 'MO'], text: 'Her state has Missouri to the south.' },
       { id: 'b', type: 'nei', arg: ['E', 'WI'], text: 'Her state has Wisconsin to the east.' },
@@ -110,7 +110,7 @@ export const PUZZLES = [
     expect: ['IA'], solution: ['IA'],
     nearMiss: { IL: 'Illinois has Missouri to the south. Wisconsin is to its north.', MN: 'Minnesota has Wisconsin to the east. Its south is Iowa.' } },
   { id: 'p3.3', chapter: 3, n: 3, title: 'The Gust', d: 6, kind: 'clue', idea: 'A sealed letter: read the outside, or peek inside?', from: 'luke', to: 'wren', finder: 'wes',
-    board: 'us', pool: ['OR', 'WA', 'ID', 'CA', 'NV', 'AK', 'HI'], fragment: false, sealed: true,
+    board: 'us', pool: ['OR', 'WA', 'ID', 'CA', 'NV', 'AK', 'HI', 'UT', 'AZ', 'MT', 'WY'], fragment: false, sealed: true,
     cards: [
       { id: 'a', type: 'water', arg: 'Pacific Ocean', text: "Wren's state touches the Pacific Ocean.", outside: true },
       { id: 'b', type: 'touch', arg: 'ID', text: "Wren's state touches Idaho.", outside: true },
@@ -122,7 +122,7 @@ export const PUZZLES = [
 
   // ================================================================== chapter 4: hot, cold, in between
   { id: 'p4.1', chapter: 4, n: 1, title: 'The Hot Belt', d: 5, kind: 'clue', idea: 'The tropics: a belt where the sun can stand overhead.', from: 'tristan', to: ['zawadi', 'neema'],
-    board: 'world', pool: ['KEN', 'TZ', 'UG', 'ET', 'NG', 'EG', 'ZA', 'DZ', 'MZ'], fragment: false,
+    board: 'world', pool: ['KEN', 'TZ', 'UG', 'ET', 'NG', 'EG', 'ZA', 'DZ', 'MZ', 'SDN', 'LBY', 'BR', 'VE', 'COL', 'PG', 'AU', 'MX', 'JP'], fragment: false,
     cards: [
       { id: 'a', type: 'zone', arg: 'tropics', text: 'The sun can stand right over their towns.' },
       { id: 'b', type: 'water', arg: 'Indian Ocean', text: 'Their country has a coast on the Indian Ocean.' },
@@ -131,7 +131,7 @@ export const PUZZLES = [
     expect: ['KEN', 'TZ'], solution: ['KEN'],
     nearMiss: { ZA: 'South Africa has the Indian Ocean. Cape Town is south of the hot belt.', UG: 'Uganda is in the hot belt. It has no sea at all.', NG: 'Nigeria is hot. Its sea is the Atlantic.', MZ: 'Mozambique has an Indian Ocean coast. Maputo is south of the hot belt.' } },
   { id: 'p4.2', chapter: 4, n: 2, title: 'The Sun That Does Not Set', d: 6, kind: 'clue', idea: 'Inside the Arctic Circle the sun can stay up all night.', from: 'mia', to: 'leif',
-    board: 'world', pool: ['NO', 'FIN', 'IS', 'GL', 'CAN'], fragment: true,
+    board: 'world', pool: ['NO', 'FIN', 'IS', 'GL', 'CAN', 'RU', 'ES', 'USA'], fragment: true,
     cards: [
       { id: 'a', type: 'zone', arg: 'arctic', text: 'His town is inside the Arctic Circle.' },
       { id: 'b', type: 'cont', arg: 'europe', text: 'His country is in Europe.' },
@@ -141,7 +141,7 @@ export const PUZZLES = [
     expect: ['NO'], solution: ['NO'],
     nearMiss: { IS: 'Reykjavik is just south of the Arctic Circle.', GL: 'Greenland has fjords and is in the Arctic. It is in North America.', CAN: 'Inuvik is inside the Arctic Circle. Canada is in North America.', FIN: 'Finland is in Europe and the Arctic. Its coast has no fjords.' } },
   { id: 'p4.3', chapter: 4, n: 3, title: 'Christmas at the Beach', d: 7, kind: 'clue', idea: 'South of the equator the seasons are upside down.', from: 'olivia', to: ['jack', 'aroha', 'lucia'],
-    board: 'world', pool: ['AU', 'NZ', 'CL', 'AR', 'ZA', 'PE', 'MG', 'PG', 'JP', 'USA'], fragment: false, mixedUp: true,
+    board: 'world', pool: ['AU', 'NZ', 'CL', 'AR', 'ZA', 'PE', 'MG', 'PG', 'JP', 'USA', 'UY', 'MZ', 'BR', 'BOL', 'ES', 'CAN'], fragment: false, mixedUp: true,
     cards: [
       { id: 'a', type: 'hemi', arg: 'south', text: 'It is summer at Christmas in their towns.' },
       { id: 'b', type: 'zone', arg: 'temperate', text: 'Their towns have four seasons, not just hot.' },
@@ -153,7 +153,7 @@ export const PUZZLES = [
 
   // ================================================================== chapter 5: say hello
   { id: 'p5.1', chapter: 5, n: 1, title: 'Hola, No Sea', d: 5, kind: 'clue', idea: 'A country with no sea coast is landlocked.', from: 'hugh', to: 'tomas', hello: 'es',
-    board: 'world', pool: ['BOL', 'PY', 'PE', 'CL', 'AR', 'UY', 'COL', 'VE', 'BR'], fragment: false,
+    board: 'world', pool: ['BOL', 'PY', 'PE', 'CL', 'AR', 'UY', 'COL', 'VE', 'BR', 'MX', 'KEN', 'TZ', 'MZ', 'ZA', 'SDN', 'PG'], fragment: false,
     cards: [
       { id: 'a', type: 'landlocked', arg: true, text: 'His country has no sea coast.' },
       { id: 'b', type: 'zone', arg: 'tropics', text: 'The sun can stand right over his town.' },
@@ -162,7 +162,7 @@ export const PUZZLES = [
     expect: ['BOL'], solution: ['BOL'],
     nearMiss: { PY: 'Paraguay has no sea too. But Asunción is south of the hot belt.', PE: 'Lima is in the hot belt. Peru has a long sea coast.', COL: 'Bogotá is in the hot belt. Colombia has two sea coasts.' } },
   { id: 'p5.2', chapter: 5, n: 2, title: 'Marhaba and the Nile', d: 7, kind: 'clue', idea: 'Two countries can share a river. A sea can tell them apart.', from: 'bella', to: 'zainab', hello: 'ar',
-    board: 'world', pool: ['EG', 'SDN', 'LBY', 'SA', 'DZ', 'UG', 'ET'], fragment: false,
+    board: 'world', pool: ['EG', 'SDN', 'LBY', 'SA', 'DZ', 'UG', 'ET', 'ES', 'NG', 'KEN', 'TZ', 'ZA', 'MG', 'USA', 'NO', 'JP'], fragment: false,
     cards: [
       { id: 'a', type: 'river', arg: 'Nile', text: 'The Nile River flows through her country.' },
       { id: 'b', type: 'water', arg: 'Mediterranean Sea', text: 'Her country has a coast on the Mediterranean Sea.' },
