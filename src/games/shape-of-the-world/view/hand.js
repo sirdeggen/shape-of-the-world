@@ -24,7 +24,7 @@ export function createHand(ctx, root) {
     el.classList.add('movable');
     el.style.touchAction = 'none';
     el.addEventListener('pointerdown', (e) => {
-      if (drag) return;
+      if (drag) { if (drag.el.isConnected && performance.now() - drag.t < 8000) return; cancelDrag(); }
       e.preventDefault();
       e.stopPropagation();
       el.setPointerCapture?.(e.pointerId);
@@ -92,6 +92,20 @@ export function createHand(ctx, root) {
     }
   }
 
+  /** Drop whatever is being dragged without placing it (a relayout rebuilt the element, the pointer was lost). */
+  function cancelDrag() {
+    const d = drag;
+    drag = null;
+    if (!d) return;
+    d.el.classList?.remove('lifted');
+    d.ghost?.remove();
+    if (d.moved) d.cb.cancel?.(d.item);
+  }
+  // the element that owns a drag can be rebuilt by a relayout, and then its own pointerup never arrives
+  const lost = (e) => { if (drag && e.pointerId === drag.id && !drag.el.isConnected) cancelDrag(); };
+  globalThis.addEventListener?.('pointerup', lost, true);
+  globalThis.addEventListener?.('pointercancel', lost, true);
+
   /** A tap on a target while something is in hand sends it there. Returns true when it was used. */
   function tapAt(x, y) {
     if (!held) return false;
@@ -101,5 +115,6 @@ export function createHand(ctx, root) {
     return true;
   }
 
-  return { liftFor, movable, tapAt, get held() { return held; }, clear: () => setHeld(null), setHeld, toStage };
+  const destroy = () => { cancelDrag(); globalThis.removeEventListener?.('pointerup', lost, true); globalThis.removeEventListener?.('pointercancel', lost, true); };
+  return { liftFor, movable, tapAt, cancelDrag, destroy, get held() { return held; }, clear: () => setHeld(null), setHeld, toStage };
 }
