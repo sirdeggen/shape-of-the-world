@@ -81,8 +81,14 @@ function verandaDecor(ctx, el, go, lift = false) {
   ctx.bind(q('[data-id=press]'), () => ctx.go('press'));
   return (L, spots) => {
     const cell = (sel, cx, cy, w, h) => { const e = q(sel); Object.assign(e.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` }); };
-    const big = Math.max(120, 140 * L.u);
-    if (!L.portrait) {
+    const big = L.narrow ? 112 : Math.max(120, 140 * L.u);
+    if (L.narrow) {
+      const y = lift ? 0.66 : 0.84;
+      cell('.trunk', L.W * 0.2, L.H * y, big * 1.05, big * 0.85);
+      cell('.desk', L.W * 0.5, L.H * y, big * 1.05, big * 0.85);
+      cell('.press', L.W * 0.8, L.H * y, big * 1.05, big * 0.85);
+      cell('.globe', L.W * 0.5, L.H * (lift ? 0.45 : 0.62), big * 1.5, big * 1.5);
+    } else if (!L.portrait) {
       cell('.desk', L.W * 0.74, L.H * 0.75, big * 1.4, big * 1.12);
       cell('.trunk', L.W * 0.12, L.H * 0.75, big * 1.4, big * 1.08);
       cell('.globe', L.W * 0.44, L.H * 0.57, big * 1.5, big * 1.5);

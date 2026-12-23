@@ -169,7 +169,7 @@ export function createInlay(ctx, play, saved) {
     const Lr = ctx.layout;
     const n = Math.max(1, (phase2 ? 5 : order.filter((x) => !state.seated.includes(x)).length) + 0);
     const fitPx = Math.sqrt(((Lr.tray.w - 110) * (Lr.tray.h - 20)) / (Math.max(3, order.length - state.seated.filter((x) => order.includes(x)).length) * 2.5));
-    const px = Math.max(66, Math.min(140, fitPx, Math.max(96, Math.max(bw, bh) * 0.36)));
+    const px = Math.max(60, Math.min(140, fitPx * (Lr.narrow ? 0.72 : 1), Math.max(96, Math.max(bw, bh) * 0.36)));
     const pad = 6;
     const k = Math.max(bw, bh) / px;
     const note = p.notes?.[id];

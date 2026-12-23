@@ -40,10 +40,10 @@ export function computeLayout(W, H) {
     const panelH = Math.max(150, ground - bandH - panelY - 10);
     if (narrow) {
       // a phone: the tray runs the full width; the two figures stand small at its ends
-      const trayH = 150 / u;
+      const trayH = 196 / u;
       const g2 = Hd - 6 / u;
       const bY = hdrH + 8;
-      const bH = Math.max(300 / u, Hd * 0.34);
+      const bH = Math.max(250 / u, Hd * 0.28);
       const pY = bY + bH + 8 / u;
       d = {
         board: { x: 6 / u, y: bY, w: Wd - 12 / u, h: bH },

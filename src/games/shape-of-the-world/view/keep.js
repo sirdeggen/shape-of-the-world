@@ -49,13 +49,13 @@ export function mountTrunk(ctx, { from = 'veranda', chapter = null } = {}) {
     const lid = q('.lid'); const body = q('.body');
     lid.style.height = `${bh * 0.4}px`; body.style.height = `${bh * 0.6}px`;
     lid.innerHTML = ''; body.innerHTML = '';
-    const zones = [[lid, 15, bw * 0.92, bh * 0.36], [body, 20, bw * 0.96, bh * 0.56]];
+    const zones = L.narrow ? [[body, 20, bw * 0.96, bh * 0.56], [lid, 15, bw * 0.92, bh * 0.36]] : [[lid, 15, bw * 0.92, bh * 0.36], [body, 20, bw * 0.96, bh * 0.56]];
     let i = 0;
     for (const [zone, cap, zw, zh] of zones) {
-      const cols = L.portrait ? 5 : 7;
+      const cols = L.narrow ? 4 : L.portrait ? 5 : 7;
       const rows = Math.ceil(cap / cols);
       const cw = zw / cols; const ch = zh / rows;
-      const sz = Math.max(64, Math.min(100, Math.min(cw, ch) * 0.9));
+      const sz = Math.max(L.narrow ? 64 : 64, Math.min(100, Math.min(cw, ch) * (L.narrow ? 0.8 : 0.9)));
       for (let n = 0; n < cap && i < labels.length; n += 1, i += 1) {
         const id = labels[i];
         const r = rng(hashSeed(id));

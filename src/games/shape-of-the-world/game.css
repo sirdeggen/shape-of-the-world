@@ -498,3 +498,27 @@
 .pitem { align-items: center; }
 [data-orient='portrait'] .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 0 10px; }
 [data-orient='portrait'] .rule { font-size: max(17px, calc(var(--u) * 19)); }
+
+.narrow .tray .rail .badge.sticker { width: 60px; }
+.narrow .lbl-name { font-size: 15px; white-space: normal; line-height: 1; top: 52%; }
+.narrow .pitem .word, .narrow .pactions .ticket:not(.main) .word { font-size: 18px; }
+.narrow .pitem .stub, .narrow .pactions .stub { width: 44px; margin-right: 6px; }
+.narrow .pitem .face, .narrow .pactions .ticket .face { padding-right: 10px; }
+.narrow .ptools .tool { width: 80px; height: 80px; }
+.narrow .tray.has-undo .rail { padding-right: 96px; }
+.narrow .grownups .sheet { font-size: 15px; padding: 10px; line-height: 1.16; }
+.narrow .grownups h3 { margin: 4px 0 0; }
+.narrow .grownups h2 { font-size: 30px; margin: 0; }
+.narrow .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.narrow .rule { font-size: 16px; min-height: 60px; padding: 2px; gap: 6px; }
+.narrow .rule .ring { width: 24px; height: 24px; }
+.narrow .panel.letter .l-head { gap: 8px; }
+.narrow .l-from { font-size: 22px; }
+
+/* a phone has no room beside the tray: the figures rest while she works, and the tray is the full width */
+.narrow .play .fig { display: none; }
+.narrow .tray .rail { padding: 0 4px; }
+.narrow .tray .undo { right: 6px; }
+.narrow .tray.has-undo .rail { width: calc(100% - 96px); padding-right: 0; }
+.narrow .sp-env { display: none; }
+.narrow .sealpop { padding: 6px 8px; }

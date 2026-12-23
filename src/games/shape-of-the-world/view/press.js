@@ -8,7 +8,7 @@ import { CONTINENTS } from '../content/puzzles.js';
 import { stand } from '../layout.js';
 
 const STARTERS = ['AU', 'BR', 'IT', 'JP', 'GB', 'IN', 'CAN', 'MG', 'MX', 'EG', 'TX', 'FL'];
-const PAGE = 8;
+const PAGE_SIZE = 8;
 
 /** Free play: the Poster Press. She prints her own travel posters from any shape she has met (design 5.5). */
 export function mountPress(ctx) {
@@ -60,6 +60,7 @@ export function mountPress(ctx) {
     let pager = '';
     if (tab === 'shape') {
       const all = known();
+      const PAGE = ctx.layout.narrow ? 4 : PAGE_SIZE;
       const pages = Math.max(1, Math.ceil(all.length / PAGE));
       page = Math.min(page, pages - 1);
       html = `<div class="pgrid">${all.slice(page * PAGE, page * PAGE + PAGE).map((id) => { const sh = shapeFor(id); return `<button type="button" class="pcell ${po.place === id ? 'sel' : ''}" data-id="shape.${id}" aria-label="${ctx.esc(PLACE[id].name)}"><svg viewBox="0 0 100 80">${sh ? `<g transform="translate(50 40) scale(${64 / Math.max(sh.b[2], sh.b[3])}) translate(${-(sh.b[0] + sh.b[2] / 2)} ${-(sh.b[1] + sh.b[3] / 2)})"><path d="${sh.d}" fill="#1D8F94" stroke="#14264A" stroke-width="${2.4 / (64 / Math.max(sh.b[2], sh.b[3]))}"/></g>` : '<circle cx="50" cy="40" r="26" fill="#1D8F94"/>'}</svg><span>${ctx.esc(PLACE[id].name)}</span></button>`; }).join('')}</div>`;
@@ -138,7 +139,7 @@ export function mountPress(ctx) {
 
   const relayout = (L) => {
     const f = q('.pframe-big');
-    const ph = L.portrait ? Math.min(L.H * 0.38, L.W * 0.8 * 4 / 3) : L.H * 0.7;
+    const ph = L.narrow ? L.H * 0.3 : L.portrait ? Math.min(L.H * 0.38, L.W * 0.8 * 4 / 3) : L.H * 0.7;
     const pw = ph * 3 / 4;
     Object.assign(f.style, { height: `${ph + 28}px`, width: `${pw + 28}px`, left: `${L.portrait ? (L.W - pw) / 2 - 14 : L.W * 0.14}px`, top: `${L.portrait ? L.hdr.h + 6 : L.H * 0.12}px` });
     const tl = q('.ptools'); const pn = q('.ppanel'); const ac = q('.pactions');
