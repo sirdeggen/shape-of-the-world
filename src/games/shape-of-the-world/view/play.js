@@ -1,6 +1,6 @@
 import { PUZZLES, CHAPTERS, KIDS } from '../content/puzzles.js';
 import { CAST } from '../../../cast.js';
-import { ticket, speaker } from '../art/ui.js';
+import { ticket, tool, speaker } from '../art/ui.js';
 import { audrey, stella, friend } from '../art/characters.js';
 import { stand, place } from '../layout.js';
 import { createHand } from './hand.js';
@@ -47,7 +47,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
       <div class="l-lines">${letterLines.map((l) => `<p>${ctx.esc(l)}</p>`).join('')}</div>
       <div class="l-body"></div>
     </div>
-    <div class="tray"><div class="rail"></div><div class="undo">${ticket({ word: 'Take back', icon: 'undo', id: 'undo', cls: 'sm' })}</div></div>
+    <div class="tray"><div class="rail"></div><div class="undo">${tool({ word: 'Take back', icon: 'undo', id: 'undo', ink: 'teal' })}</div></div>
     <div class="ledge"></div>
     <div class="fig audrey-fig">${audrey('reading')}</div>
     <div class="fig stella-fig">${stella('idle')}</div>

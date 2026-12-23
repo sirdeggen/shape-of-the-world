@@ -264,10 +264,8 @@
 .badge.pulse { animation: ring 0.9s ease-in-out 3; }
 
 .tray .undo { position: absolute; right: 8px; bottom: 8px; z-index: 3; }
-.tray.has-undo .rail { width: calc(100% - 190px); margin-right: auto; }
-[data-orient='portrait'] .tray.has-undo .rail { width: 100%; }
-[data-orient='portrait'] .tray .undo { top: 6px; bottom: auto; }
-.narrow .tray.has-undo .rail { width: calc(100% - 80px); }
+.tray .undo .tool { width: 88px; height: 88px; }
+.tray.has-undo .rail { width: calc(100% - 104px); margin-right: auto; }
 .tray .undo[hidden] { display: none; }
 
 .panel.letter.folded .l-lines { display: none; }
