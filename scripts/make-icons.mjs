@@ -21,12 +21,14 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+const ULTRA = [39, 75, 160, 255];
+const NAVY = [20, 38, 74, 255];
+const GOLD = [244, 183, 49, 255];
+const RAY = [52, 92, 178, 255];
+const CREAM = [246, 234, 203, 255];
+const WHITE = [255, 248, 230, 255];
+const VERM = [229, 71, 43, 255];
+const SHADOW = [12, 26, 62, 255];
 
 function fillSolid(img, color) {
   const [r, g, b, a] = color;
@@ -115,35 +117,51 @@ function fillPoly(img, pts, color) {
   }
 }
 
+/** The icon: a poster of a turning globe with a white stork across it (same picture as public/favicon.svg). */
 function drawScene(img, pad) {
   const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
   const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+  const u = (n) => pad + (n / 100) * span;
+  const v = (n) => (n / 100) * span;
+  // sunburst: eighteen thin rays from the middle in a slightly lighter blue
+  for (let i = 0; i < 18; i += 1) {
+    const a0 = (i / 18) * Math.PI * 2;
+    const a1 = a0 + Math.PI / 18;
+    fillPoly(img, [[u(50), u(50)], [u(50 + Math.cos(a0) * 90), u(50 + Math.sin(a0) * 90)], [u(50 + Math.cos(a1) * 90), u(50 + Math.sin(a1) * 90)]], RAY);
+  }
+  // the globe with its flat shadow
+  fillCircle(img, u(54), u(60), v(31), SHADOW);
+  fillCircle(img, u(50), u(55), v(31), NAVY);
+  fillEllipse(img, u(46), u(48), v(8), v(13), GOLD, 0.3);
+  fillEllipse(img, u(60), u(46), v(9), v(6), GOLD, -0.2);
+  fillEllipse(img, u(53), u(64), v(6), v(10), GOLD, 0.2);
+  // the orbit: dashes along a tilted ellipse
+  for (let i = 0; i < 40; i += 1) {
+    const t = (i / 40) * Math.PI * 2;
+    if (i % 2) continue;
+    const x = 50 + Math.cos(t) * 42;
+    const y = 55 + Math.sin(t) * 12 + Math.cos(t) * -8;
+    fillCircle(img, u(x), u(y), v(1.5), CREAM);
+  }
+  // the stork: white body, neck, vermilion bill and legs, with a navy shadow
+  const stork = (dx, dy, body, bill) => {
+    fillEllipse(img, u(38 + dx), u(34 + dy), v(14), v(6), body, -0.25);
+    fillPoly(img, [[u(46 + dx), u(33 + dy)], [u(60 + dx), u(22 + dy)], [u(63 + dx), u(25 + dy)], [u(50 + dx), u(37 + dy)]], body);
+    fillCircle(img, u(62 + dx), u(22 + dy), v(3.4), body);
+    fillPoly(img, [[u(64 + dx), u(20.5 + dy)], [u(82 + dx), u(24 + dy)], [u(64 + dx), u(24.5 + dy)]], bill);
+    fillPoly(img, [[u(24 + dx), u(36 + dy)], [u(28 + dx), u(43 + dy)], [u(17 + dx), u(50 + dy)], [u(15 + dx), u(48 + dy)]], bill);
+    fillPoly(img, [[u(26 + dx), u(36 + dy)], [u(30 + dx), u(42 + dy)], [u(23 + dx), u(53 + dy)], [u(21 + dx), u(51 + dy)]], bill);
+  };
+  stork(2.5, 3.5, SHADOW, SHADOW);
+  stork(0, 0, WHITE, VERM);
+  fillPoly(img, [[u(26), u(31)], [u(40), u(36)], [u(30), u(41)], [u(24), u(36)]], NAVY);
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  fillSolid(img, ULTRA);
+  // the maskable version keeps everything inside the 66 percent safe circle
+  drawScene(img, maskable ? size * 0.17 : size * 0.04);
   return img;
 }
 
