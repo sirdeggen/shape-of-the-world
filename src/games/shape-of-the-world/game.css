@@ -785,3 +785,6 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 .narrow .kind-tour .tray .undo { top: 6px; bottom: auto; right: 6px; }
 .narrow .kind-tour .tray.has-undo .rail { width: calc(100% - 20px); padding-right: 0; }
 .narrow .kind-tour .tray .rail .bag { padding-right: 84px; box-sizing: border-box; }
+
+/* ---- phone, chapter table: three stacked letters only lean a little, so they never ride over each other */
+.narrow .chapter-table[data-ch] .envs .env:nth-child(n) { transform: rotate(calc(var(--rot) * 0.3)); }

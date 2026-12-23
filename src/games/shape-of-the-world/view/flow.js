@@ -331,15 +331,20 @@ export function mountChapter(ctx, { chapter = 1, justDone = null, rest = false }
       1: { x: 0.2, w: 0.62, top: 0.5, h: 0.36 }, 2: { x: 0.2, w: 0.62, top: 0.4, h: 0.44 }, 3: { x: 0.22, w: 0.58, top: 0.46, h: 0.4 },
       4: { x: 0.2, w: 0.62, top: 0.5, h: 0.38 }, 5: { x: 0.2, w: 0.62, top: 0.36, h: 0.44 }, 6: { x: 0.2, w: 0.6, top: 0.46, h: 0.36 },
     };
-    const geo = L.narrow ? { x: 0.05, w: 0.9, top: 0.3, h: 0.5 } : L.portrait ? { ...GEO[chapter], x: 0.05, w: 0.9, top: GEO[chapter].top + 0.02 } : GEO[chapter];
+    // the three letters stop above the two figures' heads, so neither Audrey nor Stella stands in front of a letter
+    const geo = L.narrow ? { x: 0.05, w: 0.9, top: 0.27, h: 0.46 } : L.portrait ? { ...GEO[chapter], x: 0.05, w: 0.9, top: GEO[chapter].top - 0.03, h: GEO[chapter].h - 0.05 } : GEO[chapter];
     const tr = L.narrow ? [geo.x - 0.015, geo.w + 0.03, geo.top + geo.h * 0.28, geo.h * 0.8] : [geo.x - 0.015, geo.w + 0.03, geo.top - 0.02, geo.h + 0.07];
     Object.assign(t.style, { left: `${L.W * tr[0]}px`, width: `${L.W * tr[1]}px`, top: `${L.H * tr[2]}px`, height: `${L.H * tr[3]}px` });
     const tf = q('.table-front');
-    if (tf) Object.assign(tf.style, { left: `${L.W * tr[0]}px`, width: `${L.W * tr[1]}px`, top: `${L.H * (tr[2] + tr[3] * 0.58)}px`, height: `${L.H * tr[3] * 0.42}px` });
+    if (tf) {
+      // the basket's front half hides the foot of the letters; stacked on a phone it must only reach the foot of the last one
+      if (L.narrow) { const top = L.H * (geo.top + geo.h) - 22; const w = L.W * tr[1]; Object.assign(tf.style, { left: `${L.W * tr[0]}px`, width: `${w}px`, top: `${top}px`, height: `${w * 220 / 600}px` }); }
+      else Object.assign(tf.style, { left: `${L.W * tr[0]}px`, width: `${L.W * tr[1]}px`, top: `${L.H * (tr[2] + tr[3] * 0.58)}px`, height: `${L.H * tr[3] * 0.42}px` });
+    }
     const e = q('.envs');
     Object.assign(e.style, { left: `${L.W * geo.x}px`, width: `${L.W * geo.w}px`, top: `${L.H * geo.top}px`, height: `${L.H * geo.h}px` });
-    stand(q('.aud'), L.W * (L.portrait ? 0.1 : 0.095), L.H * 0.985, L.H * (L.portrait ? 0.24 : 0.32), 320 / 480);
-    stand(q('.stl'), L.W * (L.portrait ? 0.9 : 0.905), L.H * 0.985, L.H * (L.portrait ? 0.24 : 0.34), 460 / 520, 0.985);
+    stand(q('.aud'), L.W * (L.portrait ? 0.1 : 0.095), L.H * 0.985, L.H * (L.portrait ? 0.2 : 0.32), 320 / 480);
+    stand(q('.stl'), L.W * (L.portrait ? 0.9 : 0.915), L.H * 0.985, L.H * (L.portrait ? 0.2 : 0.3), 460 / 520, 0.985);
     Object.assign(q('.ct-back').style, { left: `${Math.max(72, 76 * L.u) + 28}px`, top: '12px' });
   };
   relayout(ctx.layout);
