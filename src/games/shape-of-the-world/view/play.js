@@ -213,7 +213,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     stand(audreyEl, L.audrey.cx, L.audrey.ground, L.audrey.h, aw);
     stand(stellaEl, L.stella.cx, L.stella.ground, L.stella.h, 460 / 520, 0.985);
     const t = L.tray;
-    if (L.portrait) { actions.style.left = `${t.x + t.w / 2}px`; actions.style.top = `${t.y + t.h / 2}px`; }
+    if (L.portrait || puzzle.kind !== 'clue') { actions.style.left = `${t.x + t.w / 2 - (puzzle.kind === 'clue' || L.narrow ? 0 : 40)}px`; actions.style.top = `${t.y + t.h / 2}px`; }
     else { actions.style.left = `${L.letter.x + L.letter.w / 2}px`; actions.style.top = `${L.stella.ground - L.stella.h - Math.max(54, 54 * L.u)}px`; }
     const rib = q('.title-ribbon');
     rib.hidden = small;
