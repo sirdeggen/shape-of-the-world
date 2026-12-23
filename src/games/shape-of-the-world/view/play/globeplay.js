@@ -19,9 +19,14 @@ function globeBoard(ctx, play, opts) {
   loadGlobe().then((g) => globe.setOpts({ land: g.land })).catch(() => {});
   const size = () => {
     const r = inner.getBoundingClientRect();
-    const s = Math.min(r.width, r.height) * 0.97;
-    Object.assign(canvas.style, { left: `${(r.width - s) / 2}px`, top: `${(r.height - s) / 2}px`, width: `${s}px`, height: `${s}px` });
-    Object.assign(layer.style, { left: `${(r.width - s) / 2}px`, top: `${(r.height - s) / 2}px`, width: `${s}px`, height: `${s}px` });
+    // 24px of navy all round the globe, and a footer strip for the "Turn the globe" cue
+    const foot = r.height > 300 ? 38 : 30;
+    const s = Math.max(60, Math.min(r.width - 48, r.height - 24 - foot - 12));
+    const top = 24;
+    Object.assign(canvas.style, { left: `${(r.width - s) / 2}px`, top: `${top}px`, width: `${s}px`, height: `${s}px` });
+    Object.assign(layer.style, { left: `${(r.width - s) / 2}px`, top: `${top}px`, width: `${s}px`, height: `${s}px` });
+    layer.dataset.pad = String(top);
+    layer.dataset.pw = String((r.width - s) / 2);
     globe.redraw();
   };
   size();
@@ -49,7 +54,36 @@ function globeBoard(ctx, play, opts) {
   let nudgeTimer = setTimeout(function again() { if (cueGone) return; nudge(); nudgeTimer = setTimeout(again, 7000); }, 6000);
   const sayTimer = setTimeout(() => play.say('Turn the globe with your finger.'), 1400);
   const stop = () => { clearTimeout(nudgeTimer); clearTimeout(sayTimer); cancelAnimationFrame(raf); };
-  return { canvas, layer, globe, size, inner, turnSmooth, hideCue, stop };
+  /**
+   * Portrait pins that would land on top of each other are pushed apart along a short leader line to their true place,
+   * and kept inside the board. items: [{ el, x, y, fixed }] in layer px.
+   */
+  const spread = (items, min = 80) => {
+    const pad = Number(layer.dataset.pad || 0);
+    const pw = Number(layer.dataset.pw || 0);
+    const lw = layer.offsetWidth;
+    const lh = layer.offsetHeight;
+    const out = items.map((i) => ({ ...i, px: i.x, py: i.y }));
+    for (let pass = 0; pass < 8; pass += 1) {
+      for (let i = 0; i < out.length; i += 1) for (let j = i + 1; j < out.length; j += 1) {
+        const a = out[i]; const b = out[j];
+        const dx = b.px - a.px; const dy = b.py - a.py;
+        const d = Math.hypot(dx, dy) || 0.01;
+        if (d >= min) continue;
+        const k = min - d;
+        const ux = dx / d || 1; const uy = dy / d;
+        if (a.fixed) { b.px += ux * k; b.py += uy * k; } else if (b.fixed) { a.px -= ux * k; a.py -= uy * k; } else { a.px -= (ux * k) / 2; a.py -= (uy * k) / 2; b.px += (ux * k) / 2; b.py += (uy * k) / 2; }
+      }
+      for (const o of out) { if (o.fixed) continue; o.px = Math.max(34 - pw, Math.min(lw + pw - 34, o.px)); o.py = Math.max(34 - pad, Math.min(lh + 8, o.py)); }
+    }
+    let leaders = layer.querySelector('.leaders');
+    if (!leaders) { leaders = document.createElementNS(NS, 'svg'); leaders.setAttribute('class', 'leaders'); leaders.setAttribute('aria-hidden', 'true'); layer.prepend(leaders); }
+    leaders.setAttribute('width', lw); leaders.setAttribute('height', lh);
+    leaders.style.overflow = 'visible';
+    leaders.innerHTML = out.filter((o) => Math.hypot(o.px - o.x, o.py - o.y) > 10).map((o) => `<circle cx="${o.x}" cy="${o.y}" r="4" fill="#FFF8E6"/><path d="M${o.x} ${o.y} L${o.px} ${o.py}" stroke="#FFF8E6" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>`).join('');
+    for (const o of out) { o.el.style.left = `${o.px}px`; o.el.style.top = `${o.py}px`; }
+  };
+  return { canvas, layer, globe, size, inner, turnSmooth, hideCue, stop, spread };
 }
 
 /** The shortest string: drag the bead over the round world until the thread is taut (design 3.4, string). */
@@ -218,8 +252,12 @@ export function createTour(ctx, play, saved) {
     return out;
   };
   const sync = () => {
-    for (const s of stops) { const q = globe.project(s.ll); const el = pins.get(s.id); el.style.display = q.visible ? '' : 'none'; el.style.left = `${q.x}px`; el.style.top = `${q.y}px`; el.classList.toggle('used', order.includes(s.id)); }
-    const q = globe.project(p.home.ll); homeEl.style.display = q.visible ? '' : 'none'; homeEl.style.left = `${q.x}px`; homeEl.style.top = `${q.y}px`;
+    const items = [];
+    for (const s of stops) { const q = globe.project(s.ll); const el = pins.get(s.id); el.style.display = q.visible ? '' : 'none'; el.classList.toggle('used', order.includes(s.id)); if (q.visible) items.push({ el, x: q.x, y: q.y }); }
+    const q = globe.project(p.home.ll);
+    homeEl.style.display = q.visible ? '' : 'none';
+    if (q.visible) items.push({ el: homeEl, x: q.x, y: q.y, fixed: true });
+    gb.spread(items);
   };
   const refresh = () => {
     const L = legs();

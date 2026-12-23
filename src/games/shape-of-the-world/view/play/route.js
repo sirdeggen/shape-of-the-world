@@ -19,6 +19,11 @@ export function createRoute(ctx, play, saved) {
   let svg = null;
   let frame = null;
   let scale = 1;
+  let full = null;
+  let cam = null;
+  let unitsPerDeg = 2.8;
+  let camAnim = 0;
+  let camGoal = null;
   let seaSaid = false;
   let layer = null;
   const pos = {};
@@ -35,18 +40,22 @@ export function createRoute(ctx, play, saved) {
     const pts = Object.values(p.nodes).map(([, lat, lon]) => project([lon, lat], fit));
     const xs = pts.map((q) => q[0]); const ys = pts.map((q) => q[1]);
     const box = [Math.min(...xs) - 14, Math.min(...ys) - 14, Math.max(...xs) - Math.min(...xs) + 28, Math.max(...ys) - Math.min(...ys) + 28];
-    frame = regionFrame([box], atlas.continents.vb, { aspect, pad: 0.14 });
-    scale = (r.width || 640) / frame[2];
-    const k = 1 / scale;
+    full = regionFrame([box], atlas.continents.vb, { aspect, pad: 0.14 });
+    frame = full;
+    // strokes and perches are drawn in screen px (non-scaling strokes, perch groups scaled to the camera), so the map can zoom
+    const k = 1;
+    const deg = project([1, 0], fit)[0] - project([0, 0], fit)[0];
+    unitsPerDeg = Math.abs(deg) || 2.8;
     svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('class', 'map');
     svg.setAttribute('viewBox', frame.join(' '));
+    svg.classList.add('rmap');
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'A map of Europe and Africa with perches for Stella');
     const [fx, fy, fw, fh] = frame;
     let land = '';
     for (const id of ['europe', 'africa', 'asia']) land += `<path d="${atlas.continents.shapes[id].d}" fill="#E9DDBA" stroke="#14264A" stroke-width="${1.2 * k}" stroke-linejoin="round"/>`;
-    svg.innerHTML = `<rect x="${fx - 300}" y="${fy - 300}" width="${fw + 600}" height="${fh + 600}" fill="#BBD9DD"/><g>${land}</g><g class="links"></g><g class="trail"></g><g class="perches"></g>`;
+    svg.innerHTML = `<rect x="${fx - 300}" y="${fy - 300}" width="${fw + 600}" height="${fh + 600}" fill="#7DC1DA"/><g>${land}</g><g class="links"></g><g class="trail"></g><g class="perches"></g>`;
     inner.append(svg);
     for (const [id, [name, lat, lon]] of Object.entries(p.nodes)) pos[id] = project([lon, lat], fit);
     const links = svg.querySelector('.links');
@@ -68,9 +77,12 @@ export function createRoute(ctx, play, saved) {
     layer.className = 'route-layer';
     inner.append(layer);
     layer.innerHTML = `<div class="stella-pin">${stella('idle')}</div>`;
+    cam = null;
     draw();
   }
 
+  /** Where a perch is on the page under a given camera (the camera in flight, or the one it is flying to). */
+  const pageUnder = (id, c) => { const r = play.boardEl.getBoundingClientRect(); const rr = svg.getBoundingClientRect(); const sc = Math.min(rr.width / c[2], rr.height / c[3]); const ox = rr.left + (rr.width - c[2] * sc) / 2; const oy = rr.top + (rr.height - c[3] * sc) / 2; return [ox + (pos[id][0] - c[0]) * sc, oy + (pos[id][1] - c[1]) * sc]; };
   const page = (id) => { const pt = svg.createSVGPoint(); pt.x = pos[id][0]; pt.y = pos[id][1]; const q = pt.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; };
   const endOf = (kid) => (chains[kid].length ? chains[kid][chains[kid].length - 1] : p.start);
 
@@ -81,7 +93,7 @@ export function createRoute(ctx, play, saved) {
     return out;
   };
   function draw() {
-    const k = 1 / scale;
+    const k = 1;
     // only the perches she can try next are big and named; the rest shrink to dots so the map reads
     const here = endOf(sel);
     const tryable = near(here);
@@ -91,7 +103,7 @@ export function createRoute(ctx, play, saved) {
       const goal = p.goals.some((x) => x.node === id);
       const big = tryable.has(id) || goal || id === p.start || chains.fatou.includes(id) || chains.neema.includes(id);
       const [x, y] = pos[id];
-      g.setAttribute('transform', `translate(${x} ${y}) scale(${tryable.has(id) ? 1.25 : big ? 1 : 0.42})`);
+      g.dataset.f = String(tryable.has(id) ? 1.3 : big ? 1 : 0.42);
       g.classList.toggle('near', tryable.has(id));
       g.classList.toggle('far', !big);
     });
@@ -103,12 +115,66 @@ export function createRoute(ctx, play, saved) {
       const on = g.kid === sel;
       trail.insertAdjacentHTML('beforeend', `<path d="M${seq.map((n) => pos[n].join(' ')).join(' L')}" fill="none" stroke="${on ? '#F4B731' : '#C98F2D'}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="${5 * k}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${on ? '' : `${3 * k} ${8 * k}`}"/><path d="M${seq.map((n) => pos[n].join(' ')).join(' L')}" fill="none" stroke="#14264A" stroke-width="${1.4 * k}" stroke-opacity="0.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(${1.5 * k} ${2 * k})"/>`);
     });
+    renderPanel();
+    moveCam(cameraFor(here, tryable), true);
+  }
+
+  /** The camera: a window on the map around where Stella stands and the perches she can try, never smaller than about 28 degrees wide. */
+  function cameraFor(here, tryable) {
+    const r = play.boardEl.getBoundingClientRect();
+    const aspect = (r.width || 640) / (r.height || 440);
+    const ids = [here, ...tryable];
+    const xs = ids.map((i) => pos[i][0]); const ys = ids.map((i) => pos[i][1]);
+    let w = Math.max(...xs) - Math.min(...xs); let h = Math.max(...ys) - Math.min(...ys);
+    const cx = (Math.max(...xs) + Math.min(...xs)) / 2; const cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+    w = Math.max(w * 1.5 + 24, unitsPerDeg * (r.width < 420 ? 20 : 28), (h * 1.5 + 24) * aspect);
+    w = Math.min(w, full[2]);
+    h = w / aspect;
+    let x = cx - w / 2; let y = cy - h / 2;
+    x = Math.max(full[0], Math.min(full[0] + full[2] - w, x));
+    y = Math.max(full[1], Math.min(full[1] + full[3] - h, y));
+    return [x, y, w, h];
+  }
+  function moveCam(target, animate) {
+    cancelAnimationFrame(camAnim);
+    camGoal = target;
+    const from = cam || target;
+    const t0 = performance.now();
+    const dur = animate && cam && !ctx.reduce ? 520 : 0;
+    const frameAt = (t) => {
+      const e = dur ? Math.min(1, (t - t0) / dur) : 1;
+      const k = e < 0.5 ? 2 * e * e : 1 - ((-2 * e + 2) ** 2) / 2;
+      cam = from.map((v, i) => v + (target[i] - v) * k);
+      applyCam();
+      if (e < 1) camAnim = requestAnimationFrame(frameAt);
+    };
+    frameAt(t0);
+  }
+  /** Everything that depends on the camera: the viewBox, perch sizes, Stella's pin and the pins for goals out of view. */
+  function applyCam() {
+    if (!svg || !cam) return;
+    svg.setAttribute('viewBox', cam.join(' '));
+    const r = play.boardEl.getBoundingClientRect();
+    scale = (r.width || 640) / cam[2];
+    const kz = 1 / scale;
+    svg.querySelectorAll('.rperch').forEach((g) => { const [x, y] = pos[g.dataset.id]; g.setAttribute('transform', `translate(${x} ${y}) scale(${kz * Number(g.dataset.f || 1)})`); });
     const pin = layer.querySelector('.stella-pin');
     const [x, y] = page(endOf(sel));
-    const r = play.boardEl.getBoundingClientRect();
     const h = Math.max(78, Math.min(96, r.height * 0.22));
     Object.assign(pin.style, { left: `${x - r.left - h * 0.3}px`, top: `${y - r.top - h * 0.92}px`, width: `${h * 0.885}px`, height: `${h}px` });
-    renderPanel();
+    // a goal that is off the picture shows as a flag pinned to the edge, pointing the way
+    layer.querySelectorAll('.goalpin').forEach((e) => e.remove());
+    for (const gl of p.goals) {
+      const [gx, gy] = page(gl.node);
+      const m = 34;
+      const inside = gx > r.left + m && gx < r.right - m && gy > r.top + m && gy < r.bottom - m;
+      if (inside) continue;
+      const px = Math.max(r.left + m, Math.min(r.right - m, gx)); const py = Math.max(r.top + m, Math.min(r.bottom - m, gy));
+      const ang = Math.atan2(gy - py, gx - px);
+      const left = px - r.left < (r.width / 2);
+      const cx = Math.cos(ang) * 40; const cy = Math.sin(ang) * 40;
+      layer.insertAdjacentHTML('beforeend', `<div class="goalpin ${gl.kid === sel ? 'on' : ''}" style="left:${px - r.left}px;top:${py - r.top}px"><span class="gp-face">${portrait(KIDS[gl.kid].look)}</span><span class="gp-arrow" style="left:${cx - 9}px;top:${cy - 9}px;transform:rotate(${(ang * 180) / Math.PI}deg)"></span><span class="gp-name ${left ? 'r' : 'l'}">${ctx.esc(p.nodes[gl.node][0].replace(', by the sea', ''))}</span></div>`);
+    }
   }
 
   function renderPanel() {
@@ -142,7 +208,10 @@ export function createRoute(ctx, play, saved) {
     const cand = near(endOf(sel));
     if (chains[sel].length) cand.add(endOf(sel));
     for (const id of Object.keys(p.nodes)) {
-      if (!cand.has(id)) continue; const [x, y] = page(id); const d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; best = id; } }
+      if (!cand.has(id)) continue;
+      // under the camera as it is now, or the one it is flying to: a tap right after a hop still finds its perch
+      const [x, y] = page(id); const d = Math.min(Math.hypot(x - cx, y - cy), camGoal ? Math.hypot(...pageUnder(id, camGoal).map((v, i) => v - [cx, cy][i])) : 1e9);
+      if (d < bd) { bd = d; best = id; } }
     return best;
   }
 
@@ -185,7 +254,7 @@ export function createRoute(ctx, play, saved) {
       if (sel !== g.kid) { const r = ctx.rect(play.panelEl.querySelector(`[data-id="goal.${g.kid}"]`)); return [{ tap: [r.cx, r.cy] }]; }
       let nx = nextPerch(g.kid);
       if (!nx) return [{ tap: (() => { const r = ctx.rect(document.querySelector('[data-id=undo]')); return [r.cx, r.cy]; })() }];
-      const [x, y] = page(nx);
+      const [x, y] = camGoal ? pageUnder(nx, camGoal) : page(nx);
       return [{ tap: [x, y] }];
     },
     longest: () => ({ rule: p.rule.length }),
