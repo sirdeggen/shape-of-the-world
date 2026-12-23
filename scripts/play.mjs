@@ -40,6 +40,16 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
       const b = document.querySelector('.bubble:not([hidden])');
       const board = document.querySelector('.board .inner');
       if (b && board) { const x = b.getBoundingClientRect(); const y = board.getBoundingClientRect(); if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) bad.push('the bubble covers the board'); }
+      // ocean and continent ribbons stay inside the board and never lie on each other
+      const rib = [...document.querySelectorAll('.board .ribbon-name')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+      if (board) { const y = board.getBoundingClientRect(); for (const q of rib) if (q.left < y.left - 1 || q.right > y.right + 1 || q.top < y.top - 1 || q.bottom > y.bottom + 1) bad.push('a ribbon leaves the board'); }
+      for (let i = 0; i < rib.length; i += 1) for (let j = i + 1; j < rib.length; j += 1) { const a = rib[i]; const c = rib[j]; if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 3 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 3) bad.push('two ribbons overlap'); }
+      // the Fly and Post tickets never lie over the tray, its cards, the stops or the rule text
+      for (const t of document.querySelectorAll('[data-id=fly], [data-id=post]')) {
+        const a = t.getBoundingClientRect();
+        if (!a.width || getComputedStyle(t.parentElement).visibility === 'hidden') continue;
+        for (const o of document.querySelectorAll('.tray, .rulecard, .slot, .cardtag')) { const c = o.getBoundingClientRect(); if (c.width && Math.min(a.right, c.right) - Math.max(a.left, c.left) > 4 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 4) bad.push(`${t.dataset.id} ticket lies over ${o.className}`); }
+      }
       return bad;
     });
     assert(!r.length, `clipped at ${where}: ${r.join('; ')}`);
@@ -58,6 +68,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await press(['help'], 500); await noClip('p1.1 after help');
   await solve();
   await until(async () => (await T('state')).canPost, 'p1.1 not solved');
+  await page.waitForTimeout(1100); // the letter folds up and the ticket settles under it
   await shot('p1.1-solved');
   await noClip('p1.1 solved');
   await press(['post'], 600); solved += 1;

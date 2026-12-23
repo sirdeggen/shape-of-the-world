@@ -238,7 +238,7 @@ export function mountMailbag(ctx) {
   el.innerHTML = `<div class="mb-title tag">Where shall we fly?</div><div class="mb-rail">${CHAPTERS.map((c, i) => `
     <button type="button" class="mb-poster" data-id="chapters.${c.id}" style="--bg:${CH_BG[i]};--ink:${CH_INK[i]};--tilt:${[-1.2, 0.8, -0.6, 1, -0.9, 0.7][i]}deg" aria-label="Chapter ${c.id}: ${ctx.esc(c.name)}">
       <span class="mb-art">${CH_ART[i]}</span><span class="mb-name">${ctx.esc(c.name)}</span>
-      <span class="mb-env">${[1, 2, 3].map((n) => `<b class="${d.done['p' + c.id + '.' + n] ? 'on' : ''}"></b>`).join('')}</span>
+      ${done(c.id) === 3 ? '<span class="mb-stamp" aria-label="All three letters posted"><svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="30" cy="30" r="24" fill="none" stroke="#14264A" stroke-width="4"/><circle cx="30" cy="30" r="17" fill="#F4B731" stroke="#14264A" stroke-width="3"/><path d="M21 31 L28 38 L40 23" fill="none" stroke="#14264A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 18 q8 -6 16 0 t16 0 M58 32 q8 -6 16 0 t16 0 M58 46 q8 -6 16 0 t16 0" fill="none" stroke="#14264A" stroke-width="4" stroke-linecap="round"/></svg></span>' : '<span class="mb-env"></span>'}
     </button>`).join('')}</div><div class="mb-luggage" aria-hidden="true">${LUGGAGE}</div><div class="fig aud"></div>
     <div class="mb-back">${ticket({ word: 'Back', icon: 'back', id: 'back' })}</div>`;
   const q = (s) => el.querySelector(s);

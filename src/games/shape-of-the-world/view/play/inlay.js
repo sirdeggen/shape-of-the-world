@@ -182,7 +182,9 @@ export function createInlay(ctx, play, saved) {
     const fitPx = Math.sqrt(((Lr.tray.w - 110) * (Lr.tray.h - 20)) / (Math.max(3, order.length - state.seated.filter((x) => order.includes(x)).length) * 2.5));
     const px = Math.max(60, Math.min(140, fitPx * (Lr.narrow ? 0.72 : 1), Math.max(96, Math.max(bw, bh) * 0.36)));
     const pad = 6;
-    const k = Math.max(bw, bh) / px;
+    // a thin piece (Antarctica) is scaled up until its short side can be seen and pressed, within a cap on the long side
+    const kBase = Math.max(bw, bh) / px;
+    const k = Math.max(Math.max(bw, bh) / 150, Math.min(kBase, Math.min(bw, bh) / 26));
     const note = p.notes?.[id];
     el.innerHTML = `<span class="pc" style="width:${bw / k + 12}px;height:${bh / k + 12}px"><svg viewBox="${bx - pad * k} ${by - pad * k} ${bw + pad * 2 * k} ${bh + pad * 2 * k}" class="tp-svg"><path d="${s.d}" fill="#F6EACB" stroke="#F6EACB" stroke-width="${4.4 * k}" stroke-linejoin="round"/><path d="${s.d}" fill="#14264A" opacity="0.3" transform="translate(${5 * k} ${7 * k})"/><path d="${s.d}" fill="${SHADE(CONT_INK[id])}" transform="translate(${2.5 * k} ${3.5 * k})"/><path d="${s.d}" fill="${CONT_INK[id]}"/><path d="${s.d}" fill="none" stroke="#14264A" stroke-width="${1.1 * k}"/></svg>${note ? '<i class="notecorner" aria-hidden="true"></i>' : ''}</span>${p.names === 'on-tray' ? `<span class="nm">${PLACE[id].name}</span>` : ''}`;
     el.dataset.note = note || '';

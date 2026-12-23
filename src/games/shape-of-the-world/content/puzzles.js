@@ -28,8 +28,8 @@ export const KIDS = {
   ruby: { name: 'Ruby', pron: 'she', place: 'IA', town: 'a farm in Iowa', hello: ['Hi!', 'Hi'], tongue: 'English', look: { skin: 1, hair: '#B5532A', style: 'pigtails', outfit: 'prairie', prop: 'corn' } },
   wes: { name: 'Wes', pron: 'he', place: 'WA', town: 'a town in Washington', hello: ['Hi!', 'Hi'], tongue: 'English', look: { skin: 3, hair: '#2A1D17', style: 'short', outfit: 'rain', prop: 'envelope' } },
   wren: { name: 'Wren', pron: 'she', place: 'OR', town: 'a town in Oregon', hello: ['Hi!', 'Hi'], tongue: 'English', look: { skin: 2, hair: '#C79A4A', style: 'bun', outfit: 'rain', prop: 'boots' } },
-  zawadi: { name: 'Zawadi', pron: 'she', place: 'KEN', town: 'Mombasa, by the sea', hello: ['Jambo!', 'Jahm-bo'], tongue: 'Swahili', look: { skin: 6, hair: '#14100E', style: 'puffs', outfit: 'coast', prop: 'sunhat' } },
-  neema: { name: 'Neema', pron: 'she', place: 'TZ', town: 'Dar es Salaam, by the sea', hello: ['Jambo!', 'Jahm-bo'], tongue: 'Swahili', look: { skin: 5, hair: '#120E0C', style: 'braids', outfit: 'coast', prop: 'sunhat' } },
+  zawadi: { name: 'Zawadi', pron: 'she', place: 'KEN', town: 'Mombasa, by the sea', hello: ['Jambo!', 'Jahm-bo'], tongue: 'Swahili', look: { skin: 6, hair: '#14100E', style: 'puffs', outfit: 'beach', prop: 'football' } },
+  neema: { name: 'Neema', pron: 'she', place: 'TZ', town: 'Dar es Salaam, by the sea', hello: ['Jambo!', 'Jahm-bo'], tongue: 'Swahili', look: { skin: 5, hair: '#120E0C', style: 'bun', outfit: 'city', prop: 'corn' } },
   leif: { name: 'Leif', pron: 'he', place: 'NO', town: 'Tromsø, far in the north', hello: ['Hei!', 'Hay'], tongue: 'Norwegian', look: { skin: 1, hair: '#E4C77A', style: 'short', outfit: 'arctic', prop: 'skis' } },
   jack: { name: 'Jack', pron: 'he', place: 'AU', town: 'Sydney, by the harbour', hello: ["G'day!", 'Guh-day'], tongue: 'English', look: { skin: 2, hair: '#9A6B34', style: 'short', outfit: 'beach', prop: 'sunhat' } },
   aroha: { name: 'Aroha', pron: 'she', place: 'NZ', town: 'Wellington, by the sea', hello: ['Kia ora!', 'Kee-ah or-ah'], tongue: 'Maori', look: { skin: 4, hair: '#1A1411', style: 'long', outfit: 'beach', prop: 'sunhat' } },
@@ -41,7 +41,7 @@ export const KIDS = {
   camila: { name: 'Camila', pron: 'she', place: 'COL', town: 'Bogotá, high in the Andes', hello: ['Hola!', 'Oh-la'], tongue: 'Spanish', look: { skin: 3, hair: '#2B1A12', style: 'ponytail-low', outfit: 'city', prop: 'bicycle' } },
   ellie: { name: 'Ellie', pron: 'she', place: 'GB', town: 'London, by the river Thames', hello: ['Hello!', 'Heh-lo'], tongue: 'English', look: { skin: 1, hair: '#7A4A25', style: 'ponytail-low', outfit: 'rain', prop: 'umbrella' } },
   haru: { name: 'Haru', pron: 'he', place: 'JP', town: 'Tokyo', hello: ['Konnichiwa!', 'Koh-nee-chee-wa'], tongue: 'Japanese', look: { skin: 2, hair: '#15110F', style: 'short', outfit: 'city', prop: 'crane' } },
-  fatou: { name: 'Fatou', pron: 'she', place: 'SEN', town: 'a village in Senegal', hello: ['Salaam aleekum!', 'Sa-lahm a-lay-koom'], tongue: 'Wolof', look: { skin: 6, hair: '#0F0C0B', style: 'braids', outfit: 'coast', prop: 'drum' } },
+  fatou: { name: 'Fatou', pron: 'she', place: 'SEN', town: 'a village in Senegal', hello: ['Salaam aleekum!', 'Sa-lahm a-lay-koom'], tongue: 'Wolof', look: { skin: 6, hair: '#0F0C0B', style: 'plait', outfit: 'warm', prop: 'drum' } },
 };
 /** Friends of Audrey who write the letters (cast.js ids). They appear as small portrait stamps on the letter. */
 export const FRIENDS = ['hugh', 'mia', 'olivia', 'bella', 'luke', 'tristan'];

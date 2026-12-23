@@ -129,7 +129,8 @@ export function mount(root, { audio, onHome } = {}) {
   function paint() {
     if (!sceneReq || !alive) return;
     const { name, mode } = sceneReq;
-    const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    // the scene is a still picture: a large stage is painted at 1.5x at most, which keeps memory and battery down on a big iPad
+    const dpr = Math.min(layout.W * layout.H > 900000 ? 1.5 : 2, globalThis.devicePixelRatio || 1);
     const W = layout.W;
     const H = layout.H;
     const key = `${name}:${W}x${H}:${JSON.stringify(mode)}`;
