@@ -224,11 +224,32 @@ export function createStore({ storage = defaultStorage(), now = () => Math.floor
       next.prefs = data.prefs;
       next.posters = data.posters;
       next.pressDraft = data.pressDraft;
-      next.seenIntro = true;
+      // a new trip opens with the story again (it has a Skip ticket)
+      next.seenIntro = false;
       next.met = data.met;
       next.legacy = data.legacy;
       data = next;
       api.flush();
+    },
+    /** True when an older trip is waiting in the drawer (a New game put it there). */
+    get hasPrevious() {
+      const t = safeGet(storage, BACKUP_KEY);
+      if (!t) return false;
+      try { const old = sanitize(JSON.parse(t)); return Object.keys(old.done).length > 0 || Boolean(old.current); } catch { return false; }
+    },
+    /** Bring the old trip back; the trip in hand goes into the drawer in its place, so neither is lost. */
+    restorePrevious() {
+      const t = safeGet(storage, BACKUP_KEY);
+      if (!t || newer) return false;
+      let old;
+      try { old = sanitize(JSON.parse(t)); } catch { return false; }
+      safeSet(storage, BACKUP_KEY, JSON.stringify(data));
+      old.prefs = data.prefs;
+      old.posters = data.posters.length >= old.posters.length ? data.posters : old.posters;
+      old.pressDraft = data.pressDraft || old.pressDraft;
+      data = old;
+      api.flush();
+      return true;
     },
     /** Finished puzzle: record, add labels and met places, once. */
     finish(id, doors, asked = {}, peeked = false) {

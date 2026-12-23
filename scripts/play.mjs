@@ -50,6 +50,7 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await screen('intro');
   for (let i = 0; i < 4; i += 1) await press(['next'], 480);
   await screen('veranda');
+  assert((await T('state')).stickers.includes('STELLA'), 'Stella label missing on arrival at the veranda');
   await press(['letters'], 500); await screen('mailbag');
   await press(['chapters', '1'], 500); await screen('chapter');
   await press(['letters', 'p1.1'], 700); await screen('play');

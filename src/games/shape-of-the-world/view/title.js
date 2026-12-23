@@ -1,3 +1,4 @@
+import { mountSoundSwitch } from './sound.js';
 import { ticket } from '../art/ui.js';
 import { audrey, stella } from '../art/characters.js';
 import { createGlobe } from '../art/globe.js';
@@ -30,13 +31,7 @@ export function mountTitle(ctx) {
   const globe = createGlobe(canvas, { land: [], palette: 'hub', rot: [25, 22], reduce: ctx.reduce });
   loadGlobe().then((g) => globe.setOpts({ land: g.land })).catch(() => {});
 
-  const soundBtn = () => {
-    // one switch for everything she hears: the voice, the sounds and the bed together
-    const on = ctx.prefs.sound || ctx.prefs.voice || ctx.prefs.ambient;
-    q('.title-sound').innerHTML = ticket({ word: on ? 'Sound' : 'Quiet', icon: on ? 'sound' : 'mute', ink: 'navy', id: 'sound', label: on ? 'Sound is on' : 'Everything is quiet' });
-    ctx.bind(q('[data-id=sound]'), () => { const next = !on; ctx.prefs.sound = next; ctx.prefs.voice = next; ctx.prefs.ambient = next; if (!next) ctx.speech.cancel(); ctx.save(); soundBtn(); if (next) ctx.sfx.pluck(); });
-  };
-  soundBtn();
+  mountSoundSwitch(ctx, q('.title-sound'));
 
   const start = () => {
     store.data.seenIntro ? ctx.go('veranda') : ctx.go('intro');

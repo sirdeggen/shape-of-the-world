@@ -198,10 +198,13 @@ export function mountVeranda(ctx, { first = false } = {}) {
   };
   relayout(ctx.layout);
   const timers = [];
-  if (first && !d.stickers.includes('STELLA')) {
+  if (first) {
     // the first lines sit in the caption strip over the wall, clear of the figures; they die with the screen
+    // the label is hers the moment she arrives; only the second line and the sound wait
+    store.addLabel('STELLA');
+    ctx.save();
     ctx.say(FIRST_VERANDA[0], { who: 'stella' });
-    timers.push(setTimeout(() => { ctx.say(FIRST_VERANDA[1], { who: 'stella' }); store.addLabel('STELLA'); ctx.sfx.print(); ctx.save(); }, 4200));
+    timers.push(setTimeout(() => { ctx.say(FIRST_VERANDA[1], { who: 'stella' }); ctx.sfx.print(); }, 4200));
   }
   return { el, relayout, destroy: () => timers.forEach(clearTimeout), test: { state: () => ({ phase: 'veranda' }), rects: () => ({ letters: ctx.rect(q('[data-id=letters]')), trunk: ctx.rect(q('[data-id=trunk]')), globe: ctx.rect(q('[data-id=globe]')), press: ctx.rect(q('[data-id=press]')) }) } };
 }

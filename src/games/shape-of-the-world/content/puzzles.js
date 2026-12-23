@@ -221,7 +221,7 @@ export const REPLIES = {
   p2_3: { pilar: { home: 'My grandmother speaks Quechua. Many families here speak it too.', day: 'She dyes wool red with tiny insects called cochineal.' } },
   p3_1: { wyatt: { home: 'Oklahoma has wide prairie. We see storms coming from far away.', day: 'We count the seconds from lightning to thunder. Five seconds is one mile.' } },
   p3_2: { ruby: { home: 'Iowa has rich black soil. Corn grows very tall in it.', day: 'On summer nights we catch fireflies and let them go.' } },
-  p3_3: { wren: { home: 'Oregon has Crater Lake, the deepest lake in the United States.', day: 'It rains a lot, so the forests stay green.' } },
+  p3_3: { wren: { home: 'Oregon has Crater Lake, the deepest lake in the United States.', day: 'In the west it rains a lot, so the forests stay green.' } },
   p4_1: { zawadi: { home: 'Wooden sailing boats called dhows pass our beach.', day: 'We eat mandazi, a sweet fried bread, for breakfast.' }, neema: { home: 'Mount Kilimanjaro, the tallest mountain in Africa, is in my country.', day: 'I play bao, a game of seeds on a wooden board.' } },
   p4_2: { leif: { home: 'In June the sun never sets. In December it never rises.', day: 'We ski in the dark. Sometimes the sky glows green.' } },
   p4_3: { jack: { home: 'Christmas here is hot. We swim, and eat dinner outside.', day: 'I watch ships by the Opera House. Its roof looks like sails.' }, aroha: { home: 'Our islands have kiwi birds. Kiwi cannot fly.', day: 'Kiwi are shy and come out at night.' }, lucia: { home: 'Chile is long and thin. The north is desert, the south is icy.', day: 'We eat sweet peaches in summer.' } },

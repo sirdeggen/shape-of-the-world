@@ -1,3 +1,4 @@
+import { mountSoundSwitch } from './sound.js';
 import { PUZZLES, CHAPTERS, KIDS } from '../content/puzzles.js';
 import { CAST } from '../../../cast.js';
 import { ticket, tool, speaker } from '../art/ui.js';
@@ -66,12 +67,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   const hand = createHand(ctx, el);
   const soundSlot = q('.snd');
 
-  const sndBtn = () => {
-    const on = ctx.prefs.voice;
-    soundSlot.innerHTML = ticket({ word: on ? 'Voice' : 'Quiet', icon: on ? 'sound' : 'mute', id: 'voice', cls: 'sm', label: on ? 'Voice is on' : 'Voice is off' });
-    ctx.bind(soundSlot.firstElementChild, () => { ctx.prefs.voice = !ctx.prefs.voice; if (!ctx.prefs.voice) ctx.speech.cancel(); ctx.save(); sndBtn(); });
-  };
-  sndBtn();
+  mountSoundSwitch(ctx, soundSlot, { cls: 'sm' });
 
   // a save taken during the flight or at the door is a solved puzzle
   let phase = ['solved', 'flight', 'door'].includes(cur.phase) ? 'solved' : 'work';

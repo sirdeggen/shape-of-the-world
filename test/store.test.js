@@ -83,6 +83,24 @@ test('new game puts the old trip away and keeps posters and prefs', () => {
   assert.equal(s.hasProgress, false);
 });
 
+test('a new trip replays the opening, and the old trip can be brought back', () => {
+  const mem = memory();
+  const s = createStore({ storage: mem });
+  s.data.seenIntro = true;
+  s.finish('p1.1', []);
+  s.addLabel('STELLA');
+  s.flush();
+  assert.equal(s.hasPrevious, false);
+  s.newGame();
+  assert.equal(s.data.seenIntro, false);
+  assert.equal(s.hasPrevious, true);
+  assert.equal(s.restorePrevious(), true);
+  assert.ok(s.data.done['p1.1']);
+  assert.ok(s.data.stickers.includes('STELLA'));
+  // the trip she left goes into the drawer in its place
+  assert.equal(s.hasPrevious, false);
+});
+
 test('labels are added once and only for known ids', () => {
   const s = createStore({ storage: memory() });
   assert.equal(s.addLabel('AFRICA'), true);

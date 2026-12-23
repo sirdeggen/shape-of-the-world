@@ -630,11 +630,11 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 .dialog-view.pause .dlg-line { margin: 0 0 10px; }
 .grownups .sheet { width: min(96vw, 980px); }
 .grownups .sheet h2 { background: var(--navy); color: var(--paper-white); padding: 6px 18px 2px; margin: 0 0 10px; margin-left: max(70px, calc(var(--u) * 80)); clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%, 16px 50%); }
-.grownups .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
+.grownups .cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 22px; align-items: start; }
 .grownups .cols section { border-left: 4px solid var(--verm); padding-left: 10px; }
+.grownups .cols section:first-child { grid-row: span 2; }
 .grownups .cols p { font-size: 18px; line-height: 1.25; }
 .grownups .cols h3 { margin-top: 0; }
-[data-orient='portrait'] .grownups .cols { grid-template-columns: 1fr 1fr; }
 .narrow .grownups .cols { grid-template-columns: 1fr; gap: 4px; }
 .narrow .grownups .cols p { font-size: 15px; line-height: 1.16; }
 

@@ -21,7 +21,7 @@ export const CHAPTER_REST = {
   2: "Pilar's villages are whole again. North is a way, not a place.",
   3: 'Every letter found its door. Even the one the wind carried.',
   4: 'Hot, cold and in between. The sun makes them all.',
-  5: 'Four hellos, four doors. Listening helped us find them.',
+  5: 'Seven hellos, seven doors. Listening helped us find them.',
 };
 export const FLIGHT_LINES = ['Hold on to your goggles!', 'Cloud ahead. Left wing down.', 'Storks fly best when the air rises.', 'I can see the door from here.', 'Keep your feet inside the basket.', 'Clack! Smooth air today.'];
 
@@ -52,7 +52,7 @@ export const DOOR = {
   onlyOne: 'That letter has only one door.',
 };
 
-export const NEWGAME = { line: 'Start a new trip? Your old trip will be put away safely.' };
+export const NEWGAME = { line: 'Start a new trip? Your old trip goes in the drawer. The grown-ups note can bring it back.' };
 export const PAUSE = { line: 'I think I need a nap. Shall we rest?' };
 
 export const ENDING = [

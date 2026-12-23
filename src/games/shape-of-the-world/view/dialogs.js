@@ -35,18 +35,20 @@ export function mountGrownups(ctx, { from = 'title' } = {}) {
   const n = tongueCount();
   const teaches = g.teaches.replace('{n}', NUMBER_WORDS[n] || String(n));
   el.innerHTML = `<div class="sheet"><h2>For grown-ups</h2>
-    <div class="cols">
+    <div class="cols two">
     <section><h3>What this teaches</h3><p>${ctx.esc(teaches)}</p></section>
     <section><h3>A question to talk about</h3><p>${ctx.esc(g.question)}</p></section>
     <section><h3>One thing to do away from the screen</h3><p>${ctx.esc(g.doThis)}</p></section>
     <section><h3>Credits</h3><p>${ctx.esc(g.credits)} ${ctx.esc(VOICE_CREDIT || '')}</p>${legacy ? `<h3>Your old album</h3><p>${ctx.esc(g.oldAlbum)}</p>` : ''}${ctx.unsavedNote() ? `<p class="warn">${ctx.esc(g.unsaved)}</p>` : ''}</section>
     </div>
-    <div class="sheet-tickets">${ticket({ word: ctx.prefs.ambient ? 'Bed on' : 'Bed off', icon: 'sound', id: 'bed', ink: 'teal', label: 'Ambient sound' })}${ticket({ word: 'Close', icon: 'yes', id: 'close', ink: 'vermilion' })}</div></div>`;
+    <div class="sheet-tickets">${ticket({ word: ctx.prefs.ambient ? 'Music on' : 'Music off', icon: 'sound', id: 'bed', ink: 'teal', label: 'Background music' })}${ctx.store.hasPrevious ? ticket({ word: 'Old trip back', icon: 'back', id: 'old', ink: 'navy', label: 'Bring back the old trip' }) : ''}${ticket({ word: 'Close', icon: 'yes', id: 'close', ink: 'vermilion' })}</div></div>`;
   ctx.scene('title');
   ctx.veil(true);
   ctx.home(false);
   ctx.bind(el.querySelector('[data-id=close]'), () => ctx.go(from));
-  ctx.bind(el.querySelector('[data-id=bed]'), (e) => { ctx.prefs.ambient = !ctx.prefs.ambient; ctx.save(); el.querySelector('[data-id=bed] .word').textContent = ctx.prefs.ambient ? 'Bed on' : 'Bed off'; });
+  ctx.bind(el.querySelector('[data-id=bed]'), (e) => { ctx.prefs.ambient = !ctx.prefs.ambient; ctx.save(); el.querySelector('[data-id=bed] .word').textContent = ctx.prefs.ambient ? 'Music on' : 'Music off'; });
+  const old = el.querySelector('[data-id=old]');
+  if (old) ctx.bind(old, () => { if (ctx.store.restorePrevious()) ctx.go('title'); });
   return { el, test: { state: () => ({ phase: 'grownups' }), rects: () => ({ close: ctx.rect(el.querySelector('[data-id=close]')) }) } };
 }
 
