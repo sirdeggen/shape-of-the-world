@@ -4,6 +4,7 @@ import { ticket, speaker } from '../art/ui.js';
 import { audrey, stella, friend } from '../art/characters.js';
 import { stand, place } from '../layout.js';
 import { createHand } from './hand.js';
+import { SCENE_OF } from './scene-for.js';
 import { createInlay } from './play/inlay.js';
 import { createBearing } from './play/bearing.js';
 import { createClue } from './play/clue.js';
@@ -192,7 +193,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   trayEl.addEventListener('pointerdown', autoFold, true);
   if (useSaved) fold(true);
 
-  ctx.scene(chapter.scene === 'harbour-dawn' ? 'harbour' : 'harbour', { play: true });
+  ctx.scene(SCENE_OF[puzzle.chapter] || 'harbour', { play: true });
   ctx.veil(false);
   ctx.home(false);
 

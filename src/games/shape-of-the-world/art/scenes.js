@@ -1,9 +1,15 @@
 import { Print } from './paint.js';
 import { paintTitle, titleAnchors } from './scenes/hub.js';
 import { paintVeranda, verandaAnchors } from './scenes/veranda.js';
+import { paintAndes, andesAnchors, paintPrairie, prairieAnchors, paintCoast, coastAnchors, paintDusk, duskAnchors, paintNight, nightAnchors } from './scenes/chapters.js';
 import { paintHarbour, paintHarbourClouds, harbourAnchors } from './scenes/harbour.js';
 
 const SCENES = {
+  andes: { paint: paintAndes, anchors: andesAnchors },
+  prairie: { paint: paintPrairie, anchors: prairieAnchors },
+  coast: { paint: paintCoast, anchors: coastAnchors },
+  dusk: { paint: paintDusk, anchors: duskAnchors },
+  night: { paint: paintNight, anchors: nightAnchors },
   veranda: { paint: paintVeranda, anchors: verandaAnchors },
   title: { paint: paintTitle, anchors: titleAnchors },
   harbour: { paint: paintHarbour, clouds: paintHarbourClouds, anchors: harbourAnchors },
