@@ -37,7 +37,7 @@ export function fresh() {
   return {
     v: VERSION, chapter: 1, puzzle: null, seenIntro: false,
     prefs: { voice: true, sound: true, ambient: true },
-    done: {}, stickers: [], met: [], posters: [], current: null, legacy: { stamps: [], journeys: [] },
+    done: {}, stickers: [], met: [], posters: [], pressDraft: null, current: null, legacy: { stamps: [], journeys: [] },
   };
 }
 
@@ -159,6 +159,7 @@ export function sanitize(raw) {
     s.stickers = uniq(raw.stickers, (x) => LABELS.has(x), MAX_STICKERS);
     s.met = uniq(raw.met, (x) => PLACE_IDS.has(x), 400);
     s.posters = list(raw.posters, MAX_POSTERS).map(sanitizePoster).filter(Boolean);
+    s.pressDraft = raw.pressDraft ? sanitizePoster(raw.pressDraft) : null;
     s.current = sanitizeCurrent(raw.current);
     if (isObj(raw.legacy)) s.legacy = { stamps: uniq(raw.legacy.stamps, (x) => PLACE_IDS.has(x), 400), journeys: uniq(raw.legacy.journeys, (x) => typeof x === 'string' && x.length < 40, 100) };
     return s;
@@ -222,6 +223,7 @@ export function createStore({ storage = defaultStorage(), now = () => Math.floor
       const next = fresh();
       next.prefs = data.prefs;
       next.posters = data.posters;
+      next.pressDraft = data.pressDraft;
       next.seenIntro = true;
       next.met = data.met;
       next.legacy = data.legacy;

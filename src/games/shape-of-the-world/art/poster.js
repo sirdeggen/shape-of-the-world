@@ -59,13 +59,14 @@ export function posterSvg(po, { width = 300 } = {}) {
     return `<g transform="translate(${x} ${y}) rotate(${it.r}) scale(${it.s * 1.15})">${(STAMP_SVG[it.k] || '').replaceAll('#A', col)}</g>`;
   }).join('');
   const hl = headlineText(po);
-  const fs = Math.min(40, 300 / Math.max(6, hl.length) * 1.75);
+  // the headline is sized from its length so it always sits inside the navy band, with a margin each side
+  const fsPx = Math.min(Math.min(40, 300 / Math.max(6, hl.length) * 1.75) * 1.5, 236 / (hl.length * 0.47));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="${width}" height="${width * 4 / 3}" class="poster-svg" role="img" aria-label="${hl}">
     <rect width="300" height="400" fill="${paper}"/><rect x="8" y="8" width="284" height="384" fill="none" stroke="${navy}" stroke-width="3"/>
     <rect x="16" y="16" width="268" height="250" fill="${c4}" opacity="0.28"/><circle cx="214" cy="84" r="34" fill="${gold}"/><path d="M16 214 H284 V266 H16 Z" fill="${c3}" opacity="0.85"/>
     ${[0, 1, 2, 3].map((i) => `<path d="M${16 + i * 4} ${226 + i * 11} q10 -9 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="${paper}" stroke-width="2.4"/>`).join('')}
     ${items}
-    <rect x="16" y="278" width="268" height="96" fill="${navy}"/><text x="150" y="${338}" text-anchor="middle" font-family="League Gothic, Impact, sans-serif" font-size="${fs * 1.5}" fill="#FFF8E6" letter-spacing="2">${hl}</text>
+    <rect x="16" y="278" width="268" height="96" fill="${navy}"/><text x="150" y="${338}" text-anchor="middle" font-family="League Gothic, Impact, sans-serif" font-size="${fsPx}" fill="#FFF8E6" letter-spacing="2">${hl}</text>
     <rect x="16" y="372" width="268" height="12" fill="${c2}"/></svg>`;
 }
 export const posterThumb = (po) => posterSvg(po, { width: 120 });

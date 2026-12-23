@@ -103,3 +103,12 @@ test('a save taken in flight or at the door keeps its door, its step and the cha
   assert.equal(lost.door, null);
   assert.equal(sanitize({ v: 2, current: { id: 'p2.1', phase: 'work', state, chapterBefore: 99 } }).current.chapterBefore, undefined);
 });
+
+test('the poster in progress is kept through a save, and goes through the same sanitising as a printed poster', () => {
+  const draft = { id: 'p1', at: 5, paper: 1, ink: 'noon', place: 'AFRICA', head: 2, items: [{ k: 'shape', x: 0.5, y: 0.4, s: 1, r: 0 }, { k: 'sun', x: 0.2, y: 0.2, s: 1, r: 0 }] };
+  const kept = sanitize({ v: 2, pressDraft: draft }).pressDraft;
+  assert.equal(kept.place, 'AFRICA');
+  assert.equal(kept.items.length, 2);
+  assert.equal(sanitize({ v: 2, pressDraft: { place: 'NOWHERE', ink: 'noon', items: [] } }).pressDraft, null);
+  assert.equal(sanitize({ v: 2 }).pressDraft, null);
+});

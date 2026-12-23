@@ -19,7 +19,9 @@ export function mountPress(ctx) {
     return [...new Set(ids)];
   };
   const start = d.stickers.filter((s) => PLACE[s] && PLACE[s].map !== 'continents').slice(-1)[0] || d.met.slice(-1)[0] || 'AFRICA';
-  let po = { id: `p${Date.now()}`, at: store.now(), paper: 0, ink: 'dawn', place: PLACE[start] ? start : 'AFRICA', head: 0, items: [{ k: 'shape', x: 0.5, y: 0.42, s: 1, r: 0 }, { k: 'sun', x: 0.78, y: 0.16, s: 1, r: 0 }, { k: 'cloud', x: 0.22, y: 0.14, s: 1, r: 0 }] };
+  const fresh = () => ({ id: `p${Date.now()}`, at: store.now(), paper: 0, ink: 'dawn', place: PLACE[start] ? start : 'AFRICA', head: 0, items: [{ k: 'shape', x: 0.5, y: 0.42, s: 1, r: 0 }, { k: 'sun', x: 0.78, y: 0.16, s: 1, r: 0 }, { k: 'cloud', x: 0.22, y: 0.14, s: 1, r: 0 }] });
+  // the poster in progress is kept: leaving the press or reloading brings it back
+  let po = d.pressDraft ? JSON.parse(JSON.stringify(d.pressDraft)) : fresh();
   const undo = [];
   let sel = 0;
   let tab = 'shape';
@@ -39,6 +41,8 @@ export function mountPress(ctx) {
 
   const snap = () => undo.push(JSON.stringify(po));
   const render = () => {
+    d.pressDraft = JSON.parse(JSON.stringify(po));
+    ctx.save();
     q('.paper').innerHTML = posterSvg(po, { width: 300 });
     const svg = q('.paper svg');
     svg.style.width = '100%'; svg.style.height = '100%';
@@ -120,7 +124,7 @@ export function mountPress(ctx) {
     roller.hidden = false;
     roller.classList.remove('run'); void roller.offsetWidth; roller.classList.add('run');
     ctx.sfx.print();
-    setTimeout(() => {
+    ctx.later(() => {
       roller.hidden = true;
       const out = JSON.parse(JSON.stringify({ ...po, id: `p${Date.now()}`, at: store.now() }));
       if (replaceIndex != null) d.posters[replaceIndex] = out; else d.posters.push(out);
@@ -129,12 +133,15 @@ export function mountPress(ctx) {
       ctx.sfx.bell();
     }, ctx.reduce ? 200 : 900);
   };
+  let removing = false;
   const openDrawer = (replace) => {
     const dr = q('.drawer');
     dr.hidden = false;
-    dr.innerHTML = `<div class="dr-in"><p class="dr-t">${replace ? 'The drawer is full. Tap a poster to put it away.' : 'My posters'}</p><div class="dr-grid">${d.posters.map((x, i) => `<button type="button" class="dr-p" data-id="dr.${i}" aria-label="Poster ${i + 1}">${posterSvg(x, { width: 120 })}</button>`).join('') || '<p>No posters yet. Print one!</p>'}</div>${ticket({ word: 'Close', icon: 'yes', id: 'drclose' })}</div>`;
-    dr.querySelectorAll('.dr-p').forEach((b, i) => ctx.bind(b, () => { if (replace) { dr.hidden = true; commit(i); } else { po = JSON.parse(JSON.stringify(d.posters[i])); po.id = `p${Date.now()}`; sel = 0; dr.hidden = true; render(); } }));
-    ctx.bind(dr.querySelector('[data-id=drclose]'), () => { dr.hidden = true; });
+    dr.innerHTML = `<div class="dr-in"><p class="dr-t">${replace ? 'The drawer is full. Tap a poster to put it away.' : removing ? 'Tap a poster to put it away.' : 'My posters'}</p><div class="dr-grid">${d.posters.map((x, i) => `<button type="button" class="dr-p" data-id="dr.${i}" aria-label="Poster ${i + 1}">${posterSvg(x, { width: 120 })}</button>`).join('') || '<p>No posters yet. Print one!</p>'}</div><div class="dr-tickets">${!replace && d.posters.length ? ticket({ word: removing ? 'Done' : 'Put away', icon: 'bin', id: 'drbin', ink: 'teal' }) : ''}${ticket({ word: 'Close', icon: 'yes', id: 'drclose' })}</div></div>`;
+    dr.querySelectorAll('.dr-p').forEach((b, i) => ctx.bind(b, () => { if (removing && !replace) { d.posters.splice(i, 1); ctx.save(); ctx.sfx.paper(); openDrawer(false); return; } if (replace) { dr.hidden = true; commit(i); } else { po = JSON.parse(JSON.stringify(d.posters[i])); po.id = `p${Date.now()}`; sel = 0; dr.hidden = true; render(); } }));
+    ctx.bind(dr.querySelector('[data-id=drclose]'), () => { removing = false; dr.hidden = true; });
+    const bin = dr.querySelector('[data-id=drbin]');
+    if (bin) ctx.bind(bin, () => { removing = !removing; openDrawer(false); });
   };
 
   const relayout = (L) => {
