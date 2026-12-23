@@ -24,9 +24,9 @@ export function computeLayout(W, H) {
     d = {
       board: { x: m, y: boardY, w: boardW, h: boardH },
       tray: { x: m, y: trayY, w: boardW, h: Hd - trayY - 14 },
-      letter: { x: Wd - m - rc, y: hdrH + 6, w: rc, h: Math.max(250, Hd * 0.30 + (Hd - 768) * 0.4) + 110 },
+      letter: { x: Wd - m - rc, y: hdrH + 2, w: rc, h: Math.max(250, Hd * 0.30 + (Hd - 768) * 0.4) + 110 },
       audrey: { cx: Wd - m - rc + rc * 0.24, h: Math.min(Hd * 0.32, 270), ground },
-      stella: { cx: Wd - m - rc * 0.28, h: Math.min(Hd * 0.35, 300), ground },
+      stella: { cx: Wd - m - rc * 0.28, h: Math.min(Hd * 0.335, 290), ground },
       ledge: { x: Wd - m - rc - 6, y: ground, w: rc + m + 6, h: Hd - ground },
     };
     d.letter.h = d.audrey.ground - Math.max(d.audrey.h, d.stella.h) - d.letter.y - 12;

@@ -8,7 +8,7 @@ import { CONTINENTS } from '../content/puzzles.js';
 import { stand } from '../layout.js';
 
 const STARTERS = ['AU', 'BR', 'IT', 'JP', 'GB', 'IN', 'CAN', 'MG', 'MX', 'EG', 'TX', 'FL'];
-const PAGE = 12;
+const PAGE = 8;
 
 /** Free play: the Poster Press. She prints her own travel posters from any shape she has met (design 5.5). */
 export function mountPress(ctx) {

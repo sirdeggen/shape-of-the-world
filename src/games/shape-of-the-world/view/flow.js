@@ -83,10 +83,10 @@ function verandaDecor(ctx, el, go) {
     const cell = (sel, cx, cy, w, h) => { const e = q(sel); Object.assign(e.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` }); };
     const big = Math.max(120, 140 * L.u);
     if (!L.portrait) {
-      cell('.desk', L.W * 0.7, L.H * 0.74, big * 1.5, big * 1.2);
-      cell('.trunk', L.W * 0.14, L.H * 0.74, big * 1.5, big * 1.15);
-      cell('.globe', L.W * 0.5, L.H * 0.57, big * 1.7, big * 1.7);
-      cell('.press', L.W * 0.9, L.H * 0.74, big * 1.2, big * 1.1);
+      cell('.desk', L.W * 0.74, L.H * 0.75, big * 1.4, big * 1.12);
+      cell('.trunk', L.W * 0.12, L.H * 0.75, big * 1.4, big * 1.08);
+      cell('.globe', L.W * 0.44, L.H * 0.57, big * 1.5, big * 1.5);
+      cell('.press', L.W * 0.92, L.H * 0.75, big * 1.05, big * 1.0);
     } else {
       cell('.desk', L.W * 0.5, L.H * 0.86, big * 1.4, big * 1.1);
       cell('.trunk', L.W * 0.18, L.H * 0.84, big * 1.35, big * 1.05);

@@ -55,13 +55,13 @@ export function mountTrunk(ctx, { from = 'veranda', chapter = null } = {}) {
       const cols = L.portrait ? 5 : 7;
       const rows = Math.ceil(cap / cols);
       const cw = zw / cols; const ch = zh / rows;
-      const sz = Math.max(64, Math.min(104, Math.min(cw, ch) * 1.02));
+      const sz = Math.max(64, Math.min(100, Math.min(cw, ch) * 0.9));
       for (let n = 0; n < cap && i < labels.length; n += 1, i += 1) {
         const id = labels[i];
         const r = rng(hashSeed(id));
         const col = n % cols; const row = Math.floor(n / cols);
-        const x = (col + 0.5) * cw + (r() - 0.5) * cw * 0.3 - sz / 2 + (zone === body ? bw * 0.02 : bw * 0.04);
-        const y = (row + 0.5) * ch + (r() - 0.5) * ch * 0.25 - sz / 2 + 4;
+        const x = (col + 0.5) * cw + (r() - 0.5) * Math.max(0, cw - sz) * 0.5 - sz / 2 + (zone === body ? bw * 0.02 : bw * 0.04);
+        const y = (row + 0.5) * ch + (r() - 0.5) * Math.max(0, ch - sz) * 0.5 - sz / 2 + 4;
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'lbl-btn';

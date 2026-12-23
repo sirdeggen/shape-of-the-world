@@ -477,3 +477,20 @@
 .narrow .l-body .cardtag .ring { width: 24px; height: 24px; }
 .narrow .panel.letter { padding: 8px; }
 .narrow .l-head .stamp { width: 56px; height: 56px; }
+
+/* audit fixes: no overlaps, speakers and rows at 60 px or more */
+.cardtag .speaker, .tray .rail:has(.cards) .cardtag .speaker, .narrow .l-body .cardtag .speaker { width: 60px; height: 60px; }
+.rule { min-height: 60px; font-size: max(18px, calc(var(--u) * 20)); line-height: 1.1; }
+.panel.letter.folded .stamp { width: 60px; height: 60px; }
+.chips { flex-wrap: wrap; }
+.chip { flex: none; width: 62px; min-width: 62px; height: 62px; }
+.slots { grid-template-columns: 1fr 1fr; gap: 6px; }
+[data-orient='portrait'] .slots { grid-template-columns: repeat(5, 1fr); }
+.slot { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 60px; padding: 4px 8px; line-height: 1.05; }
+.slot .sn { display: none; }
+.slot .st { flex: none; font-size: 18px; }
+
+.slot .sk { font-size: 15px; }
+
+.pitem { margin-top: 6px; }
+.ppanel { padding: 6px; }
