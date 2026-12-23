@@ -148,8 +148,31 @@ export function mountGlobeRoom(ctx) {
     pinsEl.querySelectorAll('.gpin').forEach((b) => ctx.bind(b, () => openPin(P[+b.dataset.i])));
     globe.redraw();
   };
+  /** Portrait stamps that would land on each other are pushed apart on a short leader line to their true place (Stella's chimney stays put). */
   const sync = (P) => {
-    pinsEl.querySelectorAll('[data-i]').forEach((e) => { const x = P[+e.dataset.i]; const q2 = globe.project(x.ll); e.style.display = q2.visible ? '' : 'none'; e.style.left = `${q2.x}px`; e.style.top = `${q2.y}px`; });
+    const items = [];
+    pinsEl.querySelectorAll('[data-i]').forEach((e) => {
+      const x = P[+e.dataset.i];
+      const q2 = globe.project(x.ll);
+      e.style.display = q2.visible ? '' : 'none';
+      if (!q2.visible) return;
+      e.style.left = `${q2.x}px`;
+      e.style.top = `${q2.y}px`;
+      if (!e.classList.contains('tinypin')) items.push({ e, x: q2.x, y: q2.y, px: q2.x, py: q2.y, fixed: x.kind === 'home' });
+    });
+    for (let pass = 0; pass < 8; pass += 1) {
+      for (let i = 0; i < items.length; i += 1) for (let j = i + 1; j < items.length; j += 1) {
+        const a = items[i]; const b = items[j];
+        const dx = b.px - a.px; const dy = b.py - a.py; const dist = Math.hypot(dx, dy) || 0.01;
+        if (dist >= 62) continue;
+        const k = 62 - dist; const ux = dx / dist || 1; const uy = dy / dist;
+        if (a.fixed) { b.px += ux * k; b.py += uy * k; } else if (b.fixed) { a.px -= ux * k; a.py -= uy * k; } else { a.px -= (ux * k) / 2; a.py -= (uy * k) / 2; b.px += (ux * k) / 2; b.py += (uy * k) / 2; }
+      }
+    }
+    let lead = pinsEl.querySelector('.leaders');
+    if (!lead) { lead = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); lead.setAttribute('class', 'leaders'); lead.setAttribute('aria-hidden', 'true'); pinsEl.prepend(lead); }
+    lead.innerHTML = items.filter((o) => Math.hypot(o.px - o.x, o.py - o.y) > 8).map((o) => `<circle cx="${o.x}" cy="${o.y}" r="4" fill="#FFF8E6"/><path d="M${o.x} ${o.y} L${o.px} ${o.py}" stroke="#FFF8E6" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>`).join('');
+    for (const o of items) { o.e.style.left = `${o.px}px`; o.e.style.top = `${o.py}px`; }
   };
   const openPin = (x) => {
     const slot = q('.card-slot');
@@ -165,8 +188,8 @@ export function mountGlobeRoom(ctx) {
     // the brass meridian is a little larger than the globe, and the stand carries on below it
     const stand$ = q('.gstand');
     Object.assign(stand$.style, { left: `${gx - s * 0.04}px`, top: `${gy - s * 0.04}px`, width: `${s * 1.08}px`, height: `${s * 1.08 * 1.2}px` });
-    stand(q('.aud'), L.W * 0.1, L.H * 0.99, L.H * (L.portrait ? 0.2 : 0.26), 320 / 480);
-    stand(q('.stl'), L.W * 0.9, L.H * 0.99, L.H * (L.portrait ? 0.2 : 0.27), 460 / 520);
+    stand(q('.aud'), L.W * 0.08, L.H * 0.99, L.H * (L.portrait ? 0.2 : 0.26), 320 / 480);
+    stand(q('.stl'), L.W * 0.92, L.H * 0.99, L.H * (L.portrait ? 0.2 : 0.27), 460 / 520);
     Object.assign(q('.trunk-top').style, { left: `${Math.max(72, 76 * L.u) + 28}px`, top: '12px' });
     globe.redraw();
   };
