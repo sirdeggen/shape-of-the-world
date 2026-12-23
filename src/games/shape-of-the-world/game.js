@@ -102,7 +102,7 @@ export function mount(root, { audio, onHome } = {}) {
       if (where.cap && where.h) {
         // a long line shrinks (never below 18 px) until it fits its band, so it can never run over the board
         let fs = parseFloat(globalThis.getComputedStyle(bubble).fontSize);
-        while (bubble.offsetHeight > where.h + 2 && fs > 18) { fs -= 1; bubble.style.fontSize = `${fs}px`; }
+        while (bubble.offsetHeight > where.h + 2 && fs > 17) { fs -= 1; bubble.style.fontSize = `${fs}px`; }
       }
       if (where.cap) bubble.style.top = `${where.y + Math.max(0, (where.h - bubble.offsetHeight) / 2)}px`;
       else if (where.maxBottom) bubble.style.top = `${Math.max(where.minTop ?? 4, Math.min(where.y, where.maxBottom - bubble.offsetHeight))}px`;

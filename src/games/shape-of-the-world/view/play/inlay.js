@@ -25,6 +25,8 @@ export function createInlay(ctx, play, saved) {
   let phase2 = false;
   let missed = false;
   const holes = new Map();
+  const cbOf = new Map(); // a tray piece's callbacks, reused when it rests on the board
+  const parked = new Map(); // pieces she has set down on open sea while she thinks (they stay lifted until she picks them up)
   const plates = new Map();
   const items = new Map(); // tray elements by id
   const order = (() => { const r = rng(hashSeed(p.id)); return [...p.tray].map((v) => [r(), v]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); })();
@@ -222,13 +224,15 @@ export function createInlay(ctx, play, saved) {
     const note = p.notes?.[id];
     el.innerHTML = `<span class="pc" style="width:${bw / k + 12}px;height:${bh / k + 12}px"><svg viewBox="${bx - pad * k} ${by - pad * k} ${bw + pad * 2 * k} ${bh + pad * 2 * k}" class="tp-svg"><path d="${s.d}" fill="#F6EACB" stroke="#F6EACB" stroke-width="${4.4 * k}" stroke-linejoin="round"/><path d="${s.d}" fill="#14264A" opacity="0.3" transform="translate(${5 * k} ${7 * k})"/><path d="${s.d}" fill="${SHADE(CONT_INK[id])}" transform="translate(${2.5 * k} ${3.5 * k})"/><path d="${s.d}" fill="${CONT_INK[id]}"/><path d="${s.d}" fill="none" stroke="#14264A" stroke-width="${1.1 * k}"/></svg>${note ? '<i class="notecorner" aria-hidden="true"></i>' : ''}</span>${p.names === 'on-tray' ? `<span class="nm">${PLACE[id].name}</span>` : ''}`;
     el.dataset.note = note || '';
-    hand.movable(el, id, {
+    const cbs = {
       size: () => { const sz = [bw * scale, bh * scale]; return sz; },
       ghost: () => { const g = el.querySelector('.pc').cloneNode(true); return g; },
       pick: () => { if (note) play.say(note); },
       tap: () => { if (note) play.say(note); },
       drop: (x, y, info) => dropPiece(id, x, y, el, info),
-    });
+    };
+    cbOf.set(id, { ...cbs, note });
+    hand.movable(el, id, cbs);
     return el;
   }
 
@@ -244,6 +248,8 @@ export function createInlay(ctx, play, saved) {
   }
 
   function buildTray() {
+    parked.forEach((pk) => pk.remove());
+    parked.clear();
     play.rail.innerHTML = '';
     items.clear();
     phase2 = seatedAll() && allOceans.length > 0 && !oceansDone();
@@ -278,8 +284,43 @@ export function createInlay(ctx, play, saved) {
     return best;
   }
 
+  /** A piece set down on open sea rests on the board, tilted a little with a lifted shadow, until she picks it up again. */
+  function park(id, cx, cy) {
+    const home = items.get(id);
+    if (!home) return;
+    unpark(id, false);
+    const pc = home.querySelector('.pc');
+    const st = ctx.stage.getBoundingClientRect();
+    const br = play.boardEl.getBoundingClientRect();
+    const r = pc.getBoundingClientRect();
+    const w = r.width || 80;
+    const h = r.height || 80;
+    const pk = document.createElement('div');
+    pk.className = 'tp parked';
+    pk.dataset.id = id;
+    pk.setAttribute('role', 'button');
+    pk.setAttribute('aria-label', `${PLACE[id].name} piece, resting on the board`);
+    const copy = pc.cloneNode(true);
+    pk.append(copy);
+    Object.assign(pk.style, { position: 'absolute', left: `${cx - (br.left - st.left) - w / 2}px`, top: `${cy - (br.top - st.top) - h / 2}px`, zIndex: 6 });
+    play.boardEl.append(pk);
+    home.style.display = 'none';
+    const cb = cbOf.get(id);
+    hand.movable(pk, id, { ...cb, ghost: () => pk.querySelector('.pc').cloneNode(true), drop: (x, y, info) => dropPiece(id, x, y, pk, info) });
+    parked.set(id, pk);
+  }
+  function unpark(id, show = true) {
+    parked.get(id)?.remove();
+    parked.delete(id);
+    const home = items.get(id);
+    if (home && show) home.style.display = '';
+  }
+  const onBoard = (cx, cy) => { const st = ctx.stage.getBoundingClientRect(); const br = play.boardEl.getBoundingClientRect(); const x = cx + st.left; const y = cy + st.top; return x > br.left + 8 && x < br.right - 8 && y > br.top + 8 && y < br.bottom - 8; };
+
   function dropPiece(id, x, y, el, info) {
-    const target = holeAt(info.cx ?? x, (info.cy ?? y) + (info.tap ? 0 : 0), 0) ?? holeAt(x, y, 0);
+    const cx0 = info.cx ?? x;
+    const cy0 = info.cy ?? y;
+    const target = holeAt(cx0, cy0, 0) ?? holeAt(x, y, 0);
     if (target === id) {
       state.seated.push(id);
       mine.add(id);
@@ -290,12 +331,14 @@ export function createInlay(ctx, play, saved) {
       ctx.store.addMet(id);
       play.say(STAMP_LINES[id] + (id === 'ANTARCTICA' ? ` ${ANTARCTICA_MORE}` : ''), { hold: false });
       el.remove();
+      items.get(id)?.remove();
+      parked.get(id)?.remove();
+      parked.delete(id);
       items.delete(id);
       afterChange();
       return;
     }
-    if (target) mismatch(id, target);
-    else ctx.sfx.pluck();
+    if (target) { mismatch(id, target); unpark(id); } else if (!info.tap && onBoard(cx0, cy0)) { ctx.sfx.pluck(); park(id, cx0, cy0); } else { ctx.sfx.pluck(); unpark(id); }
     el.classList.remove('lifted');
   }
 
@@ -414,6 +457,7 @@ export function createInlay(ctx, play, saved) {
       };
     },
     undo() {
+      if (parked.size) { unpark([...parked.keys()].pop()); ctx.sfx.pluck(); return; }
       if (solved() && play.phase === 'solved') return;
       if (phase2 && state.oceans.length) {
         const o = state.oceans.pop();

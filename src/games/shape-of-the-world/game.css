@@ -748,3 +748,6 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 .narrow .sealpop .seal-btns { gap: 8px; flex-wrap: nowrap; flex-direction: column; align-items: center; }
 .narrow .sealpop .seal-btns .ticket { height: 64px; }
 .narrow .sealpop .seal-btns .ticket .word { font-size: 24px; }
+
+/* a piece resting on open sea: lifted, tilted a few degrees */
+.tp.parked { transform: rotate(3deg); filter: drop-shadow(5px 9px 0 rgba(20, 38, 74, 0.4)); cursor: grab; }

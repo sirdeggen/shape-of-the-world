@@ -12,7 +12,7 @@ export function computeLayout(W, H, mode = '') {
   const px = (r) => ({ x: r.x * u, y: r.y * u, w: r.w * u, h: r.h * u });
   const tk = Math.max(64, 72 * u);
   const m = 24;
-  const capH = narrow ? 58 / u : 70;
+  const capH = narrow ? 68 / u : 70;
   const hdrH = Math.max(84, 84 * u) / u;
   let d;
   if (!portrait) {
