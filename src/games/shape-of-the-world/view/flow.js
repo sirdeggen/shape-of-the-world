@@ -22,6 +22,8 @@ const CH_ART = [
   '<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="#3E1F4E"/><rect y="30" width="100" height="22" fill="#D13F7A"/><rect y="46" width="100" height="14" fill="#F7A823"/><path d="M0 58 Q30 44 56 56 T100 54 V80 H0Z" fill="#3E1F4E"/><g fill="#F7A823"><circle cx="14" cy="14" r="4"/><circle cx="34" cy="20" r="4"/><circle cx="54" cy="14" r="4"/><circle cx="74" cy="20" r="4"/><circle cx="92" cy="14" r="4"/></g><path d="M20 66 L26 58 L32 66Z M46 68 L52 60 L58 68Z M70 66 L76 58 L82 66Z" fill="#1E7F86"/></svg>',
   '<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="#0B1736"/><circle cx="72" cy="22" r="11" fill="#FFF8E6"/><path d="M0 24 Q30 10 60 22 T100 14" stroke="#5FE3B3" stroke-width="5" fill="none" stroke-dasharray="2 3"/><path d="M0 34 Q30 22 60 32 T100 26" stroke="#7A4FD0" stroke-width="5" fill="none" stroke-dasharray="2 3"/><rect y="58" width="100" height="22" fill="#2A3FA0"/><g fill="#F6D35C"><circle cx="12" cy="12" r="1.8"/><circle cx="30" cy="42" r="1.8"/><circle cx="50" cy="8" r="1.8"/><circle cx="90" cy="44" r="1.8"/></g></svg>',
 ];
+/** A pile of cases with their straps and a hat box, flat inks (the mailbag's floor in tall layouts). */
+const LUGGAGE = '<svg viewBox="0 0 200 144" preserveAspectRatio="xMidYMax meet"><rect x="8" y="78" width="130" height="62" rx="6" fill="#C98F2D" stroke="#14264A" stroke-width="4"/><path d="M52 78 V140 M94 78 V140" stroke="#14264A" stroke-width="5"/><rect x="62" y="102" width="20" height="14" fill="#F4B731" stroke="#14264A" stroke-width="3"/><rect x="30" y="34" width="96" height="46" rx="6" fill="#1D8F94" stroke="#14264A" stroke-width="4"/><path d="M62 34 V80 M94 34 V80" stroke="#14264A" stroke-width="4"/><path d="M70 34 V24 H86 V34" fill="none" stroke="#14264A" stroke-width="5"/><ellipse cx="164" cy="104" rx="30" ry="34" fill="#E5472B" stroke="#14264A" stroke-width="4"/><path d="M134 96 H194 M134 114 H194" stroke="#14264A" stroke-width="3"/><circle cx="164" cy="70" r="6" fill="#14264A"/><rect x="96" y="40" width="22" height="26" fill="#F6EACB" stroke="#14264A" stroke-width="2" transform="rotate(8 107 53)"/></svg>';
 const hourOf = (d) => (d.puzzle ? d.chapter : 0);
 
 /** The four-panel opening. */
@@ -202,20 +204,18 @@ export function mountVeranda(ctx, { first = false } = {}) {
   return { el, relayout, test: { state: () => ({ phase: 'veranda' }), rects: () => ({ letters: ctx.rect(q('[data-id=letters]')), trunk: ctx.rect(q('[data-id=trunk]')), globe: ctx.rect(q('[data-id=globe]')), press: ctx.rect(q('[data-id=press]')) }) } };
 }
 
-/** Choosing a chapter: six small travel posters, Stella perched on the next one. */
+/** Choosing a chapter: six travel posters on the wall, Audrey and a pile of luggage below. */
 export function mountMailbag(ctx) {
   const { store } = ctx;
   const d = store.data;
   const done = (n) => PUZZLES.filter((p) => p.chapter === n && d.done[p.id]).length;
-  const next = CHAPTERS.find((c) => done(c.id) < 3)?.id || 1;
   const el = document.createElement('div');
   el.className = 'mailbag';
   el.innerHTML = `<div class="mb-title tag">Where shall we fly?</div><div class="mb-rail">${CHAPTERS.map((c, i) => `
-    <button type="button" class="mb-poster" data-id="chapters.${c.id}" style="--bg:${CH_BG[i]};--ink:${CH_INK[i]}" aria-label="Chapter ${c.id}: ${ctx.esc(c.name)}">
+    <button type="button" class="mb-poster" data-id="chapters.${c.id}" style="--bg:${CH_BG[i]};--ink:${CH_INK[i]};--tilt:${[-1.2, 0.8, -0.6, 1, -0.9, 0.7][i]}deg" aria-label="Chapter ${c.id}: ${ctx.esc(c.name)}">
       <span class="mb-art">${CH_ART[i]}</span><span class="mb-name">${ctx.esc(c.name)}</span>
       <span class="mb-env">${[1, 2, 3].map((n) => `<b class="${d.done['p' + c.id + '.' + n] ? 'on' : ''}"></b>`).join('')}</span>
-      ${c.id === next ? '<span class="perch fig">' + stella('idle') + '</span>' : ''}
-    </button>`).join('')}</div><div class="fig aud"></div>
+    </button>`).join('')}</div><div class="mb-luggage" aria-hidden="true">${LUGGAGE}</div><div class="fig aud"></div>
     <div class="mb-back">${ticket({ word: 'Back', icon: 'back', id: 'back' })}</div>`;
   const q = (s) => el.querySelector(s);
   el.querySelectorAll('.mb-poster').forEach((b, i) => ctx.bind(b, () => { d.chapter = i + 1; ctx.go('chapter', { chapter: i + 1 }); }));
@@ -225,11 +225,16 @@ export function mountMailbag(ctx) {
   ctx.veil(true);
   ctx.home(false);
   const relayout = (L) => {
-    stand(q('.aud'), L.W * 0.1, L.H * 0.98, L.H * (L.portrait ? 0.2 : 0.27), 320 / 480);
+    // Audrey is a quarter of the height, with a pile of luggage beside her; the posters fill the rest
+    stand(q('.aud'), L.W * (L.narrow ? 0.14 : L.portrait ? 0.12 : 0.095), L.H * 0.985, L.H * (L.narrow ? 0.2 : L.portrait ? 0.24 : 0.32), 320 / 480);
+    const lg = q('.mb-luggage');
+    const lw = L.narrow ? L.W * 0.5 : L.portrait ? L.W * 0.4 : L.W * 0.2;
+    Object.assign(lg.style, L.portrait ? { left: `${L.W * (L.narrow ? 0.42 : 0.3)}px`, bottom: '6px', width: `${lw}px`, height: `${lw * 0.72}px` } : { left: `${L.W * 0.0}px`, bottom: '0px', width: '0px', height: '0px' });
+    lg.hidden = !L.portrait;
     Object.assign(q('.mb-back').style, { left: `${Math.max(72, 76 * L.u) + 28}px`, top: '12px' });
   };
   relayout(ctx.layout);
-  ctx.say('Where shall we fly?', { who: 'stella', speak: false, at: { x: ctx.layout.W * 0.3, y: ctx.layout.H * (ctx.layout.portrait ? 0.07 : 0.1), w: ctx.layout.W * 0.4 } });
+  ctx.say('Where shall we fly?', { who: 'stella', speak: false });
   return { el, relayout, test: { state: () => ({ phase: 'mailbag' }), rects: () => ({ chapters: Object.fromEntries(CHAPTERS.map((c) => [c.id, ctx.rect(q(`[data-id="chapters.${c.id}"]`))])), back: ctx.rect(q('[data-id=back]')) }) } };
 }
 
