@@ -52,7 +52,7 @@ I played the current build in Chrome (title, journey board, a name question, a "
 
 **Where old progress goes:** old stamps become "met places": they feed the shape library of the Poster Press and show as small pins on the globe room's map. They do not become trunk labels (labels are earned by finding a door in the new story) and nothing is lost. A returning player sees **Begin** (there is no new-game progress to continue) and a sentence in the grown-ups note about the kept places.
 
-**New places needed** (ids must not collide with `places.js`, where `CO` is Colorado and `SD` is South Dakota): `KEN` (404), `SDN` (729), `LBY` (434), `BOL` (068), `SEN` (686), `FIN` (246). Their shapes are already in the atlas. Add six rows to `RAW` with fact and clue lines, and add a test that every `id` is unique.
+**New places needed: six, not five** (ids must not collide with `places.js`, where `CO` is Colorado and `SD` is South Dakota): `KEN` (404), `SDN` (729), `LBY` (434), `BOL` (068), `SEN` (686), `FIN` (246). Their shapes are already in the atlas. Add the six rows to `RAW` with fact and clue lines, and add a test that every `id` is unique.
 
 ## 2. Story bible
 
@@ -298,8 +298,8 @@ Zone rules: tropics is latitude within 23.4365 degrees of the equator; inside th
 | water X | the place touches that ocean, sea or lake | wet-edge glow on coasts of pool places that touch X, name ribbon on the water |
 | cont X | the place is in that continent | gold wash on pool places in the continent |
 | lang X | X is an official or main national language | speech bubble with the hello word on pool places that speak X |
-| landlocked | no sea coast |
-| fjords | deep sea inlets cut the coast (Norway, Iceland, Greenland, Canada, Chile, New Zealand) | a fjord-shaped stamp on those coasts | "no sea" ring on those places |
+| landlocked | no sea coast | a "no sea" ring on those places |
+| fjords | deep sea inlets cut the coast (Norway, Iceland, Greenland, Canada, Chile, New Zealand) | a fjord-shaped stamp on those coasts |
 | river Nile | the river flows through it | blue line along the Nile and a river icon on those places |
 | border X | it shares a border with X | X outlined, neighbours glow |
 | nei [side, X] (states) | X touches the state on that side (map with north up) | X glows, an arrow from X shows the side, states with X on that side glow |
@@ -329,7 +329,7 @@ Zone rules: tropics is latitude within 23.4365 degrees of the equator; inside th
 | p5.3 | Five Letters, Five Doors | clue | 8 | Start with the letter that has only one door. Then the next has only one. | 1 assignment |
 | p6.1 | The Shortest String | string | 8 | On a round world the shortest way is not the straight line on a flat map. | one taut string (two ways round) |
 | p6.2 | Stella's Own Road | route | 9 | Storks glide on warm air that rises over land, so they go round the sea. | 30 land routes to fatou, 30 land routes to neema |
-| p6.3 | The Thank-You Tour | tour | 10 | Find a short round trip. More than one will do. | 3 different loops fit the bag |
+| p6.3 | The Thank-You Tour | tour | 10 | Find a short round trip. More than one will do. | 4 different loops fit the bag |
 
 ### Chapter 1: The Big Pieces
 
@@ -620,8 +620,8 @@ North is on the LEFT (east is up).
 - Letter text, read aloud: "Ellie gave Audrey a letter for her friend Haru." "Pull the string tight on the globe."
 - Globe with pins at London [lon, lat] [-0.13,51.51] and Tokyo [139.69,35.68]. A loose string starts along the straight line of the flat map (a rhumb-ish path through the flat-map midpoint). Audrey drags the string's middle (the handle) over the globe, which she can also turn.
 - The string is two great-circle pieces, pin to handle to pin. Its length is shown by the thread spool: spare thread coils out of the spool while the string is slack and goes back as it tightens.
-- Solved when the string is within 1.2% of the great-circle length undefined km (so the handle is near [89.7, 69.0], over northern Siberia). The long way round (30 471 km) is also a taut string: the spool shows how much more thread it needs.
-- Flat-map string: undefined km, +NaN%. The great circle peaks at 70.9 N, inside the Arctic Circle.
+- Solved when the string is within 1.2% of the great-circle length, 9,559 km (so the handle is near [89.7, 69.0], over northern Siberia). The long way round (30,471 km) is also a taut string: the spool shows how much more thread it needs.
+- Flat-map string: 10,968 km, 14.7 percent longer than the great circle. The great circle peaks at 70.9 N, inside the Arctic Circle.
 - Replies (hello is the greeting in the letter; "Home" and "Day" are the two things Audrey can ask):
   - Haru (Japanese, "Konnichiwa!", spoken "Koh-nee-chee-wa"): Home: "At home we take off our shoes at the door." Day: "I fold paper cranes. Origami means folding paper."
 
@@ -1187,3 +1187,36 @@ About 80 commits, in this order (each is a real finished step; do not pad):
 **One thing to do away from the screen.** Find north with a compass, or with the sun at noon, and draw a map of one room with a compass rose on it. Then give it to someone and ask them to find the treasure using only compass words.
 **Credits.** Map shapes: Natural Earth and the U.S. Census Bureau (both public domain). Fonts: League Gothic and Andika (SIL Open Font Licence). The voices are made by a computer (Supertonic 3) (use `VOICE_CREDIT`). Facts were checked against standard references; if you find one that is wrong, tell us.
 **Your old album.** If this device played the first version, the places it learned are kept as shapes in the Poster Press and pins on the globe.
+
+
+## 10. Build notes: where the build departs from this spec, and why
+
+Written by the engineer after building and playing every chapter. Where this section disagrees with the text above, this section is what the game does.
+
+**Spec flaws found and fixed in the text above.** The p6.1 lines printed "undefined km" and "+NaN%" (the true numbers are now in place: 9,559 km, 10,968 km, 30,471 km, 14.7 percent). The overview table said 3 loops fit the tour's bag; the verifier says 4. Six new places are needed, not five. In the clue-type table the "no sea" ring sat on the fjords row. The verifier's "new id collides" check was inverted once the six rows exist (it now checks that they exist with the right shape).
+
+**Commit trailer.** The task text asked for "Claude Opus 5.6"; the session's attribution reminder names "Claude Sonnet 5.5". The reminder outranks computed task text, so every commit carries the reminder's line (as decision 11 above already said). The studio can rewrite it.
+
+**Layout decisions (all five viewports).**
+- Clue cards live in the tray strip beside the map in landscape (cards plus the brass flag), and in the letter row in portrait. A right column with the letter and three 24 px cards could not hold the cards and also leave Audrey 230 px and Stella 260 px of height. Cards use 19 to 22 px text; every card has its speaker (48 px in the strip).
+- The letter unfolds, is read aloud, and folds down to its stamp and name as soon as she touches the board or tray, or whenever its full height would meet the figures. Tapping the stamp opens it again; the speaker always reads it. The letter lines are never lost, only folded.
+- Take back is a square 88 px tool with a caption beside the tray (a full ticket did not fit next to seven tray pieces in portrait). Tray pieces are sized to fit the strip (66 to 140 px on the longest side) rather than always 96 or more, so p1.3's seven pieces fit in portrait. A piece grows to board scale the moment it is carried.
+- The door's postcard and the mend scene sit in the top zone so no face is covered; Stella's lines in play appear as a paper tag at the bottom of the board.
+- Plain play screens use a "play composition" of each chapter scene (the sun moved to the top band beside the title ribbon) so the sun is never under a panel.
+
+**Interaction decisions.**
+- Drops are judged at the centre of the carried thing, which rides above the fingertip (lift = 0.6 x its height + 20 px, at most 56 px). `scripts/play.mjs` and `window.__sparkleTest.solution()` aim with that lift, like a child watching the piece.
+- A tap on a place on a clue map tries that door (the flag drops, ticks appear); a name tag lifts and speaks the name each time.
+- The sealed letter's two tickets sit on a small envelope card over the board before anything else can be done; Keep it closed and Peek inside are equal and both lead to the door. After a peek the door scene opens with the mend scene (tape the flap by dragging or tap-tap, then Say sorry); after keeping it closed Wren thanks her for waiting.
+- The Poster Press resizes and turns items with Bigger, Smaller, Turn and Remove tickets (tap-based, always available) instead of pinch or two-finger twist.
+- Pointer ghost-click guard: a screen ignores new fingers for 250 ms after it opens (`hushPointers`), so the script waits after each screen change.
+
+**Art decisions.**
+- Ticket inks are deeper than the poster inks so paper-white text reaches 4.5:1: vermilion tickets are `#C93A1E`, teal tickets `#15737A`. All other palette values are as in 6.2.
+- `art/paint.js` does the screen printing (multiply plates, wear tile, misregistration, halftone). Every object in front of a sky or sea is knocked out of the plates behind it, so inks overprint only where the design wants a mix (an unwanted overprint turns olive or brown at once).
+- Characters are SVG strings (one builder for Audrey and all children; Stella has her own), so poses are real poses and heads are never covered.
+- Chapter scenes have two compositions each (full, and play with the sun in the top band) in both orientations.
+
+**Module plan as built.** `view/` holds one file per group of screens (`title`, `play` and `play/<kind>`, `flight`, `door`, `flow` with intro, veranda, mailbag, chapter table and rest, `keep` with trunk and globe room, `press`, `dialogs`); `logic/doors.js`, `logic/stencils.js`, `logic/route.js` and `logic/places-ll.js` were added; `art/` gained `characters.js`, `doors.js`, `emblems.js`, `globe.js`, `icons.js`, `icons-map.js`, `poster.js`, `scenes/` and `ui.js`. Tests: `store`, `logic`, `content`, `art`, `design-data` plus the kept press, touch, motion, audio and voice tests.
+
+**Facts: what has and has not been checked.** The verifier proves the puzzles, `topo-check` proves the state neighbours, and three facts were looked up while designing (Sudan's pyramids, Tromso's polar night and midnight sun, Poland's storks). **The 36 reply lines and the remaining facts have not been independently re-checked.** The seven the designer was least sure of (one kiss in Chile, mandazi for breakfast, dinner at nine in Spain, Bogota closing big streets on Sundays, Mexican chocolate before bars, storks passing over Dar es Salaam, the sabar drum) are written in plain, widely reported terms; a grown-up should check them before release.
