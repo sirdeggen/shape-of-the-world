@@ -118,7 +118,13 @@ function lightsHtml(d) {
 function verandaDecor(ctx, el, go, lift = false) {
   const d = ctx.store.data;
   const hang = wallItems(d);
-  const frames = hang.map((it, i) => `<div class="pframe ${it.kind}" style="--tilt:${[-1.4, 1, -0.6, 1.2, -1, 0.8][i]}deg">${it.html}</div>`).join('');
+  // six hooks, three each side of the globe; the frames take the hooks nearest the globe first, so the row is always centred on it
+  const hooks = [[2], [2, 3], [1, 2, 3], [1, 2, 3, 4], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5]][Math.max(0, hang.length - 1)];
+  const frames = [0, 1, 2, 3, 4, 5].map((slot) => {
+    const i = hooks.indexOf(slot);
+    const it = i >= 0 && hang.length ? hang[i] : null;
+    return it ? `<div class="pframe ${it.kind}" style="--tilt:${[-1.4, 1, -0.6, 1.2, -1, 0.8][i]}deg">${it.html}</div>` : '<div class="pframe ghost" aria-hidden="true"></div>';
+  }).join('');
   const labels = d.stickers.filter((x) => x !== 'STELLA').slice(-5);
   const trunkLabels = labels.map((id, i) => `<span class="tl" style="left:${[4, 46, 22, 58, 34][i]}%;top:${[20, 14, 40, 44, 8][i]}%">${labelHtml(id, 54, { mini: true })}</span>`).join('');
   el.insertAdjacentHTML('afterbegin', `
@@ -160,13 +166,13 @@ function verandaDecor(ctx, el, go, lift = false) {
     } else if (!L.portrait) {
       cell('.desk', L.W * 0.74, L.H * 0.75, big * 1.4, big * 1.12);
       cell('.trunk', L.W * 0.12, L.H * 0.75, big * 1.4, big * 1.08);
-      cell('.globe', L.W * 0.44, L.H * 0.57, big * 1.5, big * 1.5);
+      cell('.globe', L.W * 0.5, L.H * (lift ? 0.625 : 0.57), big * 1.5, big * 1.5);
       cell('.press', L.W * 0.92, L.H * 0.75, big * 1.05, big * 1.0);
     } else {
       const dy = lift ? -0.1 : 0;
       cell('.desk', L.W * 0.5, L.H * (0.86 + dy), big * 1.4, big * 1.1);
       cell('.trunk', L.W * 0.18, L.H * (0.84 + dy), big * 1.35, big * 1.05);
-      cell('.globe', L.W * (lift ? 0.36 : 0.5), L.H * (lift ? 0.53 : 0.64), big * (lift ? 1.6 : 1.8), big * (lift ? 1.6 : 1.8));
+      cell('.globe', L.W * 0.5, L.H * (lift ? 0.53 : 0.64), big * (lift ? 1.6 : 1.8), big * (lift ? 1.6 : 1.8));
       cell('.press', L.W * 0.84, L.H * (0.84 + dy), big * 1.15, big * 1.05);
     }
     const wp = q('.wall-posters');
@@ -188,7 +194,18 @@ function verandaDecor(ctx, el, go, lift = false) {
     // Stella perches on the desk among the letters (landscape) or on top of the press (taller screens), facing the room
     const dk = q('.desk').getBoundingClientRect();
     const pr = q('.press').getBoundingClientRect();
-    if (L.portrait) return { cx: pr.left - st.left + pr.width * 0.5, ground: pr.top - st.top + (pr.height - 22) * 0.2, flip: true };
+    // Audrey's own place on a tall screen: between the poster row and the trunk, left of the globe, clear of the Globe label
+    let aud = null;
+    if (L.portrait && !L.narrow) {
+      const tk = q('.trunk').getBoundingClientRect();
+      const feet = tk.top - st.top - 4;
+      const rowBottom = wp.getBoundingClientRect().bottom - st.top + 6;
+      const h = Math.max(110, Math.min(L.H * 0.22, feet - rowBottom));
+      const w = h * (320 / 480);
+      const sphereLeft = gl.left - st.left + gl.width * 0.1;
+      aud = { cx: Math.max(w / 2 + 10, Math.min(sphereLeft - 16 - w / 2, L.W * 0.3)), ground: feet, h };
+    }
+    if (L.portrait) return { cx: pr.left - st.left + pr.width * 0.5, ground: pr.top - st.top + (pr.height - 22) * 0.2, flip: true, aud };
     // she perches on the top edge of the last poster, to the right of the window, so no poster title is ever hidden
     return { cx: L.W * 0.925, ground: L.H * (lift ? 0.45 : 0.52) - 4, flip: false };
   };
@@ -212,7 +229,9 @@ export function mountVeranda(ctx, { first = false } = {}) {
   const relayout = (L) => {
     const perch = decor(L);
     const sh = L.H * (L.portrait ? 0.2 : 0.25);
-    if (!L.portrait) stand(q('.aud'), L.W * 0.33, L.H * 0.97, L.H * 0.3, 320 / 480); else stand(q('.aud'), L.W * 0.28, L.H * 0.78, L.H * 0.22, 320 / 480);
+    if (!L.portrait) stand(q('.aud'), L.W * 0.33, L.H * 0.97, L.H * 0.3, 320 / 480);
+    else if (perch.aud) stand(q('.aud'), perch.aud.cx, perch.aud.ground, perch.aud.h, 320 / 480);
+    else stand(q('.aud'), L.W * 0.28, L.H * 0.78, L.H * 0.22, 320 / 480);
     stand(q('.stl'), perch.cx, perch.ground, sh, 460 / 520, 0.985);
     q('.stl').classList.toggle('flip', perch.flip);
   };
@@ -368,8 +387,9 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   ctx.bind(q('[data-id=free]'), () => ctx.go('press'));
   const relayout = (L) => {
     const perch = decor(L);
-    stand(q('.aud'), L.W * (L.narrow ? 0.35 : L.portrait ? 0.3 : 0.27), L.H * (L.narrow ? 0.8 : L.portrait ? 0.78 : 0.87), L.H * (L.narrow ? 0.2 : L.portrait ? 0.22 : 0.26), 320 / 480);
-    stand(q('.stl'), perch.cx, perch.ground, L.H * (L.portrait ? 0.2 : 0.25), 460 / 520, 0.985);
+    if (perch.aud) stand(q('.aud'), perch.aud.cx, perch.aud.ground, perch.aud.h, 320 / 480);
+    else stand(q('.aud'), L.W * (L.narrow ? 0.35 : L.portrait ? 0.3 : 0.27), L.H * (L.narrow ? 0.8 : L.portrait ? 0.78 : 0.87), L.H * (L.narrow ? 0.2 : L.portrait ? 0.22 : 0.26), 320 / 480);
+    stand(q('.stl'), perch.cx, perch.ground, L.H * (L.narrow ? 0.14 : L.portrait ? 0.2 : 0.25), 460 / 520, 0.985);
     q('.stl').classList.toggle('flip', perch.flip);
     const rp = q('.rest-poster');
     if (rp) {
