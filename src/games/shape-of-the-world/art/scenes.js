@@ -2,6 +2,7 @@ import { Print } from './paint.js';
 import { paintTitle, titleAnchors } from './scenes/hub.js';
 import { paintVeranda, verandaAnchors } from './scenes/veranda.js';
 import { paintAndes, andesAnchors, paintPrairie, prairieAnchors, paintCoast, coastAnchors, paintDusk, duskAnchors, paintNight, nightAnchors } from './scenes/chapters.js';
+import { paintArctic, arcticAnchors } from './scenes/arctic.js';
 import { paintHarbour, paintHarbourClouds, harbourAnchors } from './scenes/harbour.js';
 
 const SCENES = {
@@ -10,6 +11,7 @@ const SCENES = {
   coast: { paint: paintCoast, anchors: coastAnchors },
   dusk: { paint: paintDusk, anchors: duskAnchors },
   night: { paint: paintNight, anchors: nightAnchors },
+  arctic: { paint: paintArctic, anchors: arcticAnchors },
   veranda: { paint: paintVeranda, anchors: verandaAnchors },
   title: { paint: paintTitle, anchors: titleAnchors },
   harbour: { paint: paintHarbour, clouds: paintHarbourClouds, anchors: harbourAnchors },

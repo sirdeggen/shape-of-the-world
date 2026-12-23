@@ -198,7 +198,7 @@
 .door-view { position: absolute; inset: 0; }
 .door-art-wrap { position: absolute; }
 .door-art { width: 100%; height: 100%; display: block; }
-.door-tickets { position: absolute; display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--u) * 18); flex-wrap: wrap; z-index: 20; padding: 0 12px; }
+.door-tickets { position: absolute; display: flex; justify-content: center; align-items: flex-end; gap: max(20px, calc(var(--u) * 24)); flex-wrap: wrap; z-index: 20; padding: 0 12px; }
 .door-tickets .ticket.glow .face { background: var(--gold); color: var(--navy); }
 .postcard { position: absolute; left: 50%; top: 4%; transform: translate(-50%, 0) rotate(-1.2deg); z-index: 24; background: var(--paper-white); padding: calc(var(--u) * 14); box-shadow: 6px 8px 0 rgba(20, 38, 74, 0.35); border: calc(var(--u) * 8) solid transparent; border-image: repeating-linear-gradient(-45deg, var(--verm) 0 10px, var(--paper-white) 10px 20px, var(--ultra) 20px 30px, var(--paper-white) 30px 40px) 12; }
 .postcard.in { animation: pop 300ms ease-out; }
@@ -479,7 +479,14 @@
 .env-open .tape-on { position: absolute; left: 20%; right: 20%; top: -6px; height: 26px; background: rgba(244, 183, 49, 0.9); display: none; transform: rotate(-2deg); z-index: 2; }
 .env-open.taped .tape-on { display: block; }
 .env-open.taped .flap-open { top: -4px; height: 70px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.tape-strip { width: 190px; height: 48px; background: rgba(244, 183, 49, 0.95); border: 3px dashed var(--navy); touch-action: none; }
+.tape-strip { position: relative; width: 210px; height: 64px; touch-action: none; display: flex; align-items: center; cursor: grab; }
+.tape-strip .roll { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--gold); border: 5px solid var(--navy); box-shadow: inset 0 0 0 14px var(--gold), inset 0 0 0 20px var(--navy); }
+.tape-strip .cut { flex: 1; height: 38px; background: rgba(244, 183, 49, 0.95); border-top: 3px solid var(--navy); border-bottom: 3px solid var(--navy); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 25%, 100% 50%, calc(100% - 10px) 75%, 100% 100%, 0 100%); margin-left: -8px; }
+.tape-strip span { position: absolute; left: 80px; top: 50%; transform: translateY(-50%); font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: 24px; color: var(--navy); }
+.tape-strip.pulse { animation: bump 0.9s ease-in-out infinite; }
+.mend-cue { position: absolute; left: 50%; top: 50%; width: 120px; height: 80px; margin-left: -20px; margin-top: 26px; pointer-events: none; animation: mendcue 1.8s ease-in-out infinite; }
+@keyframes mendcue { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(14px, -12px); } }
+.mend-cue.gone { display: none; }
 .tape-strip.held { outline: 4px dashed var(--navy); outline-offset: 4px; }
 
 /* clue cards live in the tray strip beside the map (landscape) or in the letter row (portrait) */

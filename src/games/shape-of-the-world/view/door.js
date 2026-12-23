@@ -6,7 +6,7 @@ import { PLACE } from '../content/places.js';
 import { DOOR } from '../content/story.js';
 import { doorsFor, helloCards, repliesOf, kidAt } from '../logic/doors.js';
 import { stand } from '../layout.js';
-import { sceneFor } from './scene-for.js';
+import { sceneForDoor } from './scene-for.js';
 
 /** The door: hello (the way that child says it), ask (home or day), goodbye, and a label for the trunk (design 2.6, S8). */
 export function mountDoor(ctx, { id, from = 'flight' }) {
@@ -46,19 +46,19 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     if (stPose) stEl.innerHTML = stella(stPose);
   };
   const childSays = (text, speak) => ctx.say(text, { who: kid.name.toLowerCase(), hold: true, speak: false, at: bubbleSpot('kid') }) || (speak && ctx.speakText(speak));
-  /** Where a line sits: above the speaker's head with a tail pointing at it, or in the caption strip for the narrator. */
-  const bubbleSpot = (who) => {
+  /**
+   * Where a line sits: always in one band across the top, right of the Home badge, with the speaker's name on it.
+   * It never lies over a face, the roof or a tail that points at nothing; the speaker is named and, for a child, hops.
+   */
+  const bubbleSpot = () => {
     const L = ctx.layout;
-    const st = ctx.stage.getBoundingClientRect();
-    const headOf = (e, f = 0.04) => { const r = e.getBoundingClientRect(); return [r.left - st.left + r.width * 0.5, r.top - st.top + r.height * f]; };
-    const w = Math.min(L.W * 0.9, L.W * (L.portrait ? 0.7 : 0.34));
-    if (who === 'kid') return { head: headOf(kidEl), w };
-    if (who === 'aud') return { head: headOf(audEl), w };
-    if (who === 'stella') return { head: headOf(stEl, 0.04), w };
-    return { x: L.W * 0.16, y: 10, w: L.W * 0.68, h: L.H * 0.1, cap: true };
+    const x = Math.max(96, 96 * L.u) + 14;
+    return { x, y: 10, w: L.W - x - 14, h: Math.max(70, L.H * 0.1), cap: true };
   };
+  /** She hears the child's hello and sees only "Listen!" (the writing comes with the right card), unless the voice is off. */
+  const helloText = () => (ctx.prefs.voice ? 'Listen!' : kid.hello[0]);
   const childHello = () => {
-    ctx.say(kid.hello[0], { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false, hold: true });
+    ctx.say(helloText(), { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false, hold: true });
     ctx.speakText(kid.hello[1]);
     kidEl.classList.add('hop');
     later(() => kidEl.classList.remove('hop'), 900);
@@ -76,20 +76,27 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
   /** She peeked: the flap is open, so she tapes it and says sorry before the hello (mending is the good act). */
   const stepMend = () => {
     d.step = 'mend';
+    relayout(ctx.layout);
     setPose('idle', 'thinking', 'droop');
-    ctx.say('The flap is open. Can we mend it?', { who: 'stella', at: bubbleSpot('stella') });
+    ctx.say('The flap is open. Can we mend it?', { who: 'stella', at: bubbleSpot('stella'), hold: true });
     card.hidden = false;
-    card.innerHTML = '<div class="pc-in mend"><div class="env-open" data-id="envelope" role="button" aria-label="The open letter"><i class="flap-open"></i><i class="tape-on"></i><i class="wax-broken"></i></div><div class="tape-strip" data-id="tape" role="button" aria-label="A strip of tape"></div></div>';
+    card.innerHTML = '<div class="pc-in mend"><div class="env-open" data-id="envelope" role="button" aria-label="The open letter"><i class="flap-open"></i><i class="tape-on"></i><i class="wax-broken"></i></div><div class="tape-strip" data-id="tape" role="button" aria-label="A roll of tape: drag it onto the letter"><i class="roll"></i><i class="cut"></i><span>Tape</span></div><i class="mend-cue" aria-hidden="true"><svg viewBox="0 0 120 80"><path d="M10 64 C40 64 60 40 98 22" fill="none" stroke="#14264A" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M98 22 l-18 2 M98 22 l-4 18" stroke="#14264A" stroke-width="5" stroke-linecap="round"/></svg></i></div>';
     const env = card.querySelector('.env-open');
     const tape = card.querySelector('.tape-strip');
+    const cue = card.querySelector('.mend-cue');
     let held = false;
-    const apply = () => { env.classList.add('taped'); tape.remove(); ctx.sfx.seat(); tickets.innerHTML = ticket({ word: 'Say sorry', icon: 'sorry', ink: 'vermilion', id: 'sorry', main: true }); ctx.bind(tickets.firstElementChild, sorry); };
-    ctx.bind(tape, () => { held = !held; tape.classList.toggle('held', held); ctx.sfx.pluck(); });
+    let helpTimer = 0;
+    const apply = () => { clearTimeout(helpTimer); cue.remove(); env.classList.add('taped'); tape.remove(); ctx.sfx.seat(); tickets.innerHTML = ticket({ word: 'Say sorry', icon: 'sorry', ink: 'vermilion', id: 'sorry', main: true }); ctx.bind(tickets.firstElementChild, sorry); };
+    ctx.bind(tape, () => { held = !held; tape.classList.toggle('held', held); ctx.sfx.pluck(); cue.classList.add('gone'); });
     ctx.bind(env, () => { if (held) apply(); });
     let drag = null;
-    tape.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; tape.setPointerCapture(e.pointerId); });
+    tape.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; cue.classList.add('gone'); tape.setPointerCapture(e.pointerId); });
     tape.addEventListener('pointermove', (e) => { if (drag) tape.style.transform = `translate(${e.clientX - drag.x}px, ${e.clientY - drag.y}px)`; });
     tape.addEventListener('pointerup', (e) => { if (!drag) return; const moved = Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 20; drag = null; const r = env.getBoundingClientRect(); if (moved && e.clientX > r.left - 30 && e.clientX < r.right + 30 && e.clientY > r.top - 30 && e.clientY < r.bottom + 30) { apply(); } tape.style.transform = ''; });
+    // she is told what to do, and after a quiet moment Stella offers to do it with her
+    later(() => { if (d.step === 'mend') { ctx.say('Put the tape on the letter.', { who: 'stella', at: bubbleSpot('stella'), hold: true }); ctx.speakText('Put the tape on the letter.'); } }, ctx.reduce ? 300 : 2600);
+    helpTimer = setTimeout(() => { if (d.step !== 'mend' || env.classList.contains('taped')) return; tape.classList.add('pulse'); tickets.innerHTML = ticket({ word: 'Stella can help', icon: 'help', ink: 'teal', id: 'stellahelp' }); ctx.bind(tickets.firstElementChild, apply); }, ctx.reduce ? 800 : 12000);
+    timers.push(helpTimer);
     tickets.innerHTML = '';
     ctx.speakText('The flap is open. Can we mend it?');
   };
@@ -237,7 +244,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     ctx.go('chapter', { chapter: puzzle.chapter, justDone: id });
   };
 
-  sceneFor(ctx, puzzle.chapter, { play: false });
+  sceneForDoor(ctx, d.place, puzzle.chapter, { play: false });
   ctx.veil(false);
   const relayout = (L) => {
     const art = q('.door-art-wrap');
@@ -251,7 +258,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     stand(audEl, L.W * (L.portrait ? 0.17 : 0.19), ground + 4, fig * 0.95, 320 / 480);
     stand(stEl, L.W * (L.portrait ? 0.86 : 0.9), ground + 4, L.H * (L.portrait ? 0.24 : 0.3), 460 / 520, 0.985);
     Object.assign(tickets.style, { left: '0', right: '0', bottom: `${Math.max(14, L.H * 0.03)}px` });
-    Object.assign(card.style, { width: `${Math.min(L.W * 0.9, 600 * Math.max(0.8, L.u))}px`, top: `${L.portrait ? L.H * 0.06 : L.H * 0.04}px`, transform: 'translate(-50%, 0) rotate(-1deg)' });
+    Object.assign(card.style, { width: `${d.step === 'mend' ? Math.min(L.W * 0.78, 440) : Math.min(L.W * 0.9, 600 * Math.max(0.8, L.u))}px`, top: `${d.step === 'mend' ? L.H * 0.13 : L.portrait ? L.H * 0.12 : L.H * 0.14}px`, transform: 'translate(-50%, 0) rotate(-1deg)' });
   };
   relayout(ctx.layout);
 
