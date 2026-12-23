@@ -116,15 +116,16 @@ export function mountGlobeRoom(ctx) {
   const el = document.createElement('div');
   el.className = 'globe-room';
   const doors = d.stickers.filter((s) => Object.values(KIDS).some((k) => k.place === s));
-  el.innerHTML = `<canvas class="globe-canvas" aria-label="Your globe with every letter you carried"></canvas><div class="gpins"></div><div class="fig aud"></div><div class="fig stl"></div>
-    <div class="route-list">${doors.map((id) => `<span class="rl">${ctx.esc(labelName(id))}</span>`).join('')}</div>
+  el.innerHTML = `<svg class="gstand" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="none" stroke="#14264A" stroke-width="13"/><circle cx="100" cy="100" r="96" fill="none" stroke="#F4B731" stroke-width="7"/><path d="M100 196 V214 M56 232 Q100 206 144 232" fill="none" stroke="#14264A" stroke-width="15" stroke-linecap="round"/><path d="M100 196 V214 M56 232 Q100 206 144 232" fill="none" stroke="#C98F2D" stroke-width="8" stroke-linecap="round"/></svg>
+    <canvas class="globe-canvas" aria-label="Your globe with every letter you carried"></canvas><div class="gpins"></div><div class="fig aud"></div><div class="fig stl"></div>
+    <div class="route-list">${doors.map((id) => `<span class="rl"><i></i>${ctx.esc(labelName(id))}</span>`).join('')}</div>
     <div class="trunk-top">${ticket({ word: 'Back', icon: 'back', id: 'back' })}</div><div class="card-slot"></div>`;
   const q = (s) => el.querySelector(s);
   q('.aud').innerHTML = audrey('thinking');
   q('.stl').innerHTML = stella('idle');
   ctx.bind(q('[data-id=back]'), () => ctx.go('veranda'));
-  ctx.scene('veranda', { hour: 6 });
-  ctx.veil(true);
+  ctx.scene('night', {});
+  ctx.veil(false);
   ctx.home(false);
   const canvas = q('.globe-canvas');
   const globe = createGlobe(canvas, { land: [], palette: 'night', rot: [-20, 28], idle: 4, reduce: ctx.reduce });
@@ -139,11 +140,11 @@ export function mountGlobeRoom(ctx) {
   };
   const build = () => {
     const P = pts();
-    pinsEl.innerHTML = P.map((x, i) => x.tiny ? `<i class="tinypin" data-i="${i}"></i>` : `<button type="button" class="gpin" data-i="${i}" aria-label="${ctx.esc(labelName(x.id))}"><span class="gp">${x.kid ? portrait(x.kid.look) : ''}</span></button>`).join('');
+    pinsEl.innerHTML = P.map((x, i) => x.tiny ? `<i class="tinypin" data-i="${i}"></i>` : `<button type="button" class="gpin" data-i="${i}" aria-label="${ctx.esc(labelName(x.id))}"><span class="gp">${x.kid ? portrait(x.kid.look) : emblem('STELLA', '#F4B731', '#1D8F94')}</span></button>`).join('');
     const route = [{ a: HARBOUR, b: P[0]?.ll }].filter((r) => r.b);
     let prev = HARBOUR;
     const lines = [];
-    for (const x of P.filter((y) => !y.tiny && y.id !== 'STELLA')) { lines.push({ a: prev, b: x.ll, color: '#F6D35C', lift: 0.1 }); prev = x.ll; }
+    for (const x of P.filter((y) => !y.tiny && y.id !== 'STELLA')) { lines.push({ a: prev, b: x.ll, color: '#FFF8E6', lift: 0.1, width: Math.max(4, globe.size() * 0.011) }); prev = x.ll; }
     globe.setOpts({ routes: lines, after: () => sync(P) });
     pinsEl.querySelectorAll('.gpin').forEach((b) => ctx.bind(b, () => openPin(P[+b.dataset.i])));
     globe.redraw();
@@ -159,9 +160,12 @@ export function mountGlobeRoom(ctx) {
     ctx.speakText(x.kid ? `${x.kid.name} lives in ${x.kid.town}.` : 'Stella lives on the post office chimney.');
   };
   const relayout = (L) => {
-    const s = Math.min(L.W * (L.portrait ? 0.86 : 0.7), L.H * (L.portrait ? 0.55 : 0.74));
-    const gx = L.W / 2 - s / 2; const gy = L.H * (L.portrait ? 0.1 : 0.1);
+    const s = Math.min(L.W * (L.portrait ? 0.8 : 0.6), L.H * (L.portrait ? 0.46 : 0.6));
+    const gx = L.W / 2 - s / 2; const gy = L.H * (L.portrait ? (L.narrow ? 0.12 : 0.1) : 0.12);
     for (const e of [canvas, pinsEl]) Object.assign(e.style, { left: `${gx}px`, top: `${gy}px`, width: `${s}px`, height: `${s}px` });
+    // the brass meridian is a little larger than the globe, and the stand carries on below it
+    const stand$ = q('.gstand');
+    Object.assign(stand$.style, { left: `${gx - s * 0.04}px`, top: `${gy - s * 0.04}px`, width: `${s * 1.08}px`, height: `${s * 1.08 * 1.2}px` });
     stand(q('.aud'), L.W * 0.1, L.H * 0.99, L.H * (L.portrait ? 0.2 : 0.26), 320 / 480);
     stand(q('.stl'), L.W * 0.9, L.H * 0.99, L.H * (L.portrait ? 0.2 : 0.27), 460 / 520);
     Object.assign(q('.trunk-top').style, { left: `${Math.max(72, 76 * L.u) + 28}px`, top: '12px' });

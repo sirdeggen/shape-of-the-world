@@ -279,6 +279,7 @@ export function createGlobe(canvas, { land, rot = [10, 22], palette = 'hub', idl
     pause(v) { state.paused = v; state.last = 0; },
     stop() { state.vel = [0, 0]; },
     /** [lon, lat] to CSS px inside the canvas, with `visible`. */
+    size: () => state.R * 2,
     project(ll) { const p = toDisc(ll, state.rot, state.R, state.cx, state.cy); return { x: p.x, y: p.y, visible: p.z > 0.04 }; },
     fromPoint: (x, y) => fromDisc(x - state.cx, y - state.cy, state.rot, state.R),
     /** Turn so that [lon, lat] faces the viewer. */
