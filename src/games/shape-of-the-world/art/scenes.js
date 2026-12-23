@@ -1,7 +1,9 @@
 import { Print } from './paint.js';
+import { paintTitle, titleAnchors } from './scenes/hub.js';
 import { paintHarbour, paintHarbourClouds, harbourAnchors } from './scenes/harbour.js';
 
 const SCENES = {
+  title: { paint: paintTitle, anchors: titleAnchors },
   harbour: { paint: paintHarbour, clouds: paintHarbourClouds, anchors: harbourAnchors },
 };
 
