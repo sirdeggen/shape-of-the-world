@@ -5,7 +5,7 @@ import { computeLayout } from '../src/games/shape-of-the-world/layout.js';
 const SIZES = [[1024, 768], [768, 1024], [1366, 1024], [744, 1133], [390, 844]];
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-for (const mode of ['', 'rows', 'roomy']) {
+for (const mode of ['', 'rows', 'roomy', 'globe']) {
   test(`Stella's caption strip never meets the board, the letter or the tray (${mode || 'default'})`, () => {
     for (const [W, H] of SIZES) {
       const L = computeLayout(W, H, mode);

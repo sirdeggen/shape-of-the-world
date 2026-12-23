@@ -5,6 +5,7 @@ import { KIDS } from '../../content/puzzles.js';
 import { HINT, NOTES, WORDS } from '../../content/story.js';
 import { portrait } from '../../art/characters.js';
 import { ticket } from '../../art/ui.js';
+import { spreadPins, placeLabels, box } from '../../logic/labels.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -55,33 +56,36 @@ function globeBoard(ctx, play, opts) {
   const sayTimer = setTimeout(() => play.say('Turn the globe with your finger.'), 1400);
   const stop = () => { clearTimeout(nudgeTimer); clearTimeout(sayTimer); cancelAnimationFrame(raf); };
   /**
-   * Portrait pins that would land on top of each other are pushed apart along a short leader line to their true place,
-   * and kept inside the board. items: [{ el, x, y, fixed }] in layer px.
+   * Pins that would land on top of each other are pushed apart along a short leader line to their true place and kept inside the
+   * board; each pin's name then takes a free spot round it, clear of every other name, every other pin and the turn cue.
+   * items: [{ el, label, x, y, fixed, r }] in layer px.
    */
   const spread = (items, min = 80) => {
     const pad = Number(layer.dataset.pad || 0);
     const pw = Number(layer.dataset.pw || 0);
     const lw = layer.offsetWidth;
     const lh = layer.offsetHeight;
-    const out = items.map((i) => ({ ...i, px: i.x, py: i.y }));
-    for (let pass = 0; pass < 8; pass += 1) {
-      for (let i = 0; i < out.length; i += 1) for (let j = i + 1; j < out.length; j += 1) {
-        const a = out[i]; const b = out[j];
-        const dx = b.px - a.px; const dy = b.py - a.py;
-        const d = Math.hypot(dx, dy) || 0.01;
-        if (d >= min) continue;
-        const k = min - d;
-        const ux = dx / d || 1; const uy = dy / d;
-        if (a.fixed) { b.px += ux * k; b.py += uy * k; } else if (b.fixed) { a.px -= ux * k; a.py -= uy * k; } else { a.px -= (ux * k) / 2; a.py -= (uy * k) / 2; b.px += (ux * k) / 2; b.py += (uy * k) / 2; }
-      }
-      for (const o of out) { if (o.fixed) continue; o.px = Math.max(34 - pw, Math.min(lw + pw - 34, o.px)); o.py = Math.max(34 - pad, Math.min(lh + 8, o.py)); }
-    }
+    const out = spreadPins(items, { min, bounds: { l: 34 - pw, r: lw + pw - 34, t: 34 - pad, b: lh + 8 } });
     let leaders = layer.querySelector('.leaders');
     if (!leaders) { leaders = document.createElementNS(NS, 'svg'); leaders.setAttribute('class', 'leaders'); leaders.setAttribute('aria-hidden', 'true'); layer.prepend(leaders); }
     leaders.setAttribute('width', lw); leaders.setAttribute('height', lh);
     leaders.style.overflow = 'visible';
     leaders.innerHTML = out.filter((o) => Math.hypot(o.px - o.x, o.py - o.y) > 10).map((o) => `<circle cx="${o.x}" cy="${o.y}" r="4" fill="#FFF8E6"/><path d="M${o.x} ${o.y} L${o.px} ${o.py}" stroke="#FFF8E6" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>`).join('');
     for (const o of out) { o.el.style.left = `${o.px}px`; o.el.style.top = `${o.py}px`; }
+    // names
+    const lr = layer.getBoundingClientRect();
+    const br = inner.getBoundingClientRect();
+    const keepout = [];
+    if (!cueGone && cue.isConnected) { const c = cue.getBoundingClientRect(); keepout.push(box(c.left - lr.left - 14, c.top - lr.top - 4, c.width + 28, c.height + 8)); }
+    const named = out.filter((o) => o.label);
+    for (const o of named) { o.label.style.left = '0px'; o.label.style.top = '0px'; o.label.style.transform = 'none'; o.label.style.margin = '0'; }
+    const spots = placeLabels(named.map((o) => ({ px: o.px, py: o.py, r: o.r || 28, w: o.label.offsetWidth, h: o.label.offsetHeight })), { bounds: box(br.left - lr.left + 2, br.top - lr.top + 2, br.width - 4, br.height - 4), keepout });
+    named.forEach((o, i) => {
+      const host = o.label.offsetParent || o.el;
+      o.label.style.left = `${host.clientWidth / 2 + spots[i].dx}px`;
+      o.label.style.top = `${host.clientHeight / 2 + spots[i].dy}px`;
+    });
+    return out;
   };
   return { canvas, layer, globe, size, inner, turnSmooth, hideCue, stop, spread };
 }
@@ -253,10 +257,10 @@ export function createTour(ctx, play, saved) {
   };
   const sync = () => {
     const items = [];
-    for (const s of stops) { const q = globe.project(s.ll); const el = pins.get(s.id); el.style.display = q.visible ? '' : 'none'; el.classList.toggle('used', order.includes(s.id)); if (q.visible) items.push({ el, x: q.x, y: q.y }); }
+    for (const s of stops) { const q = globe.project(s.ll); const el = pins.get(s.id); el.style.display = q.visible ? '' : 'none'; el.classList.toggle('used', order.includes(s.id)); if (q.visible) items.push({ el, label: el.querySelector('b'), r: 28, x: q.x, y: q.y }); }
     const q = globe.project(p.home.ll);
     homeEl.style.display = q.visible ? '' : 'none';
-    if (q.visible) items.push({ el: homeEl, x: q.x, y: q.y, fixed: true });
+    if (q.visible) items.push({ el: homeEl, label: homeEl.querySelector('span'), r: 20, x: q.x, y: q.y, fixed: true });
     gb.spread(items);
   };
   const refresh = () => {

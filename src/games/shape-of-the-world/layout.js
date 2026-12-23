@@ -47,7 +47,8 @@ export function computeLayout(W, H, mode = '') {
       const trayH = (mode === 'rows' ? 120 : 196) / u;
       const g2 = Hd - 6 / u;
       const bY = hdrH + 8 + capH + 4 / u;
-      const bH = Math.max(210 / u, Hd * 0.25);
+      // the globe puzzles give the round world more of the board: the letter is folded away once she starts, so it can sit lower
+      const bH = Math.max(210 / u, Hd * 0.25) + (mode === 'globe' ? 84 / u : 0);
       const pY = bY + bH + 8 / u;
       d = {
         board: { x: 6 / u, y: bY, w: Wd - 12 / u, h: bH },

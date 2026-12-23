@@ -207,7 +207,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   trayEl.addEventListener('pointerdown', autoFold, true);
   if (useSaved) fold(true);
 
-  ctx.layoutMode = puzzle.kind === 'clue' ? 'rows' : puzzle.kind === 'bearing' ? 'roomy' : '';
+  ctx.layoutMode = puzzle.kind === 'clue' ? 'rows' : puzzle.kind === 'bearing' ? 'roomy' : puzzle.kind === 'string' || puzzle.kind === 'tour' ? 'globe' : '';
   ctx.scene(SCENE_OF[puzzle.chapter] || 'harbour', { play: true });
   ctx.veil(false);
   ctx.home(false);

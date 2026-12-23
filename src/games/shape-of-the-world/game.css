@@ -620,9 +620,10 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 .rest-poster .rp-line { display: block; font-weight: 700; font-size: max(20px, calc(var(--u) * 24)); line-height: 1.2; min-height: 2.4em; }
 .rest-more { position: absolute; z-index: 10; }
 
-.turncue { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); display: flex; flex-direction: row; align-items: center; gap: 8px; pointer-events: none; z-index: 3; transition: opacity 500ms; animation: cue 2.4s ease-in-out infinite; }
+.turncue { position: absolute; left: 50%; bottom: 4px; white-space: nowrap; transform: translateX(-50%); display: flex; flex-direction: row; align-items: center; gap: 8px; pointer-events: none; z-index: 3; transition: opacity 500ms; animation: cue 2.4s ease-in-out infinite; }
 .turncue svg { width: 70px; height: 35px; }
-.turncue span { font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: 24px; color: var(--paper-white); background: transparent; padding: 2px 4px 0; }
+/* one line, always: the pins' names keep clear of it (logic/labels.js) */
+.turncue span { white-space: nowrap; font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: 24px; color: var(--paper-white); background: transparent; padding: 2px 4px 0; }
 .turncue.gone { opacity: 0; }
 @keyframes cue { 0%, 100% { transform: translateX(-50%) translateX(-10px); } 50% { transform: translateX(-50%) translateX(10px); } }
 @media (prefers-reduced-motion: reduce) { .turncue { animation: none; } }
@@ -772,3 +773,15 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 .pitems.side { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; justify-items: center; align-content: center; }
 .pitems .tool.it { width: max(84px, calc(var(--u) * 88)); height: max(84px, calc(var(--u) * 88)); flex: none; }
 
+
+.narrow .turncue svg { width: 56px; height: 28px; }
+.narrow .turncue span { font-size: 22px; }
+
+/* ---- phone, play screen: the four header tickets have room between them; Take back keeps its words off the notches;
+   on the tour the Take back tool sits in the bag row, so the fifth stop is never under it */
+.narrow .play .hdr-left { left: 96px; }
+.narrow .play .hdr-right { gap: 11px; right: 4px; }
+.narrow .tray .undo .cap { width: min-content; margin: 0 auto; }
+.narrow .kind-tour .tray .undo { top: 6px; bottom: auto; right: 6px; }
+.narrow .kind-tour .tray.has-undo .rail { width: calc(100% - 20px); padding-right: 0; }
+.narrow .kind-tour .tray .rail .bag { padding-right: 84px; box-sizing: border-box; }
