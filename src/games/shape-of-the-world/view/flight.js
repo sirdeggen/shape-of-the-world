@@ -19,8 +19,7 @@ export function mountFlight(ctx, { id }) {
   el.className = 'flight';
   const placeName = door ? PLACE[door.place]?.name : '';
   el.innerHTML = `
-    <div class="flyer"><div class="stella-f">${stella('flying', { frame: 1 })}</div>
-      <svg class="ribbons" viewBox="0 0 100 60" aria-hidden="true"><path d="M20 0 L36 50 M70 0 L56 50" stroke="#E5472B" stroke-width="5" stroke-dasharray="7 4" fill="none"/></svg>
+    <div class="flyer"><div class="stella-f">${stella('flying', { frame: 1, straps: 120 })}</div>
       <div class="basket"><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M10 14 H150 L130 84 H30 Z" fill="#C98F2D"/><path d="M10 14 H150 L145 30 H15 Z" fill="#E2B864"/><path d="M40 30 V84 M80 30 V84 M120 30 V84" stroke="#14264A" stroke-width="3" opacity="0.55"/><path d="M6 14 H154" stroke="#14264A" stroke-width="5"/></svg><div class="pilot">${audrey('basket', { lens: true, nosatchel: true })}</div></div>
     </div>
     <div class="inset"><canvas aria-hidden="true"></canvas><span class="cap">${ctx.esc(placeName || 'The door')}</span></div>

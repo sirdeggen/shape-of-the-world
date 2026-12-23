@@ -172,14 +172,13 @@
 
 /* ---- flight */
 .flight { position: absolute; inset: 0; overflow: hidden; }
-.flight .flyer { position: absolute; left: 0; top: 7%; width: 74%; aspect-ratio: 1.28; animation: cross 3.6s ease-in-out forwards; }
+.flight .flyer { position: absolute; left: 0; top: 7%; width: min(74%, 84vh); aspect-ratio: 640 / 660; animation: cross 3.6s ease-in-out forwards; }
 [data-orient='portrait'] .flight .flyer { width: 96%; top: 16%; }
-.flight .stella-f { position: absolute; left: 0; top: 0; width: 100%; height: 62%; transform: scaleX(-1); }
+.flight .stella-f { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 640 / 520; transform: scaleX(-1); }
 .flight .stella-f svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.flight .ribbons { position: absolute; left: 36%; top: 54%; width: 16%; height: 25%; }
-.flight .basket { position: absolute; left: 27%; top: 78%; width: 30%; }
+.flight .basket { position: absolute; left: 40%; top: 61.6%; width: 29%; }
 .flight .basket > svg { display: block; width: 100%; position: relative; z-index: 2; }
-.flight .pilot { position: absolute; left: 14%; bottom: -34%; width: 72%; aspect-ratio: 0.667; z-index: 1; clip-path: inset(0 0 36% 0); }
+.flight .pilot { position: absolute; left: 12%; bottom: 8%; width: 76%; aspect-ratio: 0.667; z-index: 1; clip-path: inset(0 0 42% 0); }
 .flight .pilot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .flight .inset { position: absolute; right: 3%; bottom: 5%; width: 24%; min-width: 200px; background: var(--paper); border: 6px solid var(--paper); outline: 3px solid var(--navy); box-shadow: 5px 6px 0 rgba(20, 38, 74, 0.35); text-align: center; }
 .flight .inset canvas { display: block; width: 100%; aspect-ratio: 1; background: #1B2A5C; }
@@ -570,13 +569,19 @@
 .narrow .sealpop { padding: 6px 8px; }
 
 /* Stella: the wing beats slowly between its strokes; at rest she breathes and her head sways a little */
-.stella.flying .wing-flap { animation: wingbeat 1.1s ease-in-out infinite; transform-origin: 0 0; }
-@keyframes wingbeat { 0%, 100% { transform: rotate(64deg); } 50% { transform: rotate(-44deg); } }
+.stella.flying .wf { visibility: hidden; }
+.stella.flying .wf1 { visibility: visible; }
+.stella.flying .wf0 { animation: wf0 1.3s step-end infinite; }
+.stella.flying .wf1 { animation: wf1 1.3s step-end infinite; }
+.stella.flying .wf2 { animation: wf2 1.3s step-end infinite; }
+@keyframes wf0 { 0% { visibility: visible; } 25% { visibility: hidden; } }
+@keyframes wf1 { 0% { visibility: hidden; } 25% { visibility: visible; } 50% { visibility: hidden; } 75% { visibility: visible; } }
+@keyframes wf2 { 0% { visibility: hidden; } 50% { visibility: visible; } 75% { visibility: hidden; } }
 svg.stella:not(.flying) { transform-origin: 50% 97%; animation: breathe 4.8s ease-in-out infinite; }
 svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 196px 266px; animation: sway 7s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.006, 1.014); } }
 @keyframes sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.6deg); } }
-@media (prefers-reduced-motion: reduce) { .stella.flying .wing-flap, svg.stella:not(.flying), svg.stella:not(.flying) .neckhead { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .stella.flying .wf0, .stella.flying .wf1, .stella.flying .wf2, svg.stella:not(.flying), svg.stella:not(.flying) .neckhead { animation: none; } }
 
 .chapter-table .env { aspect-ratio: 0.92; max-width: 32%; flex-direction: column; }
 .narrow .chapter-table .envs { flex-direction: column; gap: 12px; }

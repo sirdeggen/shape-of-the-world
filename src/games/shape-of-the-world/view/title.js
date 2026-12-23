@@ -65,7 +65,7 @@ export function mountTitle(ctx) {
     const sw = a.stella[2] * 1.2;
     const sf = q('.stella-fly');
     sf.style.width = `${sw}px`;
-    sf.style.height = `${sw * (340 / 640)}px`;
+    sf.style.height = `${sw * (400 / 640)}px`;
     sf.style.left = `${a.stella[0] - sw / 2}px`;
     sf.style.top = `${a.stella[1] - sw * 0.28}px`;
     const af = q('.audrey-fig');

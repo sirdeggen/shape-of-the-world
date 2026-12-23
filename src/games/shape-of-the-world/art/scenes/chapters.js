@@ -106,13 +106,32 @@ export function paintPrairie(pr, W, H, { portrait = false, play = false } = {}) 
   const hy = a.hy;
   const rnd = rng(29);
   const blob = (g, cx, cy, w, h) => { g.beginPath(); g.ellipse(cx, cy, w / 2, h / 2, 0, 0, 6.3); g.fill(); };
-  /** A thunderhead as a poster draws it: a few big round heaps on a flat base under a flat anvil, nothing like a funnel. */
-  const column = (g, cx, base, w, h, seed) => {
-    const r = rng(seed);
-    const heaps = [[-0.3, 0.2, 0.2], [-0.02, 0.38, 0.3], [0.3, 0.22, 0.2], [-0.14, 0.62, 0.2], [0.14, 0.58, 0.19], [0.0, 0.8, 0.13]];
-    for (const [dx, dy, dr] of heaps) { g.beginPath(); g.arc(cx + dx * w + (r() - 0.5) * 6, base - dy * h, dr * Math.min(w * 0.9, h * 1.5), 0, 6.3); g.fill(); }
-    g.fillRect(cx - w * 0.5, base - h * 0.22, w, h * 0.22);
-    g.beginPath(); g.ellipse(cx + w * 0.06, base - h * 0.95, w * 0.62, h * 0.07, 0, 0, 6.3); g.fill();
+  /**
+   * A thunderhead as a poster draws it: a stack of round heaps, each lit from the right by the low sun. Per heap there is a
+   * mid-blue body, a lit cream lens (the heap shifted up and right, inside itself) and a navy crescent on its lower left.
+   * The underside is one flat rounded base. Heaps are listed back to front.
+   */
+  const heapsOf = (cx, base, w, h) => {
+    const R = Math.min(w, h * 1.7);
+    return [[0, 0.7, 0.15], [-0.2, 0.55, 0.17], [0.2, 0.52, 0.15], [-0.31, 0.32, 0.17], [0.32, 0.3, 0.16], [0, 0.42, 0.2], [-0.15, 0.14, 0.17], [0.16, 0.14, 0.18], [0.4, 0.1, 0.12], [-0.42, 0.1, 0.12]]
+      .map(([dx, dy, dr]) => ({ x: cx + dx * w, y: base - dy * h, r: dr * R }));
+  };
+  const trace = (g, c, k = 0, dx = 0, dy = 0) => { g.moveTo(c.x + dx * c.r * k + c.r, c.y + dy * c.r * k); g.arc(c.x + dx * c.r * k, c.y + dy * c.r * k, c.r, 0, 6.3); };
+  const belowBase = (g, cx, base, w, h) => { g.beginPath(); g.rect(0, 0, W, base); g.ellipse(cx, base, w * 0.5, h * 0.045, 0, 0, 3.15); g.clip(); };
+  const stack = (g, cx, base, w, h, kind) => {
+    const hs = heapsOf(cx, base, w, h);
+    g.save();
+    belowBase(g, cx, base, w, h);
+    for (const c of hs) {
+      if (kind === 'body') { g.beginPath(); trace(g, c); g.fill(); continue; }
+      // a later (nearer) heap hides what an earlier one drew under it
+      g.save(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); trace(g, c); g.fill(); g.restore();
+      g.save(); g.beginPath(); trace(g, c); g.clip();
+      g.beginPath();
+      if (kind === 'shadow') { g.rect(c.x - c.r - 2, c.y - c.r - 2, c.r * 2 + 4, c.r * 2 + 4); trace(g, c, 0.2, 1, -1); g.fill('evenodd'); } else { g.arc(c.x + c.r * 0.34, c.y - c.r * 0.34, c.r * 0.52, 0, 6.3); g.fill(); }
+      g.restore();
+    }
+    g.restore();
   };
   const cloudTop = play ? H * 0.02 : H * 0.05;
   pr.plate(I.wheat, { wear: 0.05 }, (g) => {
@@ -128,18 +147,18 @@ export function paintPrairie(pr, W, H, { portrait = false, play = false } = {}) 
   pr.plate(I.storm, { wear: 0.06 }, (g) => {
     g.save(); g.beginPath(); g.rect(0, 0, W, hy + 4); g.clip();
     halftone(g, [0, 0, W, hy], { cell: 6, angle: 45, max: 0.6, t: (x, y) => 0.16 + 0.34 * Math.max(0, 1 - y / hy) });
-    column(g, cx0, cbase, cw, ch, 4);
+    stack(g, cx0, cbase, cw, ch, 'body');
     g.restore();
   });
   pr.plate(I.plum, { wear: 0.06 }, (g) => {
     g.save(); g.beginPath(); g.rect(0, 0, W, hy); g.clip();
-    // shaded left side and the flat dark base of the storm
-    g.globalAlpha = 0.9;
-    column(g, cx0 - cw * 0.1, cbase + 4, cw * 0.78, ch * 0.74, 4);
-    g.fillRect(cx0 - cw * 0.6, cbase - H * 0.045, cw * 1.2, H * 0.055);
-    // rain falling from the dark base, slanted, in thin plum strokes
+    // the navy crescents of the heaps and, under them, the storm's one flat dark base
+    stack(g, cx0, cbase, cw, ch, 'shadow');
+    g.globalAlpha = 0.95;
+    g.beginPath(); g.ellipse(cx0, cbase - H * 0.012, cw * 0.47, H * 0.036, 0, 0, 6.3); g.fill();
+    // rain falling from the base, slanted, in thin plum strokes
     g.strokeStyle = I.plum; g.lineWidth = 2.6; g.globalAlpha = 0.55;
-    for (let x = cx0 - cw * 0.55; x < cx0 + cw * 0.1; x += 15) { const len = H * (0.05 + ((x * 7) % 19) / 19 * 0.07); g.beginPath(); g.moveTo(x, cbase + 2); g.lineTo(x - len * 0.35, cbase + 2 + len); g.stroke(); }
+    for (let x = cx0 - cw * 0.4; x < cx0 + cw * 0.1; x += 15) { const len = H * (0.05 + ((x * 7) % 19) / 19 * 0.07); g.beginPath(); g.moveTo(x, cbase + 4); g.lineTo(x - len * 0.35, cbase + 4 + len); g.stroke(); }
     g.globalAlpha = 1;
     halftone(g, [0, cloudTop, W * 0.45, hy - cloudTop], { cell: 5, angle: 70, max: 0.45, t: (x, y) => (y > cbase - H * 0.1 ? 0.75 : 0) * Math.max(0, 1 - Math.abs(x - cx0 + cw * 0.4) / (cw * 0.7)) });
     g.restore();
@@ -164,9 +183,9 @@ export function paintPrairie(pr, W, H, { portrait = false, play = false } = {}) 
     g.strokeStyle = '#EDB233'; g.lineWidth = 3;
   });
   pr.over(PAPER_WHITE, { wear: 0.05 }, (g) => {
-    g.save(); g.beginPath(); g.rect(0, 0, W, hy); g.clip(); g.globalAlpha = 0.92;
-    // the lit side of the column, facing the low sun on the right
-    column(g, cx0 + cw * 0.2, cbase - H * 0.035, cw * 0.55, ch * 0.78, 8);
+    g.save(); g.beginPath(); g.rect(0, 0, W, hy); g.clip();
+    // the lit lens of every heap, facing the low sun on the right
+    stack(g, cx0, cbase, cw, ch, 'lit');
     g.restore();
   });
   return a;

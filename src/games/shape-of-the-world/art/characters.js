@@ -4,6 +4,7 @@
  */
 import { CAST } from '../../../cast.js';
 import { mix, NAVY, PAPER_WHITE } from './paint.js';
+import { wing as storkWing, head as storkHead, stellaFlying } from './stork.js';
 
 export const SKIN = ['#F6D9BC', '#EFC7A0', '#D9A678', '#BA8052', '#8E5A38', '#5E3B26'];
 const CORAL = '#F2705C';
@@ -368,22 +369,15 @@ export function stella(pose = 'idle', opts = {}) {
     default:
   }
   const flying = pose === 'flying';
-  if (flying) return stellaFlying(frame, opts);
+  if (flying) return stellaFlying({ frame, ...opts });
   const [hx, hy] = head;
-  const [bx0, by0, bx1, by1] = bill;
-  const ang = Math.atan2(by1 - by0, bx1 - bx0);
-  const len = Math.hypot(bx1 - bx0, by1 - by0);
-  const billPath = (a) => `<g transform="translate(${bx0} ${by0}) rotate(${(ang * 180) / Math.PI + a})">${path(`M0 -8 L${len} 0 L0 ${a < 0 ? -1 : 1}Z`, VERM)}</g>`;
-  const mouth = open
-    ? `<g class="bill-up">${billPath(-9)}</g><g class="bill-low">${path(`M0 -1 L${len * 0.92} 8 L0 9Z`, sh(VERM, 0.12), `transform="translate(${bx0} ${by0}) rotate(${(ang * 180) / Math.PI + 9})"`)}</g>`
-    : `<g class="bill">${path(`M0 -8 L${len} 0 L0 9Z`, VERM, `transform="translate(${bx0} ${by0}) rotate(${(ang * 180) / Math.PI})"`)}${path(`M0 4 L${len * 0.94} 2.4 L0 9Z`, sh(VERM, 0.2), `transform="translate(${bx0} ${by0}) rotate(${(ang * 180) / Math.PI})" opacity="0.8"`)}</g>`;
   const legsSvg = legs === 'forward'
     ? `${line('M150 330 L170 410 L196 440', VERM, 9)}${line('M170 334 L206 400 L240 424', VERM, 9)}${line('M196 440 l20 4 M196 440 l16 14 M240 424 l22 2 M240 424 l16 14', VERM, 6)}`
     : `${line('M152 332 L158 420 L150 496', VERM, 9)}${path('M150 496 L186 506 L150 506Z', VERM)}${line('M178 332 L196 394 L174 424', VERM, 9)}${line('M174 424 l-8 -6', VERM, 6)}${circ(158, 420, 5, sh(VERM, 0.3))}`;
   // The wing is one grouped shape, hinged on the shoulder inside the body: white coverts over black flight feathers.
   // wing: -1 hangs low, 0 is folded along the body, up to 1 is raised high behind her.
-  const wingAngle = wing < 0 ? -28 : 4 + wing * 78;
-  const wingSvg = `<g class="wing-rest" transform="translate(158 280) rotate(${wingAngle}) scale(${0.5 + Math.max(0, wing) * 0.16})">${WING_SHAPE}</g>`;
+  const wingAngle = (wing < 0 ? -28 : 4 + wing * 78) - 90;
+  const wingSvg = `<g class="wing-rest" transform="translate(166 276) rotate(${wingAngle}) scale(${0.6 + Math.max(0, wing) * 0.12})">${storkWing({ fan: wing > 0.4 ? 0.9 : 0.16 })}</g>`;
   const tail = `${path('M92 300 L30 312 L40 322 L28 334 L48 336 L38 348 L100 336 Z', navy)}${path('M92 300 L48 308 L88 322 Z', W)}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 520" class="fig stella ${pose}" focusable="false" aria-hidden="true">
     <g transform="translate(0 ${hop})">
@@ -395,35 +389,12 @@ export function stella(pose = 'idle', opts = {}) {
       <g class="neckhead">
       ${line(neck, W, 30)}${line(neck, SHADE, 5, 'transform="translate(10 4)" opacity="0.5"')}
       </g>
-      ${wingSvg}
+      ${pose === 'sleepy' ? '' : wingSvg}
       ${line('M192 270 L246 322', VERM, 8)}${rect(160, 300, 56, 42, '#F2E1B0', 8, `stroke="${navy}" stroke-width="3.5"`)}${path('M160 312 H216', 'none', `stroke="${navy}" stroke-width="3"`)}${circ(188, 326, 7, 'none', `stroke="${VERM}" stroke-width="3.4"`)}
       <g class="neckhead" transform="rotate(${tilt} ${hx} ${hy})">
-        ${circ(hx, hy, 19, W)}${circ(hx + 4, hy + 4, 15, SHADE, 'opacity="0.5"')}
-        ${mouth}
-        ${eye === 'closed' ? line(`M${hx + 2} ${hy - 4} q6 5 12 0`, navy, 3) : `${circ(hx + 7, hy - 3, 6.4, GOLD)}${circ(hx + 8, hy - 3, 3.6, navy)}${circ(hx + 9, hy - 4.6, 1.2, W)}`}
-        ${path(`M${hx - 18} ${hy - 8} C${hx - 14} ${hy - 34} ${hx + 18} ${hy - 34} ${hx + 20} ${hy - 8} L${hx + 34} ${hy - 6} C${hx + 22} ${hy - 4} ${hx + 12} ${hy - 2} ${hx - 18} ${hy - 2} Z`, navy)}
-        ${circ(hx + 3, hy - 19, 5.4, GOLD)}
+        ${storkHead(hx, hy, bill, { open, eye })}
       </g>
+      ${pose === 'sleepy' ? wingSvg : ''}
     </g>
-  </svg>`;
-}
-
-/** A stork's wing pointing left from its shoulder at the origin: white coverts over black flight feathers with finger tips. */
-const WING_SHAPE = `${path('M34 -14 C-30 -56 -190 -64 -330 8 L-312 28 L-302 18 L-292 42 L-272 32 L-258 56 L-234 44 L-216 64 L-188 50 L-162 66 L-132 54 L-102 66 L-70 56 L-38 62 C10 64 40 40 44 12 Z', NAVY)}${path('M34 -14 C-30 -52 -170 -58 -270 -14 C-190 -4 -100 12 -30 38 C16 42 44 20 34 -14 Z', PAPER_WHITE)}${path('M-30 38 C-100 12 -190 -4 -270 -14 C-190 4 -100 26 -20 50 Z', '#C9D6E8', 'opacity="0.7"')}`;
-
-function stellaFlying(frame, opts) {
-  const W = PAPER_WHITE;
-  const SHADE = '#C9D6E8';
-  const ang = [64, 30, -12, -44][frame % 4];
-  // one slow beat: the wing group is hinged on the shoulder and CSS moves it between the up and down strokes
-  const wing = `<g transform="translate(204 252)"><g class="wing-flap" style="transform: rotate(${ang}deg)">${WING_SHAPE}</g></g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-120 -40 640 340" class="fig stella flying" focusable="false" aria-hidden="true">
-    ${line('M150 282 L40 330 L16 342', VERM, 7)}${line('M172 284 L60 338 L36 350', VERM, 7)}${line('M16 342 l-12 -8 M16 342 l-6 12 M36 350 l-12 -6 M36 350 l-4 12', VERM, 4)}
-    ${path('M130 258 L66 262 L74 272 L62 282 L86 282 L100 296 Z', NAVY)}
-    ${path('M310 252 C270 218 150 224 112 262 C148 300 270 296 310 252 Z', W)}${path('M112 262 C150 300 270 296 310 252 C268 304 150 306 112 262 Z', SHADE)}
-    ${line('M290 244 C346 246 376 238 402 222', W, 26)}${circ(410, 220, 17, W)}${path('M418 212 L528 228 L418 232Z', VERM)}${circ(416, 214, 5, GOLD)}${circ(417, 214, 2.8, NAVY)}
-    ${path('M392 204 C396 184 424 184 430 204 Z', NAVY)}${circ(412, 192, 4.6, GOLD)}
-    ${wing}
-    ${rect(216, 262, 46, 34, '#F2E1B0', 7, `stroke="${NAVY}" stroke-width="3"`)}${line('M226 262 L284 238', VERM, 6)}${circ(239, 279, 6, 'none', `stroke="${VERM}" stroke-width="3"`)}
   </svg>`;
 }
