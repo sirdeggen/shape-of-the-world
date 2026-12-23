@@ -33,6 +33,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   const cur = d.current;
   const el = document.createElement('div');
   el.className = `play kind-${puzzle.kind}`;
+  el.dataset.ch = String(puzzle.chapter);
   const friendId = Array.isArray(puzzle.from) ? puzzle.from[0] : puzzle.from;
   const fromName = LETTER_NAME(puzzle);
   const letterLines = puzzle.letter;

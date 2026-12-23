@@ -317,7 +317,7 @@ export function createInlay(ctx, play, saved) {
     applyPangaea(state.pangaea);
     if (state.pangaea) {
       play.say(p.pangaea.line);
-      setTimeout(() => play.say(p.pangaea.fact), 2600);
+      ctx.later(() => play.say(p.pangaea.fact), 2600);
       ctx.sfx.seat();
     }
     play.changed();

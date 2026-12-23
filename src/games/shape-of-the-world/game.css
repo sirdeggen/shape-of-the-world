@@ -632,3 +632,13 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 [data-orient='portrait'] .grownups .cols { grid-template-columns: 1fr 1fr; }
 .narrow .grownups .cols { grid-template-columns: 1fr; gap: 4px; }
 .narrow .grownups .cols p { font-size: 15px; line-height: 1.16; }
+
+/* the letter cards take the chapter's own paper: not every card is the same cream */
+.play[data-ch='2'] .panel.letter { background: #FBEBD0; }
+.play[data-ch='4'] .panel.letter { background: #D6F0EC; }
+.play[data-ch='5'] .panel.letter { background: #FFE39A; }
+.play[data-ch='6'] .panel.letter { background: #1B2A5C; color: #F6EACB; }
+.play[data-ch='6'] .panel.letter .l-from, .play[data-ch='6'] .panel.letter .l-lines p { color: #F6EACB; }
+.play[data-ch='6'] .panel.letter .l-lines p { border-color: rgba(246, 234, 203, 0.3); }
+.play[data-ch='6'] .panel.letter .cardtag { color: var(--navy); }
+.play[data-ch='6'] .panel.letter .goal, .play[data-ch='6'] .panel.letter .slot { color: var(--navy); }

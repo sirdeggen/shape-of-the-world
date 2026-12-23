@@ -48,7 +48,7 @@ export function mountFlight(ctx, { id }) {
   sceneFor(ctx, puzzle.chapter, { play: false });
   ctx.veil(false);
   ctx.sfx.flap();
-  setTimeout(() => ctx.say(line, { who: 'stella', at: { x: ctx.layout.W * 0.12, y: ctx.layout.H * 0.035, w: ctx.layout.W * (ctx.layout.portrait ? 0.56 : 0.55) } }), 200);
+  ctx.later(() => ctx.say(line, { who: 'stella', at: { x: ctx.layout.W * 0.12, y: ctx.layout.H * 0.035, w: ctx.layout.W * (ctx.layout.portrait ? 0.56 : 0.55) } }), 200);
   return {
     el,
     relayout: () => mini.redraw(),

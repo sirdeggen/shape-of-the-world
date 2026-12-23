@@ -202,7 +202,7 @@ export function createBearing(ctx, play, saved) {
   const undoStack = [];
   renderAll();
   layoutBoard();
-  if (g.north !== 'up' && !saved) setTimeout(() => { play.say('Look at the rose. North points this way.'); rose.classList.add('pulse'); setTimeout(() => rose.classList.remove('pulse'), 3000); roseSaid = true; }, 2000);
+  if (g.north !== 'up' && !saved) ctx.later(() => { play.say('Look at the rose. North points this way.'); rose.classList.add('pulse'); setTimeout(() => rose.classList.remove('pulse'), 3000); roseSaid = true; }, 2000);
   if (solved()) { boardEl.querySelector('.smoke').classList.add('on'); play.solved({}); }
 
   const nextHint = () => {

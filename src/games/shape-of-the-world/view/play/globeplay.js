@@ -147,7 +147,7 @@ export function createString(ctx, play, saved) {
       play.say('The shortest way goes over the top of the world.');
       insetMap();
       play.solved({ line: undefined });
-      setTimeout(() => ctx.say('On a flat map the shortest way looks curved.', { who: 'stella' }), 3600);
+      ctx.later(() => ctx.say('On a flat map the shortest way looks curved.', { who: 'stella' }), 3600);
     }
   }
   function insetMap() {

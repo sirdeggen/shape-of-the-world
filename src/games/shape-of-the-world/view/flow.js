@@ -197,11 +197,13 @@ export function mountVeranda(ctx, { first = false } = {}) {
     q('.stl').classList.toggle('flip', perch.flip);
   };
   relayout(ctx.layout);
+  const timers = [];
   if (first && !d.stickers.includes('STELLA')) {
-    ctx.say(FIRST_VERANDA[0], { who: 'stella', at: { x: ctx.layout.W * 0.08, y: ctx.layout.H * 0.2, w: ctx.layout.W * 0.55 } });
-    setTimeout(() => { ctx.say(FIRST_VERANDA[1], { who: 'stella', at: { x: ctx.layout.W * 0.08, y: ctx.layout.H * 0.2, w: ctx.layout.W * 0.55 } }); store.addLabel('STELLA'); ctx.sfx.print(); ctx.save(); }, 4200);
+    // the first lines sit in the caption strip over the wall, clear of the figures; they die with the screen
+    ctx.say(FIRST_VERANDA[0], { who: 'stella' });
+    timers.push(setTimeout(() => { ctx.say(FIRST_VERANDA[1], { who: 'stella' }); store.addLabel('STELLA'); ctx.sfx.print(); ctx.save(); }, 4200));
   }
-  return { el, relayout, test: { state: () => ({ phase: 'veranda' }), rects: () => ({ letters: ctx.rect(q('[data-id=letters]')), trunk: ctx.rect(q('[data-id=trunk]')), globe: ctx.rect(q('[data-id=globe]')), press: ctx.rect(q('[data-id=press]')) }) } };
+  return { el, relayout, destroy: () => timers.forEach(clearTimeout), test: { state: () => ({ phase: 'veranda' }), rects: () => ({ letters: ctx.rect(q('[data-id=letters]')), trunk: ctx.rect(q('[data-id=trunk]')), globe: ctx.rect(q('[data-id=globe]')), press: ctx.rect(q('[data-id=press]')) }) } };
 }
 
 /** Choosing a chapter: six travel posters on the wall, Audrey and a pile of luggage below. */

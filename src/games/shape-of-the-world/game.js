@@ -53,9 +53,12 @@ export function mount(root, { audio, onHome } = {}) {
   let sceneKey = '';
   let sceneReq = null;
   let layout = computeLayout(1024, 768);
+  let viewTimers = [];
 
   const ctx = {
     layoutMode: '',
+    /** A timer that belongs to the screen on show: it is cancelled when the screen changes, so a late line never lands on the next screen. */
+    later(fn, ms) { const t = setTimeout(fn, ms); viewTimers.push(t); return t; },
     root, stage, screenEl, overlay, chrome, store, speech, sfx, ambient, audio, reduce, sitting,
     get layout() { return layout; },
     get atlas() { return atlas; },
@@ -178,6 +181,8 @@ export function mount(root, { audio, onHome } = {}) {
     screenEl.innerHTML = '';
     overlay.innerHTML = '';
     ctx.layoutMode = '';
+    viewTimers.forEach(clearTimeout);
+    viewTimers = [];
     viewName = name;
     stage.dataset.screen = name;
     view = make(ctx, args);

@@ -20,7 +20,7 @@ export function mountNewGame(ctx, { from = 'title' } = {}) {
   ctx.home(false);
   ctx.say('', { speak: false });
   ctx.hush();
-  setTimeout(() => ctx.speakText(NEWGAME.line), 200);
+  ctx.later(() => ctx.speakText(NEWGAME.line), 200);
   ctx.bind(el.querySelector('[data-id=newYes]'), () => { ctx.store.newGame(); ctx.go('title'); });
   ctx.bind(el.querySelector('[data-id=newNo]'), () => ctx.go(from === 'title' ? 'title' : from));
   return { el, test: { state: () => ({ phase: 'newgame' }), rects: () => ({ newYes: ctx.rect(el.querySelector('[data-id=newYes]')), newNo: ctx.rect(el.querySelector('[data-id=newNo]')) }) } };
@@ -62,7 +62,7 @@ export function mountPause(ctx, { chapter = 1 } = {}) {
   ctx.veil(true);
   ctx.home(false);
   ctx.sitting.napped = true;
-  setTimeout(() => ctx.speakText(PAUSE.line), 200);
+  ctx.later(() => ctx.speakText(PAUSE.line), 200);
   ctx.bind(el.querySelector('[data-id=keep]'), () => ctx.go('rest', { chapter }));
   ctx.bind(el.querySelector('[data-id=rest]'), () => ctx.go('title'));
   return { el, test: { state: () => ({ phase: 'pause' }), rects: () => ({ keep: ctx.rect(el.querySelector('[data-id=keep]')), rest: ctx.rect(el.querySelector('[data-id=rest]')) }) } };

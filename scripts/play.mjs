@@ -28,6 +28,22 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
     await press(['wave']);
     await page.waitForTimeout(2800);
   };
+  /** Nothing that is read may be cut: every card, letter line and caption must fit its box, and Stella's line must stay off the board. */
+  const noClip = async (where) => {
+    const r = await page.evaluate(() => {
+      const bad = [];
+      for (const e of document.querySelectorAll('.cardtag, .cardtag .ct-text, .l-lines p, .postcard p, .rulecard, .rest-poster .rp-line, .env .env-t')) {
+        const q = e.getBoundingClientRect();
+        if (!q.width || getComputedStyle(e).visibility === 'hidden') continue;
+        if (e.scrollHeight > e.clientHeight + 8 || e.scrollWidth > e.clientWidth + 2) bad.push(`${e.className} ${e.textContent.trim().slice(0, 30)}`);
+      }
+      const b = document.querySelector('.bubble:not([hidden])');
+      const board = document.querySelector('.board .inner');
+      if (b && board) { const x = b.getBoundingClientRect(); const y = board.getBoundingClientRect(); if (x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom) bad.push('the bubble covers the board'); }
+      return bad;
+    });
+    assert(!r.length, `clipped at ${where}: ${r.join('; ')}`);
+  };
   let solved = 0;
   await shot('title');
   await press(['begin'], 600);
@@ -37,9 +53,12 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await press(['letters'], 500); await screen('mailbag');
   await press(['chapters', '1'], 500); await screen('chapter');
   await press(['letters', 'p1.1'], 700); await screen('play');
+  await noClip('p1.1');
+  await press(['help'], 500); await noClip('p1.1 after help');
   await solve();
   await until(async () => (await T('state')).canPost, 'p1.1 not solved');
   await shot('p1.1-solved');
+  await noClip('p1.1 solved');
   await press(['post'], 600); solved += 1;
   await screen('chapter');
   await press(['letters', 'p1.2'], 700); await screen('play');
@@ -64,8 +83,22 @@ export async function play({ page, shot, reload, assert, tap, drag }) {
   await until(async () => (await T('state')).canFly, 'p2.1 not solved');
   await shot('p2.1-solved');
   await press(['fly'], 500);
+  // a reload on the way to the door must come back to the door (it once crashed the game)
+  await until(async () => ['flight', 'door'].includes((await T('state')).screen), 'no flight');
+  await reload();
+  await press(['continue_'], 900);
+  await screen('door');
+  await noClip('door');
   await finishDoor(); solved += 1;
   await shot('p2.1-door');
+  // a clue letter: its cards must fit their rows at this size
+  await screen('chapter');
+  await press(['back'], 500); await screen('mailbag');
+  await press(['chapters', '3'], 500); await screen('chapter');
+  await press(['letters', 'p3.1'], 700); await screen('play');
+  await page.waitForTimeout(1200);
+  await noClip('p3.1');
+  await shot('p3.1-cards');
   await reload();
   await press(['newGame'], 600);
   await press(['newYes'], 700);
