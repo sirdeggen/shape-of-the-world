@@ -58,14 +58,14 @@ export const PUZZLES = [
     solution: [['ASIA', 'ASIA'], ['EUROPE', 'EUROPE'], ['N-AMERICA', 'N-AMERICA'], ['ANTARCTICA', 'ANTARCTICA']] },
   { id: 'p1.3', chapter: 1, n: 3, title: 'Seven Pieces, Five Oceans', d: 3, kind: 'inlay', idea: 'The water between the pieces has names too.', from: 'hugh',
     board: 'continents', seated: [], tray: CONTINENTS, names: 'after-seat', outline: 'faint',
-    // Ocean ribbons. e = [cx, cy, rx, ry] in atlas.continents units. A drop counts when it lies inside the ellipse grown by 28 screen px
+    // Ocean ribbons. e = list of ellipses [cx, cy, rx, ry] in atlas.continents units. A drop counts when it lies inside the ellipse grown by 28 screen px
     // (so thin oceans are still easy) and on water. The verifier checks that grown ellipses never reach another ocean's centre.
     oceans: [
-      { id: 'PACIFIC', name: 'Pacific Ocean', e: [87, 231, 70, 120] },
-      { id: 'ATLANTIC', name: 'Atlantic Ocean', e: [390, 190, 38, 95] },
-      { id: 'INDIAN', name: 'Indian Ocean', e: [682, 301, 70, 60] },
-      { id: 'SOUTHERN', name: 'Southern Ocean', e: [566, 427, 190, 14] },
-      { id: 'ARCTIC', name: 'Arctic Ocean', e: [507, 12, 110, 10] },
+      { id: 'PACIFIC', name: 'Pacific Ocean', e: [[87, 231, 70, 120], [930, 262, 30, 110]] },
+      { id: 'ATLANTIC', name: 'Atlantic Ocean', e: [[390, 190, 38, 95]] },
+      { id: 'INDIAN', name: 'Indian Ocean', e: [[682, 301, 70, 60]] },
+      { id: 'SOUTHERN', name: 'Southern Ocean', e: [[566, 427, 190, 14]] },
+      { id: 'ARCTIC', name: 'Arctic Ocean', e: [[507, 12, 110, 10]] },
     ],
     oceanLine: { PACIFIC: 'The biggest and deepest ocean.', ATLANTIC: 'It lies between the Americas, Europe and Africa.', INDIAN: 'The warmest ocean.', SOUTHERN: 'It circles icy Antarctica.', ARCTIC: 'The smallest, coldest ocean.' },
     pangaea: { piece: 'S-AMERICA', anchor: 'AFRICA', transform: 'translate(141 3) rotate(-38 323.64 290.99)', line: 'Africa and South America fit like pieces of a puzzle.', fact: 'Long ago they were joined. They drift apart about as fast as a fingernail grows.' },
@@ -76,14 +76,17 @@ export const PUZZLES = [
   { id: 'p2.1', chapter: 2, n: 1, title: "Pilar's Village", d: 3, kind: 'bearing', idea: 'North is a way, not a place.', from: 'mia', to: 'pilar',
     grid: { cols: 3, rows: 3, north: 'up' }, fixed: { market: [1, 1] }, items: ['school', 'well', 'house'],
     rules: [{ r: 'N', a: 'school', b: 'market' }, { r: 'E', a: 'well', b: 'market' }, { r: 'S', a: 'house', b: 'market' }],
+    solution: { school: [0, 0], well: [2, 0], house: [0, 2] },
     letter: ["Mia's friend Pilar drew no map.", 'She wrote where things are, in compass words.'] },
   { id: 'p2.2', chapter: 2, n: 2, title: 'Beside the Bridge', d: 4, kind: 'bearing', idea: 'Beside means touching, even at a corner.', from: 'mia', to: 'pilar',
     grid: { cols: 4, rows: 3, north: 'up' }, fixed: { bridge: [1, 1] }, items: ['mill', 'bakery', 'chapel', 'house'],
     rules: [{ r: 'beside', a: 'bakery', b: 'chapel' }, { r: 'W', a: 'mill', b: 'bridge' }, { r: 'N', a: 'chapel', b: 'mill' }, { r: 'beside', a: 'mill', b: 'bakery' }, { r: 'E', a: 'house', b: 'bridge' }],
+    solution: { mill: [0, 1], bakery: [0, 0], chapel: [1, 0], house: [2, 0] },
     letter: ["Pilar's next village is bigger.", 'Again she wrote only compass words.'] },
   { id: 'p2.3', chapter: 2, n: 3, title: 'North Is on the Left', d: 5, kind: 'bearing', idea: 'On some maps north is not up. Read the compass rose.', from: 'mia', to: 'pilar',
     grid: { cols: 4, rows: 3, north: 'left' }, fixed: { chapel: [2, 1] }, items: ['mill', 'school', 'pen', 'house'],
     rules: [{ r: 'W', a: 'mill', b: 'pen' }, { r: 'E', a: 'mill', b: 'school' }, { r: 'S', a: 'pen', b: 'chapel' }, { r: 'S', a: 'school', b: 'mill' }, { r: 'beside', a: 'house', b: 'pen' }],
+    solution: { mill: [0, 1], school: [1, 2], pen: [3, 0], house: [2, 0] },
     letter: ["Pilar's grandmother drew this map.", 'She faced the mountain. Look at the rose!'] },
 
   // ================================================================== chapter 3: the states
@@ -145,7 +148,7 @@ export const PUZZLES = [
     ],
     letter: ['Olivia has three pen pals.', 'She mixed up the addresses!'],
     expect: ['AU', 'NZ', 'CL'], solution: ['AU'],
-    nearMiss: { AR: 'Argentina has summer at Christmas. Its sea is the Atlantic.', ZA: 'South Africa has summer at Christmas. Its seas are the Atlantic and Indian.', PE: 'Peru is south of the equator, but Lima has no four seasons.', JP: 'Japan has four seasons and the Pacific. Its Christmas is in winter.', USA: 'California has the Pacific. Its Christmas is in winter.', PG: 'Papua New Guinea is south of the equator. It is hot all year.' } },
+    nearMiss: { AR: 'Argentina has summer at Christmas. Its sea is the Atlantic.', ZA: 'South Africa has summer at Christmas. Its seas are the Atlantic and Indian.', PE: 'Peru is south of the equator, but Lima lies in the hot belt.', JP: 'Japan has four seasons and the Pacific. Its Christmas is in winter.', USA: 'California has the Pacific. Its Christmas is in winter.', PG: 'Papua New Guinea is south of the equator. It is hot all year.' } },
 
   // ================================================================== chapter 5: say hello
   { id: 'p5.1', chapter: 5, n: 1, title: 'Hola, No Sea', d: 5, kind: 'clue', idea: 'A country with no sea coast is landlocked.', from: 'hugh', to: 'tomas', hello: 'es',
@@ -180,7 +183,7 @@ export const PUZZLES = [
 
   // ================================================================== chapter 6: the round world
   { id: 'p6.1', chapter: 6, n: 1, title: 'The Shortest String', d: 8, kind: 'string', idea: 'On a round world the shortest way is not the straight line on a flat map.', from: 'ellie', to: 'haru',
-    a: { id: 'LON', name: 'London', ll: [-0.13, 51.51] }, b: { id: 'TYO', name: 'Tokyo', ll: [139.69, 35.68] }, tol: 0.012,
+    a: { id: 'LON', name: 'London', ll: [-0.13, 51.51] }, b: { id: 'TYO', name: 'Tokyo', ll: [139.69, 35.68] }, tol: 0.012, solution: { handle: [89.7, 69.0] },
     letter: ['Ellie gave Audrey a letter for her friend Haru.', 'Pull the string tight on the globe.'] },
   { id: 'p6.2', chapter: 6, n: 2, title: "Stella's Own Road", d: 9, kind: 'route', idea: 'Storks glide on warm air that rises over land, so they go round the sea.', from: ['fatou', 'neema'], to: ['fatou', 'neema'],
     start: 'PL', rule: 'A stork may cross at most 30 km of open sea.', seaLimitKm: 30,
@@ -195,6 +198,7 @@ export const PUZZLES = [
     narrow: [['GI', 'MOR', 14], ['IST', 'TUR', 1]], // sea crossings short enough to glide: [from, to, km of water]
     sea: [['IT', 'TUN', 145], ['FR', 'ALG', 760], ['GR', 'LB', 300], ['TUR', 'EN', 480]], // shortcuts, too wide for a stork
     goals: [{ kid: 'fatou', node: 'SN' }, { kid: 'neema', node: 'TZ' }],
+    solution: { fatou: ['PL', 'DE', 'FR', 'ES', 'GI', 'MOR', 'WSA', 'MR', 'SN'], neema: ['PL', 'SK', 'HU', 'RS', 'BG', 'IST', 'TUR', 'LV', 'EN', 'SD', 'ET', 'KE', 'TZ'] },
     letter: ['Fatou and Neema wait in the south.', 'Which way does a stork fly to them?'] },
   { id: 'p6.3', chapter: 6, n: 3, title: 'The Thank-You Tour', d: 10, kind: 'tour', idea: 'Find a short round trip. More than one will do.', from: 'audrey', to: ['leif', 'haru', 'jack', 'pilar', 'zawadi'],
     home: { id: 'PL', name: "Stella's chimney", ll: [19.0, 52.5] },
@@ -221,7 +225,7 @@ export const REPLIES = {
   p4_3: { jack: { home: 'Christmas here is hot. We swim, and eat dinner outside.', day: 'I watch ships by the Opera House. Its roof looks like sails.' }, aroha: { home: 'Our islands have kiwi birds. Kiwi cannot fly.', day: 'Kiwi are shy and come out at night.' }, lucia: { home: 'Chile is long and thin. The north is desert, the south is icy.', day: 'We eat sweet peaches in summer.' } },
   p5_1: { tomas: { home: 'La Paz is very high up. Cable cars carry people over the city.', day: 'I play football, but the air is thin, so we get puffed.' } },
   p5_2: { zainab: { home: 'The pyramids near us are more than four thousand years old.', day: 'For breakfast we eat warm bread and beans.' } },
-  p5_3: { lucia: { home: 'From my city we can see the snowy Andes mountains.', day: 'We greet friends with one kiss on the cheek.' }, pilar: { home: 'Potatoes come from Peru. We have thousands of kinds.', day: 'My llama hums when she is happy.' }, sofia: { home: 'People in Mexico made chocolate drinks long before chocolate bars.', day: 'At parties we hit a piñata until the sweets fall out.' }, pablo: { home: "Storks nest on our church towers. They are Stella's cousins!", day: 'We eat dinner very late, at nine o\'clock.' } },
+  p5_3: { lucia: { home: 'From my city we can see the snowy Andes mountains.', day: 'We greet friends with one kiss on the cheek.' }, pilar: { home: 'Potatoes come from Peru. We have thousands of kinds.', day: 'My llama hums when she is happy.' }, sofia: { home: 'People in Mexico made chocolate drinks long before chocolate bars.', day: 'At parties we hit a piñata until the sweets fall out.' }, pablo: { home: "In Spain storks nest on church towers. They are Stella's cousins!", day: 'We eat dinner very late, at nine o\'clock.' } },
   p6_1: { haru: { home: 'At home we take off our shoes at the door.', day: 'I fold paper cranes. Origami means folding paper.' } },
   p6_2: { fatou: { home: 'Storks come to our fields every winter and eat grasshoppers.', day: 'I dance to the sabar drum.' }, neema: { home: 'Storks rest in our valley on their long trip south.', day: "I help on my family's farm, where we grow maize." } },
   p6_3: { leif: { home: 'Thank you for flying so far north!', day: 'Come back in June. The sun will wait for you.' }, haru: { home: 'Thank you! The crane on my desk is for you.', day: 'I will fold one for Stella too.' }, jack: { home: 'Thanks for coming all this way!', day: 'There is always room on our beach.' }, pilar: { home: 'Thank you! My llama says hello.', day: 'Next time I will draw you a map.' }, zawadi: { home: 'Asante, Audrey! That means thank you.', day: 'Come and watch the dhows with me.' } },

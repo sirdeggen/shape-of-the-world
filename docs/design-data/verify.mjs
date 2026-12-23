@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { PUZZLES, KIDS, CONTINENTS, GEO, NEW_PLACES, REPLIES, FRIENDS } from './puzzles.mjs';
-import { FACTS, NEI, SHAPE, RIVERS, TOUCH, PACIFIC_STATES } from './facts.mjs';
+import { cardHolds, setOf } from './clues.mjs';
 import { solutions, ruleText, holds } from './bearing.mjs';
-import { km, slerp, project, invert, zoneOf } from './geo.mjs';
+import { km, slerp, project, invert } from './geo.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '../..');
@@ -30,35 +30,6 @@ for (const [id, [geo]] of Object.entries(NEW_PLACES)) {
 say(`ids: ${Object.keys(NEW_PLACES).join(' ')} are new; every other id is an old places.js id`);
 
 // ---- clue cards ---------------------------------------------------------------------------------------
-export function cardHolds(card, id, board) {
-  if (board === 'us') {
-    switch (card.type) {
-      case 'nei': return (NEI[id]?.[card.arg[0]] || []).includes(card.arg[1]);
-      case 'shape': return (SHAPE[id] || []).includes(card.arg);
-      case 'water': return PACIFIC_STATES.includes(id);
-      case 'touch': return (TOUCH[id] || []).includes(card.arg);
-      case 'river': return (RIVERS[id] || []).includes(card.arg);
-      default: throw new Error(card.type);
-    }
-  }
-  const f = FACTS[id];
-  if (!f) throw new Error(`no facts for ${id}`);
-  const z = zoneOf(f.home[1]);
-  switch (card.type) {
-    case 'zone': return card.arg === 'temperate' ? z.startsWith('temperate') : z === card.arg;
-    case 'hemi': return card.arg === 'south' ? f.home[1] < 0 : f.home[1] > 0;
-    case 'water': return f.water.includes(card.arg);
-    case 'cont': return f.cont === card.arg;
-    case 'border': return (f.border || []).includes(card.arg);
-    case 'lang': return f.langs.includes(card.arg);
-    case 'landmark': return (f.landmarks || []).includes(card.arg);
-    case 'landlocked': return Boolean(f.landlocked) === card.arg;
-    case 'river': return (f.rivers || []).includes(card.arg);
-    default: throw new Error(card.type);
-  }
-}
-const setOf = (cards, pool, board) => pool.filter((id) => cards.every((c) => cardHolds(c, id, board)));
-
 const rows = [];
 for (const p of PUZZLES) {
   let info = '';
@@ -74,8 +45,7 @@ for (const p of PUZZLES) {
     if (p.oceans) {
       const [sx] = [1]; // grown by 28 px; on a 620 px board 1 unit = 0.646 px, so slop = 43 units
       const slop = 28 / 0.646;
-      for (const a of p.oceans) for (const b of p.oceans) if (a !== b) {
-        const [cx, cy, rx, ry] = a.e; const [bx, by] = b.e;
+      for (const a of p.oceans) for (const b of p.oceans) if (a !== b) for (const [cx, cy, rx, ry] of a.e) for (const [bx, by] of b.e) {
         if (((bx - cx) / (rx + slop)) ** 2 + ((by - cy) / (ry + slop)) ** 2 <= 1) fail(`${p.id} ocean ${a.id} (grown by ${Math.round(slop)} units) reaches the centre of ${b.id}`);
       }
       info = `${p.tray.length} pieces, 5 oceans, old puzzle (${p.pangaea.piece} against ${p.pangaea.anchor})`;
@@ -86,7 +56,6 @@ for (const p of PUZZLES) {
     const s = solutions(p);
     if (!s.length) fail(`${p.id} has no solution`);
     p.solutionCount = s.length;
-    p.solution = Object.fromEntries(p.items.map((i) => [i, s[0][i]]));
     const at = { ...p.fixed, ...p.solution };
     if (!p.rules.every((r) => holds(r, at, p.grid) === true)) fail(`${p.id} stored solution breaks a rule`);
     for (const r of p.rules) long(`${p.id} rule`, ruleText(r), 11);
@@ -142,6 +111,8 @@ for (const p of PUZZLES) {
     let top = -90; for (let i = 0; i <= 200; i += 1) top = Math.max(top, slerp(p.a.ll, p.b.ll, i / 200)[1]);
     const longWay = 2 * Math.PI * 6371.0088 - D;
     p.geodesicKm = Math.round(D); p.flatKm = Math.round(viaFlat); p.handle = slerp(p.a.ll, p.b.ll, 0.5).map((v) => Math.round(v * 10) / 10);
+    const hd = km(p.a.ll, p.solution.handle) + km(p.solution.handle, p.b.ll);
+    if (hd > D * (1 + p.tol)) fail(`${p.id} stored handle string is ${Math.round(hd)} km, over tolerance`);
     if (!(viaFlat > D * (1 + p.tol * 3))) fail(`${p.id} flat line is not clearly longer`);
     info = `great circle ${Math.round(D)} km, peaks at ${top.toFixed(1)} N; string via the flat-map midpoint ${Math.round(viaFlat)} km (+${((viaFlat / D - 1) * 100).toFixed(1)}%); the long way round is ${Math.round(longWay)} km; stored solution: handle at [lon, lat] ${p.handle}; tolerance ${(p.tol * 100).toFixed(1)}%`;
   }
@@ -153,14 +124,15 @@ for (const p of PUZZLES) {
     const full = {}; for (const [k, v] of Object.entries(adj)) full[k] = new Set(v); for (const [a, b] of p.sea) add(full, a, b);
     const shortest = (A, goal) => { const q = [[p.start]]; const seen = new Set([p.start]); while (q.length) { const path = q.shift(); const n = path.at(-1); if (n === goal) return path; for (const m of A[n] || []) if (!seen.has(m)) { seen.add(m); q.push([...path, m]); } } return null; };
     const paths = (goal) => { const r = []; (function go(n, seen, path) { if (n === goal) { r.push([...path]); return; } for (const m of adj[n] || []) if (!seen.has(m)) { seen.add(m); path.push(m); go(m, seen, path); path.pop(); seen.delete(m); } })(p.start, new Set([p.start]), [p.start]); return r; };
-    p.solution = {};
     const parts = [];
     for (const g of p.goals) {
       const ps = paths(g.node);
       const land = shortest(adj, g.node); const cut = shortest(full, g.node);
       if (ps.length < 2) fail(`${g.node}: only ${ps.length} routes`);
       if (!(cut.length < land.length)) fail(`${g.node}: the sea shortcut is not shorter (${cut.length - 1} vs ${land.length - 1} hops)`);
-      p.solution[g.kid] = land;
+      const st = p.solution[g.kid];
+      const okPath = st && st[0] === p.start && st.at(-1) === g.node && st.every((n, i) => i === 0 || adj[st[i - 1]].has(n));
+      if (!okPath) fail(`${p.id} stored route for ${g.kid} is not a land route`);
       parts.push(`${g.kid} to ${p.nodes[g.node][0]}: ${ps.length} land routes, shortest ${land.length - 1} hops (${land.join('>')}); a sea shortcut would be ${cut.length - 1} hops (${cut.join('>')})`);
     }
     for (const k of Object.keys(REPLIES.p6_2)) { long(`p6.2 ${k}`, REPLIES.p6_2[k].home); long(`p6.2 ${k}`, REPLIES.p6_2[k].day); }
