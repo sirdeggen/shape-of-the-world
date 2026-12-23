@@ -18,7 +18,7 @@ export function computeLayout(W, H) {
     const rc = Math.min(330, Wd * 0.31);
     const boardW = Wd - m * 2 - rc - 18;
     const boardY = Math.max(hdrH + 56, Hd * 0.197);
-    const boardH = Hd * 0.56;
+    const boardH = Hd * 0.545;
     const trayY = boardY + boardH + 12;
     const ground = Hd - 16;
     d = {

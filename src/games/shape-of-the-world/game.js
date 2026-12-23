@@ -3,6 +3,7 @@ import { bindPress, hushPointers } from '../../press.js';
 import { createStore } from './store.js';
 import { createSpeech } from './speech.js';
 import { createSfx } from './sfx.js';
+import { createAmbient } from './ambient.js';
 import { computeLayout } from './layout.js';
 import { paintScene } from './art/scenes.js';
 import { grainURL } from './art/paint.js';
@@ -24,6 +25,7 @@ export function mount(root, { audio, onHome } = {}) {
   const store = createStore();
   const speech = createSpeech(audio);
   const sfx = createSfx(audio, () => store.data.prefs.sound);
+  const ambient = createAmbient(audio, () => store.data.prefs.sound && store.data.prefs.ambient);
   root.innerHTML = `<div class="stage" data-orient="landscape">
     <canvas class="scene" aria-hidden="true"></canvas><div class="clouds" aria-hidden="true"></div><div class="veil" aria-hidden="true" hidden></div>
     <div class="screen"></div>
@@ -53,7 +55,7 @@ export function mount(root, { audio, onHome } = {}) {
   let layout = computeLayout(1024, 768);
 
   const ctx = {
-    root, stage, screenEl, overlay, chrome, store, speech, sfx, audio, reduce, sitting,
+    root, stage, screenEl, overlay, chrome, store, speech, sfx, ambient, audio, reduce, sitting,
     get layout() { return layout; },
     get atlas() { return atlas; },
     get view() { return view; },
@@ -159,6 +161,8 @@ export function mount(root, { audio, onHome } = {}) {
     viewName = name;
     stage.dataset.screen = name;
     view = make(ctx, args);
+    const bedFor = { play: store.data.chapter, flight: store.data.chapter, door: store.data.chapter, chapter: store.data.chapter, rest: store.data.chapter }[name] || 0;
+    ambient.set(bedFor);
     if (view?.el) screenEl.append(view.el);
     if (!reduce) { screenEl.classList.remove('slide'); void screenEl.offsetWidth; screenEl.classList.add('slide'); }
     relayout();
@@ -176,7 +180,7 @@ export function mount(root, { audio, onHome } = {}) {
   ro?.observe(stage);
   const onResize = () => relayout();
   globalThis.addEventListener?.('resize', onResize);
-  const onHide = () => { if (document.hidden) { store.flush(); view?.pause?.(true); } else view?.pause?.(false); };
+  const onHide = () => { ambient.pause(document.hidden); if (document.hidden) { store.flush(); view?.pause?.(true); } else view?.pause?.(false); };
   document.addEventListener('visibilitychange', onHide);
   globalThis.addEventListener?.('pagehide', () => store.flush());
 
@@ -209,6 +213,7 @@ export function mount(root, { audio, onHome } = {}) {
     globalThis.removeEventListener?.('resize', onResize);
     document.removeEventListener('visibilitychange', onHide);
     view?.destroy?.();
+    ambient.stop();
     speech.destroy();
     delete window.__sparkleTest;
     root.innerHTML = '';

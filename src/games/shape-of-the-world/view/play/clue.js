@@ -285,7 +285,8 @@ export function createClue(ctx, play, saved) {
     row.querySelectorAll('.chip').forEach((b, i) => ctx.bind(b, () => { sel = letters[i].id; if (state.card) state.card = null; renderChips(); renderCards(null); drawStencil(null); }));
   }
   function renderCards(ticks) {
-    const box = play.panelEl.querySelector('.cards');
+    const box = cardsEl;
+    placeCards();
     const cards = assign ? cardsOf(sel) : p.cards;
     const tm = new Map((ticks || []).map((t) => [t.id, t.ok]));
     const placedOk = assign ? Boolean(state.flags[sel]) : play.phase === 'solved';
@@ -307,9 +308,17 @@ export function createClue(ctx, play, saved) {
     });
   }
 
+  const cardsEl = document.createElement('div');
+  cardsEl.className = 'cards';
+  /** Cards sit beside the map in the tray strip (landscape) or in the letter row (portrait). */
+  function placeCards() {
+    const host = ctx.layout.portrait ? play.panelEl : play.rail;
+    if (cardsEl.parentElement !== host) host.prepend(cardsEl);
+  }
   function buildPanel() {
     const box = play.panelEl;
-    box.innerHTML = `${assign ? '<div class="chips"></div>' : ''}<div class="cards"></div>`;
+    box.innerHTML = assign ? '<div class="chips"></div>' : '';
+    play.rail.querySelector('.cards')?.remove();
     if (assign) renderChips();
     renderCards(null);
   }
@@ -356,7 +365,7 @@ export function createClue(ctx, play, saved) {
   const firstValid = () => (assign ? p.expectAssign[sel] : p.expect.find((id) => !state.visited.includes(id)) || p.expect[0]);
   return {
     serialise: () => ({ card: state.card, flags: { ...state.flags }, peeked: state.peeked, choice: state.choice, visited: [...state.visited] }),
-    relayout() { if (atlas) { build(); renderCards(null); } },
+    relayout() { if (atlas) { build(); renderCards(null); placeCards(); } },
     hint(level) {
       if (!atlas) return null;
       const cards = assign ? cardsOf(sel) : visibleCards();
@@ -364,18 +373,18 @@ export function createClue(ctx, play, saved) {
       return {
         line: level === 1 ? HINT.look : level === 2 ? HINT.tryDoor : HINT.show,
         act: () => {
-          const el = play.panelEl.querySelector(`[data-id="card.${best.id}"]`);
+          const el = cardsEl.querySelector(`[data-id="card.${best.id}"]`);
           el?.classList.add('pulse'); setTimeout(() => el?.classList.remove('pulse'), 2600);
           if (level >= 2) { state.card = best.id; drawStencil(best.id); renderCards(null); }
           if (level >= 3) { const id = firstValid(); if (assign) { tryAssign(id); } else tryPlace(id); }
         },
       };
     },
-    undo() { if (assign) { const last = [...letters].reverse().find((l) => state.flags[l.id]); if (last) { svg.querySelector(`.flag[data-place="${state.flags[last.id]}"]`)?.remove(); delete state.flags[last.id]; sel = last.id; renderChips(); renderCards(null); play.changed(); } } else { svg?.querySelector('.flags').replaceChildren(); delete state.flags.main; renderCards(null); play.changed(); } },
+    undoDisabled() { if (assign) { const last = [...letters].reverse().find((l) => state.flags[l.id]); if (last) { svg.querySelector(`.flag[data-place="${state.flags[last.id]}"]`)?.remove(); delete state.flags[last.id]; sel = last.id; renderChips(); renderCards(null); play.changed(); } } else { svg?.querySelector('.flags').replaceChildren(); delete state.flags.main; renderCards(null); play.changed(); } },
     firstDoor: () => ({ place: solvedDoor || state.flags.main || p.expect?.[0] }),
     onPost() {},
     testState: () => ({ placed: { ...state.flags }, seated: Object.values(state.flags), door: null }),
-    testRects: () => ({ cards: [...play.panelEl.querySelectorAll('.cardtag')].map((e) => ctx.rect(e)), keep: ctx.rect(play.boardEl.querySelector('[data-id=keep]')), peek: ctx.rect(play.boardEl.querySelector('[data-id=peek]')) }),
+    testRects: () => ({ cards: [...cardsEl.querySelectorAll('.cardtag')].map((e) => ctx.rect(e)), keep: ctx.rect(play.boardEl.querySelector('[data-id=keep]')), peek: ctx.rect(play.boardEl.querySelector('[data-id=peek]')) }),
     solution() {
       if (!atlas || !svg) return [];
       if (p.sealed && !state.choice) return [{ tap: (() => { const r = ctx.rect(play.boardEl.querySelector('[data-id=keep]')); return [r.cx, r.cy]; })() }];

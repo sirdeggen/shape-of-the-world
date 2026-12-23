@@ -212,8 +212,8 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     stand(audreyEl, L.audrey.cx, L.audrey.ground, L.audrey.h, aw);
     stand(stellaEl, L.stella.cx, L.stella.ground, L.stella.h, 460 / 520, 0.985);
     const t = L.tray;
-    actions.style.left = `${t.x + t.w / 2}px`;
-    actions.style.top = `${t.y + t.h / 2}px`;
+    if (L.portrait) { actions.style.left = `${t.x + t.w / 2}px`; actions.style.top = `${t.y + t.h / 2}px`; }
+    else { actions.style.left = `${L.letter.x + L.letter.w / 2}px`; actions.style.top = `${L.stella.ground - L.stella.h - Math.max(54, 54 * L.u)}px`; }
     const rib = q('.title-ribbon');
     rib.hidden = small;
     const len = chapter.name.length;
@@ -230,12 +230,13 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     if (userFolded || !panel.isConnected) return;
     panel.classList.remove('folded');
     const limit = L.portrait ? L.audrey.ground - L.audrey.h - 6 : L.stella.ground - L.stella.h - 6;
-    const r = panel.getBoundingClientRect();
-    const s = ctx.stage.getBoundingClientRect();
-    if (!L.portrait && r.bottom - s.top > limit) panel.classList.add('folded');
-    if (L.portrait && r.bottom - s.top > L.tray.y - 4) panel.classList.add('folded');
+    // offset metrics ignore the unfold animation's transform
+    const bottom = panel.offsetTop + panel.offsetHeight;
+    if (!L.portrait && bottom > limit) panel.classList.add('folded');
+    if (L.portrait && bottom > L.tray.y - 4) panel.classList.add('folded');
   }
   relayout(ctx.layout);
+  if (typeof MutationObserver === 'function') new MutationObserver(() => requestAnimationFrame(() => { if (!destroyed) settlePanel(ctx.layout); })).observe(panel, { childList: true, subtree: true });
   wake();
 
   // Stella opens the envelope; resumed puzzles open quietly

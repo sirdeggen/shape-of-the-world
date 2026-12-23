@@ -185,7 +185,7 @@
 .door-art { width: 100%; height: 100%; display: block; }
 .door-tickets { position: absolute; display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--u) * 18); flex-wrap: wrap; z-index: 20; padding: 0 12px; }
 .door-tickets .ticket.glow .face { background: var(--gold); color: var(--navy); }
-.postcard { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-1.2deg); z-index: 24; background: var(--paper-white); padding: calc(var(--u) * 14); box-shadow: 6px 8px 0 rgba(20, 38, 74, 0.35); border: calc(var(--u) * 8) solid transparent; border-image: repeating-linear-gradient(-45deg, var(--verm) 0 10px, var(--paper-white) 10px 20px, var(--ultra) 20px 30px, var(--paper-white) 30px 40px) 12; }
+.postcard { position: absolute; left: 50%; top: 4%; transform: translate(-50%, 0) rotate(-1.2deg); z-index: 24; background: var(--paper-white); padding: calc(var(--u) * 14); box-shadow: 6px 8px 0 rgba(20, 38, 74, 0.35); border: calc(var(--u) * 8) solid transparent; border-image: repeating-linear-gradient(-45deg, var(--verm) 0 10px, var(--paper-white) 10px 20px, var(--ultra) 20px 30px, var(--paper-white) 30px 40px) 12; }
 .postcard.in { animation: pop 300ms ease-out; }
 .pc-head { display: flex; justify-content: space-between; font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; font-size: max(24px, calc(var(--u) * 32)); border-bottom: 3px solid var(--navy); margin-bottom: 8px; }
 .pc-place { color: var(--verm); }
@@ -296,7 +296,7 @@
 .sealbox { display: grid; gap: 8px; margin-top: 8px; justify-items: stretch; }
 .seal-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .seal-pic { display: none; }
-.flagtray { display: flex; flex-direction: column; align-items: center; width: 80px; height: 100px; }
+.flagtray { flex: none; display: flex; flex-direction: column; align-items: center; width: 80px; height: 100px; }
 .flagtray svg { width: 64px; height: 80px; display: block; }
 .flagtray .nm { margin-top: -2px; background: var(--paper); border: 2px solid var(--navy); padding: 0 8px; font-weight: 700; font-size: 15px; line-height: 18px; }
 .map .flag.drop { animation: drop 360ms cubic-bezier(0.3, 1.5, 0.6, 1); }
@@ -357,12 +357,12 @@
 .gpin.home { width: 44px; height: 44px; background: var(--verm); border-radius: 50%; border: 4px solid var(--paper-white); pointer-events: none !important; }
 .gpin.home span { position: absolute; left: 50%; top: -20px; transform: translateX(-50%); font-size: 15px; font-weight: 700; color: var(--paper-white); background: var(--navy); padding: 0 6px; }
 
-.sealpop { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 10; background: var(--paper-white); border: 6px solid var(--navy); padding: 16px 20px; text-align: center; width: min(86%, 520px); box-shadow: 6px 8px 0 rgba(20, 38, 74, 0.4); }
-.sealpop p { margin: 8px 0 12px; font-weight: 700; font-size: var(--fs-line); }
+.sealpop { position: absolute; left: 50%; top: 6%; transform: translate(-50%, 0); z-index: 10; background: var(--paper-white); border: 6px solid var(--navy); padding: 10px 16px; text-align: center; width: min(92%, 560px); box-shadow: 6px 8px 0 rgba(20, 38, 74, 0.4); }
+.sealpop p { margin: 6px 0 8px; font-weight: 700; font-size: var(--fs-line); }
 .sealpop .seal-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.sp-env { position: relative; width: 150px; height: 96px; margin: 0 auto; background: var(--paper-shade); border: 4px solid var(--navy); }
-.sp-env .flap { position: absolute; left: -4px; right: -4px; top: -4px; height: 56px; background: var(--paper); border: 4px solid var(--navy); clip-path: polygon(0 0, 100% 0, 50% 100%); display: block; }
-.sp-env .wax { position: absolute; left: 50%; top: 40px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; background: var(--verm); border: 4px solid var(--gold); display: block; }
+.sp-env { position: relative; width: 110px; height: 70px; margin: 0 auto; background: var(--paper-shade); border: 4px solid var(--navy); }
+.sp-env .flap { position: absolute; left: -4px; right: -4px; top: -4px; height: 40px; background: var(--paper); border: 4px solid var(--navy); clip-path: polygon(0 0, 100% 0, 50% 100%); display: block; }
+.sp-env .wax { position: absolute; left: 50%; top: 24px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--verm); border: 4px solid var(--gold); display: block; }
 
 /* ---- keeping: trunk, globe room, press */
 .trunk-view, .globe-room, .press-view { position: absolute; inset: 0; }
@@ -423,3 +423,23 @@
 .ppanel .pitem .ticket { height: 64px; }
 .ppanel .pitem .word { font-size: 22px; }
 .pactions .ticket.main { height: max(84px, calc(var(--u) * 84)); }
+
+.pc-in.mend { display: grid; justify-items: center; gap: 18px; padding: 10px 24px; }
+.env-open { position: relative; width: 260px; height: 160px; background: var(--paper-shade); border: 5px solid var(--navy); }
+.env-open .flap-open { position: absolute; left: -5px; right: -5px; top: -86px; height: 86px; background: var(--paper); border: 5px solid var(--navy); clip-path: polygon(0 100%, 100% 100%, 50% 0); display: block; }
+.env-open .wax-broken { position: absolute; left: 50%; top: 60px; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: var(--verm); border: 5px solid var(--gold); clip-path: polygon(0 0, 55% 0, 45% 40%, 60% 60%, 40% 100%, 0 100%); display: block; }
+.env-open .tape-on { position: absolute; left: 20%; right: 20%; top: -6px; height: 26px; background: rgba(244, 183, 49, 0.9); display: none; transform: rotate(-2deg); z-index: 2; }
+.env-open.taped .tape-on { display: block; }
+.env-open.taped .flap-open { top: -4px; height: 70px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.tape-strip { width: 190px; height: 48px; background: rgba(244, 183, 49, 0.95); border: 3px dashed var(--navy); touch-action: none; }
+.tape-strip.held { outline: 4px dashed var(--navy); outline-offset: 4px; }
+
+/* clue cards live in the tray strip beside the map (landscape) or in the letter row (portrait) */
+.tray .rail .cards { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-self: stretch; align-content: center; min-width: 0; }
+.tray .rail:has(.cards) { flex-wrap: nowrap; justify-content: flex-start; }
+.tray .rail:has(.cards) .cardtag { min-height: 0; height: 100%; font-size: max(17px, calc(var(--u) * 19)); padding: 4px 4px 4px 14px; }
+.tray .rail:has(.cards) .cardtag .speaker { width: 48px; height: 48px; }
+.tray .rail:has(.cards) .cardtag .ring { width: 24px; height: 24px; margin-left: 2px; }
+.tray .rail:has(.cards) .flagtray { transform: scale(0.85); transform-origin: right center; }
+[data-orient='portrait'] .l-body .cards { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+[data-orient='portrait'] .l-body .cardtag { min-height: 0; }
