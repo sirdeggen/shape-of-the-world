@@ -313,7 +313,7 @@ export function createClue(ctx, play, saved) {
   cardsEl.className = 'cards';
   /** Cards sit beside the map in the tray strip (landscape) or in the letter row (portrait). */
   function placeCards() {
-    const host = ctx.layout.portrait ? play.panelEl : play.rail;
+    const host = ctx.layout.narrow ? play.panelEl : play.rail;
     if (cardsEl.parentElement !== host) host.prepend(cardsEl);
   }
   function buildPanel() {
@@ -337,6 +337,7 @@ export function createClue(ctx, play, saved) {
   // flag in the tray
   function buildTray() {
     play.rail.innerHTML = '<div class="flagtray" role="button" aria-label="Brass flag"><svg viewBox="0 0 80 100" aria-hidden="true"><path d="M26 92 V12" stroke="#C98F2D" stroke-width="8" stroke-linecap="round"/><path d="M26 12 L72 28 L26 46 Z" fill="#F4B731" stroke="#14264A" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="92" r="7" fill="#C98F2D"/></svg><span class="nm">Flag</span></div>';
+    placeCards();
     const f = play.rail.querySelector('.flagtray');
     hand.movable(f, 'flag', {
       size: () => [64, 80],

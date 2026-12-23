@@ -34,7 +34,7 @@ export function mountGrownups(ctx, { from = 'title' } = {}) {
     <h3>Credits</h3><p>${ctx.esc(g.credits)} ${ctx.esc(VOICE_CREDIT || '')}</p>
     ${legacy ? `<h3>Your old album</h3><p>${ctx.esc(g.oldAlbum)}</p>` : ''}
     ${ctx.unsavedNote() ? `<p class="warn">${ctx.esc(g.unsaved)}</p>` : ''}
-    <div class="sheet-tickets">${ticket({ word: ctx.prefs.ambient ? 'Bed on' : 'Bed off', icon: 'sound', id: 'bed', ink: 'teal' })}${ticket({ word: 'Close', icon: 'yes', id: 'close', ink: 'vermilion', main: true })}</div></div>`;
+    <div class="sheet-tickets">${ticket({ word: ctx.prefs.ambient ? 'Bed on' : 'Bed off', icon: 'sound', id: 'bed', ink: 'teal', label: 'Ambient sound' })}${ticket({ word: 'Close', icon: 'yes', id: 'close', ink: 'vermilion' })}</div></div>`;
   ctx.scene('title');
   ctx.veil(true);
   ctx.home(false);

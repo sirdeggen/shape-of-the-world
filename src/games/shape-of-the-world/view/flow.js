@@ -1,7 +1,7 @@
 import { ticket, tool } from '../art/ui.js';
-import { audrey, stella } from '../art/characters.js';
+import { audrey, stella, portrait } from '../art/characters.js';
 import { icon } from '../art/icons.js';
-import { PUZZLES, CHAPTERS } from '../content/puzzles.js';
+import { PUZZLES, CHAPTERS, KIDS } from '../content/puzzles.js';
 import { INTRO, FIRST_VERANDA, CHAPTER_ENTRANCE, CHAPTER_REST, ENDING } from '../content/story.js';
 import { stand } from '../layout.js';
 import { sceneFor, SCENE_OF } from './scene-for.js';
@@ -9,6 +9,14 @@ import { posterThumb } from '../art/poster.js';
 
 const CH_INK = ['#F2705C', '#F2B632', '#EDB233', '#14A3A8', '#D13F7A', '#7A4FD0'];
 const CH_BG = ['#274BA0', '#2F55B5', '#5E7FB8', '#14A3A8', '#3E1F4E', '#0B1736'];
+const CH_ART = [
+  '<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="#F2705C"/><circle cx="64" cy="44" r="14" fill="#F4B731"/><rect y="44" width="100" height="36" fill="#274BA0"/><path d="M0 52 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#F6EACB" stroke-width="2"/><path d="M0 62 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#F6EACB" stroke-width="2"/><path d="M14 44 L18 20 H24 L28 44 Z" fill="#14264A"/><path d="M16 36 H26 M17 28 H25" stroke="#F6EACB" stroke-width="3"/></svg>',
+  '<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="#2F55B5"/><circle cx="24" cy="20" r="11" fill="#F2B632"/><path d="M0 52 L22 28 L36 44 L52 22 L74 46 L100 30 V80 H0Z" fill="#1B2A5C"/><path d="M22 28 L18 34 L26 34Z M52 22 L47 30 L57 30Z" fill="#FFF8E6"/><rect y="52" width="100" height="10" fill="#F2B632"/><rect y="62" width="100" height="10" fill="#9AAE35"/><rect y="72" width="100" height="8" fill="#F2B632"/></svg>',
+  '<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="#5E7FB8"/><path d="M30 50 C20 46 22 30 34 26 C34 14 54 12 56 24 C70 22 74 40 62 46 Z" fill="#3A2F63"/><path d="M46 50 C44 38 52 34 58 30 C66 34 66 44 62 50Z" fill="#FFF8E6"/><rect y="50" width="100" height="30" fill="#EDB233"/><path d="M0 58 q8 -4 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" fill="none" stroke="#F6EACB" stroke-width="2"/><rect x="72" y="42" width="14" height="10" fill="#BF4B2A"/><path d="M70 42 L79 35 L88 42Z" fill="#BF4B2A"/></svg>',
+  '<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="#F6EACB"/><circle cx="50" cy="20" r="12" fill="#FFD23F"/><rect y="42" width="100" height="38" fill="#14A3A8"/><path d="M0 52 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="none" stroke="#F6EACB" stroke-width="2"/><path d="M80 42 V20" stroke="#0F2A4D" stroke-width="3"/><path d="M80 20 q-10 -8 -18 -2 M80 20 q10 -8 18 -2 M80 20 q-2 -10 6 -12" fill="none" stroke="#0F2A4D" stroke-width="3"/><path d="M22 60 L30 36 L38 60Z" fill="#FFF8E6"/></svg>',
+  '<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="#3E1F4E"/><rect y="30" width="100" height="22" fill="#D13F7A"/><rect y="46" width="100" height="14" fill="#F7A823"/><path d="M0 58 Q30 44 56 56 T100 54 V80 H0Z" fill="#3E1F4E"/><g fill="#F7A823"><circle cx="14" cy="14" r="4"/><circle cx="34" cy="20" r="4"/><circle cx="54" cy="14" r="4"/><circle cx="74" cy="20" r="4"/><circle cx="92" cy="14" r="4"/></g><path d="M20 66 L26 58 L32 66Z M46 68 L52 60 L58 68Z M70 66 L76 58 L82 66Z" fill="#1E7F86"/></svg>',
+  '<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice"><rect width="100" height="80" fill="#0B1736"/><circle cx="72" cy="22" r="11" fill="#FFF8E6"/><path d="M0 24 Q30 10 60 22 T100 14" stroke="#5FE3B3" stroke-width="5" fill="none" stroke-dasharray="2 3"/><path d="M0 34 Q30 22 60 32 T100 26" stroke="#7A4FD0" stroke-width="5" fill="none" stroke-dasharray="2 3"/><rect y="58" width="100" height="22" fill="#2A3FA0"/><g fill="#F6D35C"><circle cx="12" cy="12" r="1.8"/><circle cx="30" cy="42" r="1.8"/><circle cx="50" cy="8" r="1.8"/><circle cx="90" cy="44" r="1.8"/></g></svg>',
+];
 const hourOf = (d) => (d.puzzle ? d.chapter : 0);
 
 /** The four-panel opening. */
@@ -41,13 +49,13 @@ export function mountIntro(ctx) {
   ctx.scene('harbour', {});
   const place = (L) => {
     const c = el.dataset.crop;
-    const big = { wide: [0.12, 0.26], medium: [0.3, 0.44], close: [0.2, 0.52], two: [0.3, 0.5] }[c];
+    const big = { wide: [0.26, 0.3], medium: [0.3, 0.44], close: [0.2, 0.52], two: [0.3, 0.5] }[c];
     const ah = L.H * (L.portrait ? big[0] * 0.9 : big[0]) * 1.1;
     const sh = L.H * (L.portrait ? big[1] * 0.8 : big[1]) * 1.05;
-    stand(q('.aud'), L.W * (c === 'close' ? 0.12 : L.portrait ? 0.22 : 0.2), L.H * 0.9, ah, 320 / 480);
-    stand(q('.stl'), L.W * (c === 'wide' ? 0.76 : c === 'close' ? 0.6 : L.portrait ? 0.72 : 0.62), c === 'wide' ? L.H * 0.43 : L.H * 0.9, sh, 460 / 520, 0.985);
+    stand(q('.aud'), L.W * (c === 'close' ? 0.12 : L.portrait ? 0.22 : 0.2), c === 'wide' ? L.H * 0.97 : L.H * 0.9, ah, 320 / 480);
+    stand(q('.stl'), L.W * (c === 'wide' ? 0.7 : c === 'close' ? 0.6 : L.portrait ? 0.72 : 0.62), c === 'wide' ? L.H * (L.portrait ? 0.47 : 0.5) : L.H * 0.9, sh, 460 / 520, 0.985);
     const tag = q('.intro-tag');
-    Object.assign(tag.style, { left: `${L.W * 0.06}px`, top: `${L.H * (L.portrait ? 0.66 : 0.7)}px`, width: `${L.W * 0.88}px`, fontSize: `${Math.max(24, 30 * L.u)}px` });
+    Object.assign(tag.style, { left: `${L.W * 0.06}px`, top: `${c === 'wide' ? L.H * 0.04 : L.H * (L.portrait ? 0.66 : 0.7)}px`, width: `${L.W * 0.88}px`, fontSize: `${Math.max(24, 30 * L.u)}px` });
     const t = q('.intro-tickets');
     Object.assign(t.style, { right: '16px', bottom: `${Math.max(14, L.H * 0.03)}px` });
   };
@@ -129,7 +137,7 @@ export function mountMailbag(ctx) {
   el.className = 'mailbag';
   el.innerHTML = `<div class="mb-title tag">Where shall we fly?</div><div class="mb-rail">${CHAPTERS.map((c, i) => `
     <button type="button" class="mb-poster" data-id="chapters.${c.id}" style="--bg:${CH_BG[i]};--ink:${CH_INK[i]}" aria-label="Chapter ${c.id}: ${ctx.esc(c.name)}">
-      <span class="mb-art"><i class="sun"></i><i class="hill"></i></span><span class="mb-name">${ctx.esc(c.name)}</span>
+      <span class="mb-art">${CH_ART[i]}</span><span class="mb-name">${ctx.esc(c.name)}</span>
       <span class="mb-env">${[1, 2, 3].map((n) => `<b class="${d.done['p' + c.id + '.' + n] ? 'on' : ''}"></b>`).join('')}</span>
       ${c.id === next ? '<span class="perch fig">' + stella('idle') + '</span>' : ''}
     </button>`).join('')}</div><div class="fig aud"></div>
@@ -222,8 +230,13 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   };
   relayout(ctx.layout);
   const lines = ending ? ENDING.map((e) => e.line) : [CHAPTER_REST[chapter]];
+  if (ending) {
+    const five = ['leif', 'haru', 'jack', 'pilar', 'zawadi'];
+    el.insertAdjacentHTML('afterbegin', `<div class="end-windows">${five.map((k) => `<div class="end-win" data-kid="${k}"><span class="ew-face">${portrait(KIDS[k].look)}</span><span class="ew-hi">${ctx.esc(KIDS[k].hello[0])}</span></div>`).join('')}</div>`);
+    five.forEach((k, i) => setTimeout(() => { const w = el.querySelector(`[data-kid=${k}]`); if (!w) return; w.classList.add('lit'); ctx.sfx.bell(); ctx.speakText(KIDS[k].hello[0]); }, 1200 + i * 1500));
+  }
   let k = 0;
   const speak = () => { ctx.say(lines[k], { who: ENDING[k]?.who === 'narrator' && ending ? 'narrator' : 'stella', at: { x: ctx.layout.W * 0.08, y: ctx.layout.H * 0.12, w: ctx.layout.W * 0.84 }, hold: true }); k += 1; if (k < lines.length) setTimeout(speak, 4200); };
-  setTimeout(speak, 700);
+  setTimeout(speak, ending ? 9000 : 700);
   return { el, relayout, test: { state: () => ({ phase: 'rest', chapter }), rects: () => ({ stay: ctx.rect(q('[data-id=stay]')), next: ctx.rect(q('[data-id=next]')), free: ctx.rect(q('[data-id=free]')) }) } };
 }
