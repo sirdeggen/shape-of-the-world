@@ -71,8 +71,8 @@ function fillEllipse(img, cx, cy, rx, ry, color, rot = 0) {
       const lx = dx * cos + dy * sin;
       const ly = -dx * sin + dy * cos;
       const d = Math.hypot(lx / rx, ly / ry);
-      const cov = Math.max(0, Math.min(1, 1.08 - d));
-      if (cov > 0) blend(img, x, y, r, g, b, a * cov * 0.92 + (d < 1 ? a * 0.08 : 0));
+      const cov = Math.max(0, Math.min(1, (1 - d) * Math.min(rx, ry) + 0.5));
+      if (cov > 0) blend(img, x, y, r, g, b, a * cov);
     }
   }
 }
