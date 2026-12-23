@@ -52,6 +52,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     </div>
     <div class="tray"><div class="rail"></div><div class="undo">${tool({ word: 'Take back', icon: 'undo', id: 'undo', ink: 'teal' })}</div></div>
     <div class="ledge"></div>
+    <div class="busts" aria-hidden="true"><span class="bust a">${friend('audrey')}</span><span class="bust s">${stella('idle').replace('viewBox="0 0 460 520"', 'viewBox="140 44 230 230"')}</span></div>
     <div class="fig audrey-fig">${audrey('reading')}</div>
     <div class="fig stella-fig">${stella('idle')}</div>
     <div class="actions"></div>`;
@@ -227,6 +228,13 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     stand(audreyEl, L.audrey.cx, L.audrey.ground, L.audrey.h, aw);
     stand(stellaEl, L.stella.cx, L.stella.ground, L.stella.h, 460 / 520, 0.985);
     placeActions(L);
+    const busts = q('.busts');
+    if (busts) {
+      const c = L.caption;
+      busts.style.cssText = `left:0;top:${c.y + (c.h - 54) / 2}px;width:${L.W}px;height:54px`;
+      busts.querySelector('.a').style.left = '6px';
+      busts.querySelector('.s').style.right = '6px';
+    }
     const rib = q('.title-ribbon');
     rib.hidden = small;
     const len = chapter.name.length;

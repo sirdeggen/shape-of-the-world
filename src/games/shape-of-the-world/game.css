@@ -569,6 +569,11 @@
 
 /* a phone has no room beside the tray: the figures rest while she works, and the tray is the full width */
 .narrow .play > .fig { display: none; }
+/* on a phone the two friends are small round busts at the ends of Stella's caption strip */
+.busts { display: none; }
+.narrow .busts { display: block; position: absolute; z-index: 7; pointer-events: none; }
+.busts .bust { position: absolute; width: 54px; height: 54px; border-radius: 50%; overflow: hidden; border: 4px solid var(--paper); background: var(--cerulean); box-shadow: 3px 4px 0 rgba(20, 38, 74, 0.4); }
+.busts .bust svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .narrow .tray .rail { padding: 0 4px; }
 .narrow .tray .undo { right: 6px; }
 .narrow .tray.has-undo .rail { width: calc(100% - 96px); padding-right: 0; }

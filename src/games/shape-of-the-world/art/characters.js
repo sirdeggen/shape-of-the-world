@@ -141,7 +141,8 @@ function face(kind, look, skin) {
   const eye = (x) => `${circ(x + lx, 94 + ly, 6.6, NAVY)}${circ(x + lx + 2.2, 91.6 + ly, 2.1, PAPER_WHITE)}`;
   const brow = (x, dir) => line(`M${x - 9} ${80 - (kind === 'think' ? dir * 3 : 0)} Q${x} ${75 - (kind === 'glad' ? 3 : 0)} ${x + 9} ${80 + (kind === 'think' ? dir * 3 : 0)}`, sh(skin, 0.6), 2.8);
   let eyes = eye(100) + eye(140);
-  if (kind === 'read') eyes = [100, 140].map((x) => line(`M${x - 7} 96 Q${x} 101 ${x + 7} 96`, NAVY, 3.2)).join('');
+  // reading: open eyes cast down at the letter, lids half down (round pupils, never closed curves that read as sleep)
+  if (kind === 'read') eyes = [100, 140].map((x) => `${circ(x, 98, 6.8, NAVY)}${circ(x + 2, 96.4, 2, PAPER_WHITE)}${path(`M${x - 9} 86 L${x + 9} 86 L${x + 9} 94.6 Q${x} 90 ${x - 9} 94.6 Z`, skin)}${line(`M${x - 8.5} 94.6 Q${x} 90 ${x + 8.5} 94.6`, sh(skin, 0.65), 2.6)}`).join('');
   let mouth = line('M109 113 Q120 121 131 113', sh(skin, 0.7), 3.4);
   if (kind === 'glad') mouth = `${path('M107 111 Q120 134 133 111 Z', NAVY)}${path('M112 122 Q120 129 128 122 Q120 125 112 122 Z', CORAL)}`;
   if (kind === 'think') mouth = line('M112 115 Q122 117 129 113', sh(skin, 0.7), 3.2);
