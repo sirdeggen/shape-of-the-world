@@ -93,7 +93,7 @@ Every chapter has its own place, time of day and weather (see 6.8 for the pictur
 1 "Our first letters are for the seven big pieces." 2 "These letters come from the mountains. They use compass words." 3 "Now we cross a big country. Each state is a door." 4 "The sun is strong here. Where we live changes our weather." 5 "Today we say hello the way each child says it." 6 "Now the longest flights. Remember, the world is round."
 
 **Chapter resting lines** (Stella, in the resting scene):
-1 "Seven pieces are home. The sea has names now." 2 "Pilar's villages are whole again. North is a way, not a place." 3 "Every letter found its door. Even the one the wind carried." 4 "Hot, cold and in between. The sun makes them all." 5 "Four hellos, four doors. Listening helped us find them." 6 is the ending (2.8).
+1 "Seven pieces are home. The sea has names now." 2 "Pilar's villages are whole again. North is a way, not a place." 3 "Every letter found its door. Even the one the wind carried." 4 "Hot, cold and in between. The sun makes them all." 5 "Seven hellos, seven doors. Listening helped us find them." 6 is the ending (2.8).
 
 **Flight lines** (one at random per flight, never twice running): "Hold on to your goggles!" "Cloud ahead. Left wing down." "Storks fly best when the air rises." "I can see the door from here." "Keep your feet inside the basket." "Clack! Smooth air today."
 
@@ -138,7 +138,7 @@ continent, ocean, compass rose, north/south/east/west, neighbour, equator, hemis
 
 Begin, Continue, New game, Grown-ups, Home, Help, Hear, Skip, Next, Letters, Trunk, Globe, Press, Take back, Yes, No, Keep flying, Rest, Stay and look, Next chapter, Free play, Another door, Not now, Wave goodbye, Ask more, Say sorry, Print, Save, More inks.
 
-**New game dialog** (one picture, one voice line): Stella holding the trunk. *Stella:* "Start a new trip? Your old trip will be put away safely." Tickets **Yes, new trip** and **No, keep flying**, equal weight. "Put away" is literal: the old save is copied to `sparkle-games:shape-of-the-world:previous` once (8.4).
+**New game dialog** (one picture, one voice line): Stella holding the trunk. *Stella:* "Start a new trip? Your old trip goes in the drawer. The grown-ups note can bring it back." Tickets **Yes, new trip** and **No, keep flying**, equal weight. "Put away" is literal: the old save is copied to `sparkle-games:shape-of-the-world:previous` once (8.4).
 
 ## 3. Core interaction
 
@@ -460,7 +460,7 @@ North is on the LEFT (east is up).
 - New idea: Two clues leave one state. Each clue is needed.
 - Letter from Bella, for Ruby.
 - Letter text, read aloud: "Bella's friend Ruby lives on a corn farm."
-- Board: atlas.us, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: IA, MN, WI, IL, MO, NE, SD, KS, ND. A torn corner of the pen pal's drawing shows part of the answer's outline: it is the check after the clues, never the clue.
+- Board: atlas.us, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: IA, MN, WI, IL, MO, NE, SD, KS, ND, OK, CO, AR-US, TX, WY, MT, NM (round 2: a wide pool, so trying every place costs more than reading). A torn corner of the pen pal's drawing shows part of the answer's outline: it is the check after the clues, never the clue.
 - Cards (shown in this order):
   - **a** (nei ["S","MO"]): "Her state has Missouri to the south." leaves [IA,IL]
   - **b** (nei ["E","WI"]): "Her state has Wisconsin to the east." leaves [IA,MN]
@@ -476,7 +476,7 @@ North is on the LEFT (east is up).
 - New idea: A sealed letter: read the outside, or peek inside?
 - Letter from Luke, for Wren, found by Wes.
 - Letter text, read aloud: "A gust blew Luke's letter away." "Wes found it in his garden. It says Wren."
-- Board: atlas.us, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: OR, WA, ID, CA, NV, AK, HI.
+- Board: atlas.us, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: OR, WA, ID, CA, NV, AK, HI, UT, AZ, MT, WY.
 - Cards (shown in this order):
   - **a** (water "Pacific Ocean"): "Wren's state touches the Pacific Ocean." leaves [OR,WA,CA,AK,HI]
   - **b** (touch "ID"): "Wren's state touches Idaho." leaves [OR,WA,NV]
@@ -498,7 +498,7 @@ North is on the LEFT (east is up).
 - New idea: The tropics: a belt where the sun can stand overhead.
 - Letter from Tristan, for Zawadi and Neema.
 - Letter text, read aloud: "Tristan has two pen pals. They are cousins." "They live in different countries by the same sea."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: KEN, TZ, UG, ET, NG, EG, ZA, DZ, MZ.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: KEN, TZ, UG, ET, NG, EG, ZA, DZ, MZ, SDN, LBY, BR, VE, COL, PG, AU, MX, JP.
 - Cards (shown in this order):
   - **a** (zone "tropics"): "The sun can stand right over their towns." leaves [KEN,TZ,UG,ET,NG]
   - **b** (water "Indian Ocean"): "Their country has a coast on the Indian Ocean." leaves [KEN,TZ,ZA,MZ]
@@ -517,7 +517,7 @@ North is on the LEFT (east is up).
 - New idea: Inside the Arctic Circle the sun can stay up all night.
 - Letter from Mia, for Leif.
 - Letter text, read aloud: "Mia's friend Leif says the sun stays up all night in June."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: NO, FIN, IS, GL, CAN. A torn corner of the pen pal's drawing shows part of the answer's outline: it is the check after the clues, never the clue.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: NO, FIN, IS, GL, CAN, RU, ES, USA. A torn corner of the pen pal's drawing shows part of the answer's outline: it is the check after the clues, never the clue.
 - Cards (shown in this order):
   - **a** (zone "arctic"): "His town is inside the Arctic Circle." leaves [NO,FIN,GL,CAN]
   - **b** (cont "europe"): "His country is in Europe." leaves [NO,FIN,IS]
@@ -536,7 +536,7 @@ North is on the LEFT (east is up).
 - New idea: South of the equator the seasons are upside down.
 - Letter from Olivia, for Jack and Aroha and Lucía.
 - Letter text, read aloud: "Olivia has three pen pals." "She mixed up the addresses!"
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: AU, NZ, CL, AR, ZA, PE, MG, PG, JP, USA.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: AU, NZ, CL, AR, ZA, PE, MG, PG, JP, USA, UY, MZ, BR, BOL, ES, CAN.
 - Cards (shown in this order):
   - **a** (hemi "south"): "It is summer at Christmas in their towns." leaves [AU,NZ,CL,AR,ZA,PE,MG,PG]
   - **b** (zone "temperate"): "Their towns have four seasons, not just hot." leaves [AU,NZ,CL,AR,ZA,JP,USA]
@@ -561,7 +561,7 @@ North is on the LEFT (east is up).
 - New idea: A country with no sea coast is landlocked.
 - Letter from Hugh, for Tomás.
 - Letter text, read aloud: "Hugh's friend Tomás says hola." "He lives where the sea cannot reach."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: BOL, PY, PE, CL, AR, UY, COL, VE, BR.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: BOL, PY, PE, CL, AR, UY, COL, VE, BR, MX, KEN, TZ, MZ, ZA, SDN, PG.
 - Cards (shown in this order):
   - **a** (landlocked true): "His country has no sea coast." leaves [BOL,PY]
   - **b** (zone "tropics"): "The sun can stand right over his town." leaves [BOL,PE,COL,VE,BR]
@@ -578,7 +578,7 @@ North is on the LEFT (east is up).
 - New idea: Two countries can share a river. A sea can tell them apart.
 - Letter from Bella, for Zainab.
 - Letter text, read aloud: "Bella's friend Zainab says marhaba." "She writes about her pyramids."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: EG, SDN, LBY, SA, DZ, UG, ET.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: EG, SDN, LBY, SA, DZ, UG, ET, ES, NG, KEN, TZ, ZA, MG, USA, NO, JP.
 - Cards (shown in this order):
   - **a** (river "Nile"): "The Nile River flows through her country." leaves [EG,SDN,UG,ET]
   - **b** (water "Mediterranean Sea"): "Her country has a coast on the Mediterranean Sea." leaves [EG,LBY,DZ]
@@ -1223,8 +1223,8 @@ Written by the engineer after building and playing every chapter. Where this sec
 
 **Later build notes.**
 - The gate also plays once with prefers-reduced-motion set; all 18 puzzles were replayed in reduced motion (transitions become short cross-fades, loops stop, the flight lasts 0.6 s).
-- On a phone (390 x 844) Audrey and Stella rest while a puzzle is played (the tray takes the full width and the pieces and stickers need it); they are back in every door, chapter table, rest and title scene. Rules and cards use 16 to 17 px there. From 744 px wide up, every screen passes the layout audit (no overlapping controls, no clipped text, every control at least 60 px, no type under 15 px).
-- The Fly or Post ticket sits in the empty tray for every kind except clue puzzles (whose tray holds the cards); there it sits above the figures in the right column.
+- On a phone (390 x 844) Audrey and Stella are round busts at the two ends of the caption strip while a puzzle is played (the tray takes the full width and the pieces and stickers need it); the full figures are back in every door, chapter table, rest and title scene. Rules and cards use 16 to 17 px there. From 744 px wide up, every screen passes the layout audit (no overlapping controls, no clipped text, every control at least 60 px, no type under 15 px).
+- The Fly or Post ticket has a slot of its own: once a puzzle is solved the letter folds up to its head (after the ticks have been seen, 0.9 s) and the ticket fades in right under it, in the letter's column. It is never over the tray, the cards or the stops (`play.mjs` checks the overlap).
 - Two screens use a 15 to 17 px reading size where the bible asks for 24: the clue cards in the tray strip (20 px) and the grown-ups note (16 to 17 px, by design a grown-ups page). Everything a child must read, the letter lines and the near-miss and reply lines, is 24 px or more where the holder allows.
 
 ## Round 1 review: what changed and why (kept true to the build)
@@ -1236,3 +1236,32 @@ Written by the engineer after building and playing every chapter. Where this sec
 - **What she made.** The veranda wall hangs finished chapters' posters and printed posters, a world map, string lights (one lit bulb per posted letter), her labels on the trunk and her routes on the globe. The rest scene hangs the chapter's poster with its line on a plaque; Stay and look clears the tickets.
 - **Trunk, globe room, mailbag, chapter table, door, dialogs, press** were recomposed (see the commit log). The globe puzzles show a turn cue and Help turns the globe; the route puzzle enlarges only the perches she can try next.
 - **Skipped on purpose.** Tapping open sea next to a door still counts as a try (the slop is deliberate for small states). The phone play screen still hides the figures to leave room. Halftone is still on every sky.
+
+## Round 2 review: what changed and why (kept true to the build)
+
+**Art**
+- **Stella is redrawn** (`art/stork.js`). A wing is built from separate feathers in its own frame: six black fingers fanned at the tip, black secondaries along the trailing edge, white coverts laid over the root, a pale shade plane. Perched she folds it (fan 0.16); in flight it opens in three frames (up, level, down: three groups, CSS steps through them, reduced motion shows the level one) with a paler far wing behind. Long S-curved neck, trailing legs, tail feathers, a belly plate and a harness. One head (`head()`) is used in every pose, so its size never changes. The sleeping pose tucks the head over the folded wing. In `flight.js` the basket hangs from two straps drawn inside the stork's own picture (`straps` option), so they join her body.
+- **The thundercloud** is a stack of round heaps (back to front), each with a mid-blue body, a navy crescent and a small lit cream lens, under one flat rounded base; no rectangle, no mud.
+- **New scene `arctic`** (a fjord under the midnight sun, a red hut) for Norway, Finland, Sweden, Russia, Iceland, Greenland and Canada. `view/scene-for.js` `DOOR_SCENE` picks the picture for a door by place (harbour for AU, NZ, JP; hills for CL, PE, BOL, AR; palms for the African coast and Egypt); anywhere else keeps the chapter's own.
+- **Play screens.** The board is a printed panel: heavy navy keyline, cream mat, a bold flat ground ink by chapter (`--ground`), a halftone screen; the tray is wood-grain with plank lines. Maps draw their sea in cerulean.
+- **Chapter openings** each rest their three letters on a different thing (`view/chapter-props.js`): harbour rail, pinned adobe wall, prairie fence, beach towel, lantern strings (the letters sway), a night basket. A finished letter wears a postmark and a gold tick. The title starts right of the Back ticket and shrinks to fit.
+- **Intro** has four different pictures (the scene is zoomed by `transform` per panel: wide dawn, close on the wet satchel with drips, the two of them, the pier); Audrey is one size and both stand on the planks; the tickets sit under the caption.
+- **Title.** The globe sits clear of the Continue ticket; Audrey waves up at the stork. **Press posters** print on a solid ink ground with a halftone screen.
+- **Characters.** Audrey's reading pose has open eyes cast down (round pupils, lids half down). Fatou, Neema and Zawadi are different silhouettes (pink tunic and plait with a drum; ochre jacket and bun with maize; pale blue with puffs and a football).
+
+**Layout**
+- **Caption band.** Landscape play: Stella's line sits in a band under the button row, over the board's width; the title banner stays in the button row. Tall layouts: the strip under the buttons, and the banner steps aside while a line shows. Doors: every line sits in the top band with the speaker's name (never over a face, a roof or a tail). The ending's line sits above the five windows.
+- **Action slot.** See the later build note above.
+- **Route puzzle (p6.2)** has a camera: the map frames Stella and the perches she can try (never narrower than 28 degrees, 20 on a phone), and moves with her; strokes are non-scaling; a goal out of view is a face and name pinned to the board's edge with an arrow.
+- **Globe boards** keep 24 px round the globe and a footer for the turn cue; portrait pins that would overlap are pushed apart on leader lines (also in the globe room).
+- **Ocean ribbons (p1.3)** are two-line ribbons at fixed anchors (`lab` in the data), clamped inside the frame; the five unplaced ribbons wait in a 3+2 grid. The compass rose (p2.x) has its own gutter and an upright N.
+- **Figures.** Portrait bands are 240 px, so Audrey is about 240 px in 768 x 1024.
+- **Press.** Four square item tools in one row, the pager on its own row, the panel stops above the action row.
+
+**Play and logic**
+- **Pools are wide** from p3.2 on (8 to 18 places), so trying every place costs more than reading the cards. The verifier still proves that each card is needed. Utah, Wyoming, Montana and Arizona have neighbour and border rows; `topo-check` still passes.
+- **Stella's first label** is added the moment the veranda opens, not by a timer. **New game** replays the opening and puts the old trip in a drawer; the grown-ups note shows **Old trip back** when one is there (it swaps the two, so neither is lost).
+- **One Sound switch** (voice, sounds and bed together) is the same word and icon on every screen; the grown-ups note has Music on/off.
+- **Hello at the door** is heard first; the bubble says "Listen!" while the voice is on (the written hello comes with the card or when the voice is off). The mend step has a roll of tape, a pointing cue, a spoken instruction and Stella's offer to do it with her after 12 s.
+- **Press drag** redraws only the poster once per frame and the shape stays above the headline.
+- **Skipped as not true:** none. Not done: the veranda window still shows the same dawn sea in every chapter (the rest scene hangs the chapter's poster there instead), and a dropped piece on empty sea still returns to the tray at once.
