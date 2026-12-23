@@ -72,6 +72,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   // a save taken during the flight or at the door is a solved puzzle
   let phase = ['solved', 'flight', 'door'].includes(cur.phase) ? 'solved' : 'work';
   let userFolded = false;
+  let collapsed = false;
   let posting = false;
   let postTimer = 0;
   let goOn = null;
@@ -112,6 +113,8 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
       play.pose('glad', 'glad', 4200);
       ctx.sfx.clatter();
       if (line) play.say(line, { hold: false });
+      // the sentences stay ticked for a breath, then the letter folds up to make room for the ticket under it
+      ctx.later(() => { collapsed = true; if (!destroyed) relayout(ctx.layout); }, ctx.reduce ? 0 : 900);
       showActions(post, doors);
     },
     openDoor(placeId, extra = {}) {
@@ -223,9 +226,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     const aw = 320 / 480;
     stand(audreyEl, L.audrey.cx, L.audrey.ground, L.audrey.h, aw);
     stand(stellaEl, L.stella.cx, L.stella.ground, L.stella.h, 460 / 520, 0.985);
-    const t = L.tray;
-    if (L.portrait || puzzle.kind !== 'clue') { actions.style.left = `${t.x + t.w / 2 - (puzzle.kind === 'clue' || L.narrow ? 0 : 40)}px`; actions.style.top = `${t.y + t.h / 2}px`; }
-    else { actions.style.left = `${L.letter.x + L.letter.w / 2}px`; actions.style.top = `${L.stella.ground - L.stella.h - Math.max(54, 54 * L.u)}px`; }
+    placeActions(L);
     const rib = q('.title-ribbon');
     rib.hidden = small;
     const len = chapter.name.length;
@@ -244,6 +245,18 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     requestAnimationFrame(fit);
     kind?.relayout?.(L);
     settlePanel(L);
+  }
+  /**
+   * The Fly / Post ticket has a slot of its own: when a puzzle is solved the letter folds up to its head and the ticket
+   * sits right under it, in the letter's column. It never lies over the tray or the cards.
+   */
+  function placeActions(L) {
+    const done = phase === 'solved' && collapsed;
+    panel.classList.toggle('done', done);
+    const w = L.letter.w;
+    const top = done ? panel.offsetTop + panel.offsetHeight + 12 : L.letter.y + L.letter.h + 8;
+    actions.style.left = `${L.letter.x + w / 2}px`;
+    actions.style.top = `${top + Math.max(84, 84 * L.u) / 2}px`;
   }
   /** If the unfolded letter would run into the figures, it folds to its stamp (tap the head to read again). */
   function settlePanel(L) {
@@ -267,7 +280,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   } else {
     play.pose('idle', 'idle');
   }
-  if (phase === 'solved') { play.pose('glad', 'glad', 3000); showActions(puzzle.chapter === 1, null); }
+  if (phase === 'solved') { collapsed = true; play.pose('glad', 'glad', 3000); showActions(puzzle.chapter === 1, null); }
   if (!ctx.sitting.chapters.has(puzzle.chapter)) { /* the chapter motif plays once per sitting when the table is first entered; see chapter.js */ }
 
   return {

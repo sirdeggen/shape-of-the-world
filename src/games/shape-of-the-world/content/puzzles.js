@@ -62,11 +62,11 @@ export const PUZZLES = [
     // Ocean ribbons. e = list of ellipses [cx, cy, rx, ry] in atlas.continents units. A drop counts when it lies inside the ellipse grown by 28 screen px
     // (so thin oceans are still easy) and on water. The verifier checks that grown ellipses never reach another ocean's centre.
     oceans: [
-      { id: 'PACIFIC', name: 'Pacific Ocean', e: [[87, 231, 70, 120], [930, 262, 30, 110]] },
-      { id: 'ATLANTIC', name: 'Atlantic Ocean', e: [[390, 190, 38, 95]] },
-      { id: 'INDIAN', name: 'Indian Ocean', e: [[682, 301, 70, 60]] },
-      { id: 'SOUTHERN', name: 'Southern Ocean', e: [[566, 427, 190, 14]] },
-      { id: 'ARCTIC', name: 'Arctic Ocean', e: [[507, 12, 110, 10]] },
+      { id: 'PACIFIC', name: 'Pacific Ocean', lab: [114, 212], e: [[87, 231, 70, 120], [930, 262, 30, 110]] },
+      { id: 'ATLANTIC', name: 'Atlantic Ocean', lab: [462, 400], e: [[390, 190, 38, 95]] },
+      { id: 'INDIAN', name: 'Indian Ocean', lab: [719, 311], e: [[682, 301, 70, 60]] },
+      { id: 'SOUTHERN', name: 'Southern Ocean', lab: [871, 414], e: [[566, 427, 190, 14]] },
+      { id: 'ARCTIC', name: 'Arctic Ocean', lab: [479, 3], e: [[507, 12, 110, 10]] },
     ],
     oceanLine: { PACIFIC: 'The biggest and deepest ocean.', ATLANTIC: 'It lies between the Americas, Europe and Africa.', INDIAN: 'The warmest ocean.', SOUTHERN: 'It circles icy Antarctica.', ARCTIC: 'The smallest, coldest ocean.' },
     pangaea: { piece: 'S-AMERICA', anchor: 'AFRICA', transform: 'translate(141 3) rotate(-38 323.64 290.99)', line: 'Africa and South America fit like pieces of a puzzle.', fact: 'Long ago they were joined. They drift apart about as fast as a fingernail grows.' },

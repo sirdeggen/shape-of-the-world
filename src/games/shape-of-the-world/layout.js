@@ -18,9 +18,10 @@ export function computeLayout(W, H, mode = '') {
   if (!portrait) {
     const rc = Math.min(330, Wd * 0.31);
     const boardW = Wd - m * 2 - rc - 18;
-    const boardY = Math.max(hdrH + 56, Hd * 0.197);
+    // Stella's line has its own band between the buttons and the board (the title ribbon lives in the button row)
+    const boardY = hdrH + 90;
     // 'rows': the clue puzzles give the tray three full-width rows for their cards, so no card is ever cut
-    const boardH = Hd * (mode === 'rows' ? 0.455 : 0.545);
+    const boardH = Math.max(mode === 'rows' ? 342 : 0, Math.max(hdrH + 56, Hd * 0.197) + Hd * (mode === 'rows' ? 0.455 : 0.545) - boardY);
     const trayY = boardY + boardH + 12;
     const ground = Hd - 16;
     d = {
@@ -68,7 +69,7 @@ export function computeLayout(W, H, mode = '') {
   // where Stella's line may sit: beside the title in the header band (landscape) or in its own strip above the board
   d.caption = portrait
     ? { x: narrow ? 6 / u : 24, y: hdrH + 4 / u, w: narrow ? Wd - 12 / u : Wd - 48, h: capH }
-    : { x: Wd * 0.228, y: 8, w: Wd * 0.356, h: d.board.y - 14 };
+    : { x: d.board.x, y: hdrH + 4, w: d.board.w, h: d.board.y - hdrH - 10 };
   const rects = {};
   for (const k of ['board', 'tray', 'letter', 'ledge', 'caption']) rects[k] = px(d[k]);
   return {

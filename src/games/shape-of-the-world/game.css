@@ -102,6 +102,8 @@
 .bubble.cap { padding: 6px 14px; font-size: max(22px, calc(var(--u) * 24)); line-height: 1.16; box-sizing: border-box; max-height: 100%; }
 .bubble.cap .who { display: inline; margin: 0 10px 0 0; font-size: 15px; vertical-align: 2px; }
 .bubble.in { animation: pop 220ms ease-out; }
+/* in tall layouts the title ribbon shares the caption strip: it steps aside while Stella speaks, so neither is half hidden */
+[data-orient='portrait'] .stage:has(.bubble.cap:not([hidden])) .title-ribbon, .stage[data-orient='portrait']:has(.bubble.cap:not([hidden])) .title-ribbon { visibility: hidden; }
 .bubble.tail::after { content: ''; position: absolute; left: var(--tail, 50%); bottom: -17px; width: 22px; height: 17px; margin-left: -11px; background: var(--navy); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .bubble.tail::before { content: ''; position: absolute; left: var(--tail, 50%); bottom: -12px; width: 14px; height: 12px; margin-left: -7px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 1; }
 @keyframes pop { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -124,7 +126,12 @@
 .ticket.sm.compact { width: var(--tk); }
 .title-ribbon { z-index: 61; height: 56px; line-height: 1.02; font-size: 40px; padding: 4px 30px 0; }
 .play .board.frame { z-index: 5; }
-.play .board .inner { background: #c6dde0; }
+.play .board .inner { background: var(--ground, #4fa8cc); }
+/* the board is a printed panel: a heavy navy keyline, a cream mat, a bold flat ink for the ground by chapter, and a halftone screen over it */
+.play[data-ch='1'] { --ground: #4fa8cc; } .play[data-ch='2'] { --ground: #e3a94b; } .play[data-ch='3'] { --ground: #78bd9c; }
+.play[data-ch='4'] { --ground: #3cb4b8; } .play[data-ch='5'] { --ground: #7f93c6; } .play[data-ch='6'] { --ground: #4a70bd; }
+.play .board.frame::before { border-width: 5px; }
+.play .board .inner::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; background-image: radial-gradient(circle, rgba(20, 38, 74, 0.5) 1.1px, transparent 1.6px); background-size: 7px 7px; opacity: 0.16; }
 .panel.letter { position: absolute; z-index: 6; background: var(--paper-white); padding: calc(var(--u) * 20); border: calc(var(--u) * 9) solid transparent; border-image: repeating-linear-gradient(-45deg, var(--verm) 0 10px, var(--paper-white) 10px 20px, var(--ultra) 20px 30px, var(--paper-white) 30px 40px) 12; box-shadow: 6px 8px 0 rgba(20, 38, 74, 0.32); height: auto !important; max-height: calc(100% - 100px); overflow: hidden; }
 .panel.letter.unfold { animation: unfold 500ms cubic-bezier(0.33, 0, 0.2, 1); transform-origin: top center; }
 @keyframes unfold { from { transform: scaleY(0.1); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -137,7 +144,7 @@
 .l-lines { margin-top: calc(var(--u) * 12); }
 .l-lines p { margin: 0 0 calc(var(--u) * 8); font-weight: 700; font-size: var(--fs-line); line-height: 1.22; }
 .l-body { margin-top: calc(var(--u) * 6); }
-.tray { position: absolute; z-index: 6; background: var(--navy); border-top: 5px solid var(--paper); padding: 6px; box-shadow: 4px 6px 0 rgba(20, 38, 74, 0.3); }
+.tray { position: absolute; z-index: 6; background-color: #1b3463; background-image: repeating-linear-gradient(90deg, transparent 0 126px, rgba(246, 234, 203, 0.14) 126px 129px), repeating-linear-gradient(0deg, rgba(246, 234, 203, 0.05) 0 2px, transparent 2px 9px), radial-gradient(circle, rgba(246, 234, 203, 0.13) 1px, transparent 1.5px); background-size: auto, auto, 8px 8px; border-top: 5px solid var(--paper); padding: 6px; box-shadow: 4px 6px 0 rgba(20, 38, 74, 0.3); }
 .tray .rail { position: relative; width: 100%; height: 100%; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: calc(var(--u) * 10); }
 .fig { z-index: 7; }
 .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -165,7 +172,7 @@
 .tp .notecorner::after { content: ''; position: absolute; left: 4px; right: 4px; top: 10px; height: 12px; background: repeating-linear-gradient(var(--navy) 0 2px, transparent 2px 6px); }
 .tp .nm { margin-top: 4px; background: var(--paper); border: 2px solid var(--navy); padding: 0 8px; font-weight: 700; font-size: 16px; line-height: 20px; white-space: nowrap; }
 .tp .note { margin-top: 4px; max-width: 150px; background: var(--paper); border: 2px solid var(--navy); padding: 2px 6px; font-weight: 700; font-size: 15px; line-height: 1.15; text-align: center; }
-.tp.ribbon-tp { height: 64px; padding: 0 24px; background: var(--navy); border: 3px solid var(--paper); color: var(--paper-white); font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; font-size: 30px; display: grid; place-items: center; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%); }
+.tp.ribbon-tp { height: 64px; padding: 0 16px; background: var(--navy); border: 3px solid var(--paper); color: var(--paper-white); font-family: 'League Gothic', Impact, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; font-size: 27px; display: grid; place-items: center; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%); }
 .tp.ghost { opacity: 0.95; }
 .tp.in-hand { outline: none; }
 .tp.in-hand svg { outline: 3px dashed var(--gold); outline-offset: 2px; }
@@ -647,3 +654,17 @@ svg.stella:not(.flying) .neckhead { transform-box: view-box; transform-origin: 1
 .play[data-ch='6'] .panel.letter .l-lines p { border-color: rgba(246, 234, 203, 0.3); }
 .play[data-ch='6'] .panel.letter .cardtag { color: var(--navy); }
 .play[data-ch='6'] .panel.letter .goal, .play[data-ch='6'] .panel.letter .slot { color: var(--navy); }
+
+/* the five ocean ribbons wait in a tidy grid sized to the tray: three and two (landscape), two columns in tall layouts */
+.tray .rail.oceans { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; align-content: center; gap: 10px 14px; }
+[data-orient='portrait'] .tray .rail.oceans { grid-template-columns: repeat(2, max-content); gap: 6px 12px; }
+[data-orient='portrait'] .tray .rail.oceans .tp.ribbon-tp { height: 52px; font-size: 24px; }
+.narrow .tray .rail.oceans { padding: 0 4px; grid-template-columns: repeat(2, max-content); gap: 5px 8px; }
+.narrow .tray .rail.oceans .tp.ribbon-tp { height: 46px; font-size: 21px; padding: 0 10px; }
+
+/* a solved letter keeps only its head; the Fly / Post ticket takes the room under it, fading in after the ticks have been seen */
+.panel.letter.done .l-lines, .panel.letter.done .l-body { display: none; }
+.panel.letter.done { padding-bottom: calc(var(--u) * 12); }
+.actions { animation: ticket-in 0.4s ease-out 0.9s backwards; }
+@keyframes ticket-in { from { opacity: 0; transform: translate(-50%, -50%) translateY(10px); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@media (prefers-reduced-motion: reduce) { .actions { animation: none; } }

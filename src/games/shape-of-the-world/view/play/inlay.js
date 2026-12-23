@@ -72,10 +72,12 @@ export function createInlay(ctx, play, saved) {
       <pattern id="seadots-${p.id}" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.25" fill="#274BA0" opacity="0.38"/></pattern>
       <pattern id="hatch-${p.id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#F6EACB" opacity="0.25"/><rect width="3" height="7" fill="#14264A"/></pattern>
     </defs>
-    <rect x="${fx - 200}" y="${fy - 200}" width="${fw + 400}" height="${fh + 400}" fill="#BBD9DD"/>
+    <rect x="${fx - 200}" y="${fy - 200}" width="${fw + 400}" height="${fh + 400}" fill="#7DC1DA"/>
     <rect x="${fx - 200}" y="${fy - 200}" width="${fw + 400}" height="${fh + 400}" fill="url(#seadots-${p.id})"/>
     <g class="holes"></g><g class="plates"></g><g class="oceans"></g><g class="miss"></g>`;
     inner.append(svg);
+    // the scale must be known before anything is drawn in px-sized units (ribbon type, strokes)
+    scale = pxPerUnit();
     const hg = svg.querySelector('.holes');
     for (const id of [...p.tray, ...p.seated]) {
       const s = shapeOf(id);
@@ -119,13 +121,23 @@ export function createInlay(ctx, play, saved) {
     return g;
   }
 
-  function nameRibbon(id, text, [cx, cy]) {
+  /** A navy ribbon with the name in League Gothic. Long names (the oceans) break onto two lines so they stay small and inside the frame. */
+  function nameRibbon(id, text, [cx0, cy0], { two = false } = {}) {
     const k = 1 / scale;
-    const fs = 21 * k;
-    const w = (text.length * 0.5 * 21 + 30) * k;
+    const lines = two ? text.split(' ') : [text];
+    const fs = (two ? 15 : 17) * k;
+    const longest = Math.max(...lines.map((l) => l.length));
+    const w = (longest * 0.47 * (two ? 15 : 17) + 24) * k;
+    const h = fs * (1.5 + 1.05 * (lines.length - 1) + 0.3);
+    // keep the whole ribbon (and its swallowtails) inside the frame
+    const [fx, fy, fw, fh] = frame;
+    const m = 10 * k;
+    const cx = Math.max(fx + w / 2 + 8 * k + m, Math.min(fx + fw - w / 2 - 8 * k - m, cx0));
+    const cy = Math.max(fy + h / 2 + m, Math.min(fy + fh - h / 2 - m, cy0));
     const g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'ribbon-name');
-    g.innerHTML = `<rect x="${cx - w / 2}" y="${cy - fs * 0.9}" width="${w}" height="${fs * 1.8}" fill="#14264A"/><path d="M${cx - w / 2} ${cy - fs * 0.9} l${-8 * k} ${fs * 0.9} l${8 * k} ${fs * 0.9} Z M${cx + w / 2} ${cy - fs * 0.9} l${8 * k} ${fs * 0.9} l${-8 * k} ${fs * 0.9} Z" fill="#14264A"/><text x="${cx}" y="${cy + fs * 0.34}" text-anchor="middle" font-family="League Gothic, Impact, sans-serif" font-size="${fs}" fill="#FFF8E6" letter-spacing="${k}">${text.toUpperCase()}</text>`;
+    const ty = cy - ((lines.length - 1) * fs * 1.05) / 2 + fs * 0.34;
+    g.innerHTML = `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" fill="#14264A"/><path d="M${cx - w / 2} ${cy - h / 2} l${-8 * k} ${h / 2} l${8 * k} ${h / 2} Z M${cx + w / 2} ${cy - h / 2} l${8 * k} ${h / 2} l${-8 * k} ${h / 2} Z" fill="#14264A"/>${lines.map((l, i) => `<text x="${cx}" y="${ty + i * fs * 1.05}" text-anchor="middle" font-family="League Gothic, Impact, sans-serif" font-size="${fs}" fill="#FFF8E6" letter-spacing="${k}">${l.toUpperCase()}</text>`).join('')}`;
     return g;
   }
 
@@ -151,8 +163,7 @@ export function createInlay(ctx, play, saved) {
 
   function drawOcean(id, quiet = false) {
     const o = allOceans.find((x) => x.id === id);
-    const [cx, cy, rx, ry] = o.e[0];
-    const g = nameRibbon(id, o.name, [cx, cy]);
+    const g = nameRibbon(id, o.name, o.lab || o.e[0].slice(0, 2), { two: true });
     g.classList.add('ocean-ribbon');
     svg.querySelector('.oceans').append(g);
     if (!quiet) { g.classList.add('seating'); }
@@ -200,6 +211,7 @@ export function createInlay(ctx, play, saved) {
     play.rail.innerHTML = '';
     items.clear();
     phase2 = seatedAll() && allOceans.length > 0 && !oceansDone();
+    play.rail.classList.toggle('oceans', phase2);
     if (phase2) {
       for (const o of allOceans) if (!state.oceans.includes(o.id)) { const e = oceanRibbon(o); items.set(o.id, e); play.rail.append(e); }
       return;
@@ -297,7 +309,8 @@ export function createInlay(ctx, play, saved) {
   }
 
   function addEpilogue() {
-    const body = play.panelEl;
+    // the tray is empty once every piece and ribbon is home: the old-puzzle ticket waits there, not squeezed into the letter
+    const body = play.rail;
     if (body.querySelector('[data-id=pangaea]')) return;
     body.insertAdjacentHTML('beforeend', ticket({ word: 'The old puzzle', icon: 'globe', ink: 'teal', id: 'pangaea' }));
     ctx.bind(body.querySelector('[data-id=pangaea]'), togglePangaea);

@@ -52,7 +52,7 @@ export function createBearing(ctx, play, saved) {
   }
   // the compass rose points at north on the map
   const rot = { up: 0, right: 90, down: 180, left: -90 }[g.north];
-  rose.innerHTML = `<svg viewBox="0 0 120 120" aria-label="Compass rose"><g transform="rotate(${rot} 60 60)"><path d="M60 8 L72 60 L60 112 L48 60 Z" fill="#14264A"/><path d="M8 60 L60 48 L112 60 L60 72 Z" fill="#F4B731" stroke="#14264A" stroke-width="2"/><path d="M60 8 L72 60 L60 60 Z" fill="#E5472B"/><circle cx="60" cy="60" r="7" fill="#FFF8E6" stroke="#14264A" stroke-width="2"/><text x="60" y="30" text-anchor="middle" font-family="League Gothic" font-size="26" fill="#FFF8E6">N</text></g></svg>`;
+  rose.innerHTML = `<svg viewBox="0 0 120 120" aria-label="Compass rose"><g transform="rotate(${rot} 60 60)"><path d="M60 8 L72 60 L60 112 L48 60 Z" fill="#14264A"/><path d="M8 60 L60 48 L112 60 L60 72 Z" fill="#F4B731" stroke="#14264A" stroke-width="2"/><path d="M60 8 L72 60 L60 60 Z" fill="#E5472B"/><circle cx="60" cy="60" r="7" fill="#FFF8E6" stroke="#14264A" stroke-width="2"/><text x="60" y="34" text-anchor="middle" font-family="League Gothic" font-size="36" fill="#FFF8E6" stroke="#14264A" stroke-width="5" paint-order="stroke" transform="rotate(${-rot} 60 28)">N</text></g></svg>`;
 
   const badge = (k, fixedItem = false) => {
     const b = document.createElement('div');
@@ -189,12 +189,15 @@ export function createBearing(ctx, play, saved) {
   function layoutBoard() {
     const r = boardEl.getBoundingClientRect();
     const pad = 12;
-    const cellSize = Math.min((r.width - pad * 2) / g.cols, (r.height - pad * 2) / g.rows);
+    // the compass rose has its own gutter on the right, so it never lies over the grid and its N is always readable
+    const rs = Math.max(r.width < 420 ? 84 : 120, Math.min(150, r.height * 0.42));
+    const gutter = rs + pad;
+    const cellSize = Math.min((r.width - pad * 2 - gutter) / g.cols, (r.height - pad * 2) / g.rows);
     const gw = cellSize * g.cols;
     const gh = cellSize * g.rows;
-    Object.assign(grid.style, { left: `${(r.width - gw) / 2}px`, top: `${(r.height - gh) / 2}px`, width: `${gw}px`, height: `${gh}px` });
-    const rs = Math.max(96, Math.min(130, r.height * 0.28));
-    Object.assign(rose.style, { width: `${rs}px`, height: `${rs}px`, right: '8px', top: '8px' });
+    const free = r.width - gutter;
+    Object.assign(grid.style, { left: `${Math.max(pad, (free - gw) / 2)}px`, top: `${(r.height - gh) / 2}px`, width: `${gw}px`, height: `${gh}px` });
+    Object.assign(rose.style, { width: `${rs}px`, height: `${rs}px`, right: `${Math.max(6, (gutter - rs) / 2)}px`, top: `${Math.max(8, (r.height - rs) / 2 - r.height * 0.12)}px` });
     boardEl.style.setProperty('--cell', `${cellSize}px`);
     paintArrows();
   }
