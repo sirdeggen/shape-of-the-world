@@ -498,7 +498,7 @@ North is on the LEFT (east is up).
 - New idea: The tropics: a belt where the sun can stand overhead.
 - Letter from Tristan, for Zawadi and Neema.
 - Letter text, read aloud: "Tristan has two pen pals. They are cousins." "They live in different countries by the same sea."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: KEN, TZ, UG, ET, NG, EG, ZA, DZ, MZ, SDN, LBY, BR, VE, COL, PG, AU, MX, JP.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: KEN, TZ, UG, ET, NG, EG, ZA, DZ, MZ, SDN, LBY, SEN, RW, BJ, TG (all African, so the board stays framed on Africa and East Africa keeps room).
 - Cards (shown in this order):
   - **a** (zone "tropics"): "The sun can stand right over their towns." leaves [KEN,TZ,UG,ET,NG]
   - **b** (water "Indian Ocean"): "Their country has a coast on the Indian Ocean." leaves [KEN,TZ,ZA,MZ]
@@ -561,7 +561,7 @@ North is on the LEFT (east is up).
 - New idea: A country with no sea coast is landlocked.
 - Letter from Hugh, for Tomás.
 - Letter text, read aloud: "Hugh's friend Tomás says hola." "He lives where the sea cannot reach."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: BOL, PY, PE, CL, AR, UY, COL, VE, BR, MX, KEN, TZ, MZ, ZA, SDN, PG.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: BOL, PY, PE, CL, AR, UY, COL, VE, BR, MX, PAN.
 - Cards (shown in this order):
   - **a** (landlocked true): "His country has no sea coast." leaves [BOL,PY]
   - **b** (zone "tropics"): "The sun can stand right over his town." leaves [BOL,PE,COL,VE,BR]
@@ -578,7 +578,7 @@ North is on the LEFT (east is up).
 - New idea: Two countries can share a river. A sea can tell them apart.
 - Letter from Bella, for Zainab.
 - Letter text, read aloud: "Bella's friend Zainab says marhaba." "She writes about her pyramids."
-- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: EG, SDN, LBY, SA, DZ, UG, ET, ES, NG, KEN, TZ, ZA, MG, USA, NO, JP.
+- Board: atlas.world, framed to the pool (regionFrame of the pool's boxes, pad 0.16). Pool: EG, SDN, LBY, SA, DZ, UG, ET, ES, NG, KEN, TZ, ZA, SEN, RW.
 - Cards (shown in this order):
   - **a** (river "Nile"): "The Nile River flows through her country." leaves [EG,SDN,UG,ET]
   - **b** (water "Mediterranean Sea"): "Her country has a coast on the Mediterranean Sea." leaves [EG,LBY,DZ]
@@ -671,10 +671,10 @@ p2.3 d5 bearing "North Is on the Left": 10 solutions; 5 sentences; north is left
 p3.1 d4 clue "A Handle on the West": valid [OK]; a: alone 2, without it [OK,NE], decoys [NE] ; b: alone 2, without it [OK,NM], decoys [NM]
 p3.2 d5 clue "Corn Country": valid [IA]; a: alone 2, without it [IA,MN], decoys [MN] ; b: alone 2, without it [IA,IL], decoys [IL]
 p3.3 d6 clue "The Gust": valid [OR]; outside cards leave [OR,WA], the sealed card decides; a: alone 5, without it [OR,WA,NV,UT,MT,WY], decoys [NV,UT,MT,WY] ; b: alone 6, without it [OR,WA,CA,AK,HI], decoys [CA,AK,HI] ; c: alone 1, without it [OR,WA], decoys [WA]
-p4.1 d5 clue "The Hot Belt": valid [KEN,TZ]; a: alone 11, without it [KEN,TZ,ZA,MZ,AU], decoys [ZA,MZ,AU] ; b: alone 5, without it [KEN,TZ,UG,ET,NG,SDN,BR,VE,COL,PG,MX], decoys [UG,ET,NG,SDN,BR,VE,COL,PG,MX]
+p4.1 d5 clue "The Hot Belt": valid [KEN,TZ]; a: alone 10, without it [KEN,TZ,ZA,MZ], decoys [ZA,MZ] ; b: alone 4, without it [KEN,TZ,UG,ET,NG,SDN,SEN,RW,BJ,TG], decoys [UG,ET,NG,SDN,SEN,RW,BJ,TG]
 p4.2 d6 clue "The Sun That Does Not Set": valid [NO]; a: alone 5, without it [NO,IS], decoys [IS] ; b: alone 5, without it [NO,GL,CAN], decoys [GL,CAN] ; c: alone 4, without it [NO,FIN,RU], decoys [FIN,RU]
 p4.3 d7 clue "Christmas at the Beach": valid [AU,NZ,CL]; a: alone 12, without it [AU,NZ,CL,JP,USA], decoys [JP,USA] ; b: alone 10, without it [AU,NZ,CL,PE,PG], decoys [PE,PG] ; c: alone 8, without it [AU,NZ,CL,AR,ZA,UY,MZ], decoys [AR,ZA,UY,MZ]
-p5.1 d5 clue "Hola, No Sea": valid [BOL]; a: alone 2, without it [BOL,PE,COL,VE,BR,MX,KEN,TZ,SDN,PG], decoys [PE,COL,VE,BR,MX,KEN,TZ,SDN,PG] ; b: alone 10, without it [BOL,PY], decoys [PY]
+p5.1 d5 clue "Hola, No Sea": valid [BOL]; a: alone 2, without it [BOL,PE,COL,VE,BR,MX,PAN], decoys [PE,COL,VE,BR,MX,PAN] ; b: alone 7, without it [BOL,PY], decoys [PY]
 p5.2 d7 clue "Marhaba and the Nile": valid [EG]; a: alone 4, without it [EG,LBY,DZ,ES], decoys [LBY,DZ,ES] ; b: alone 4, without it [EG,SDN,UG,ET], decoys [SDN,UG,ET]
 p5.3 d8 clue "Five Letters, Five Doors": each letter alone: L1=[MX,COL] L2=[PE,COL] L3=[PE,CL] L4=[CL,ES] L5=[ES]; together exactly 1 way; start with the letter that has one door
 p6.1 d8 string "The Shortest String": great circle 9559 km, peaks at 70.9 N; string via the flat-map midpoint 10968 km (+14.7%); the long way round is 30471 km; stored solution: handle at [lon, lat] 89.7,69; tolerance 1.2%
@@ -1268,4 +1268,4 @@ Written by the engineer after building and playing every chapter. Where this sec
 
 **Bearing boards (p2.x) are printed village maps.** Under the squares: furrowed fields in two inks (olive and wheat, checkered), a river through the bridge's square (across the map when there is no bridge), a dashed road crossing it, a thin printed grid. The compass rose has its own gutter to the right of the grid, at least 120 px (84 on a phone), with an upright N whatever way the rose is turned. The house's chimney smoke rises from wherever the house stands.
 
-**Still not done (honest list).** The veranda wall has no cork board or clock; the portrait title has no foreground crate or ropes; in the portrait resting scene Audrey still stands partly behind the globe's base; the clue boards of p4.x and p5.x show the whole world, so small countries (Norway, Uganda) have small tap shapes and rely on their town pins; p4.2's pool is eight places because a wider one would make Norway, Sweden and Finland a cluster of pins.
+**Still not done (honest list).** The veranda wall has no cork board or clock; the portrait title has no foreground crate or ropes; in the portrait resting scene Audrey still stands partly behind the globe's base; p4.2 and p4.3 are framed on the whole world, so Norway and Sweden have small tap shapes and rely on their town pins (the other clue pools stay in one region, so the frame stays tight); p4.2's pool is eight places because a wider one would make Norway, Sweden and Finland a cluster of pins.

@@ -15,6 +15,10 @@ export const FACTS = {
   ZA: { name: 'South Africa', home: ['Cape Town', -33.92, 18.42], cont: 'africa', water: ['Atlantic Ocean', 'Indian Ocean'], langs: ['en', 'zu'] },
   MG: { name: 'Madagascar', home: ['Antananarivo', -18.88, 47.51], cont: 'africa', water: ['Indian Ocean'], langs: ['mg', 'fr'], island: true },
   NA: { name: 'Namibia', home: ['Windhoek', -22.56, 17.08], cont: 'africa', water: ['Atlantic Ocean'], langs: ['en'] },
+  SEN: { name: 'Senegal', home: ['Dakar', 14.69, -17.45], cont: 'africa', water: ['Atlantic Ocean'], langs: ['fr', 'wo'] },
+  RW: { name: 'Rwanda', home: ['Kigali', -1.95, 30.06], cont: 'africa', water: [], langs: ['rw', 'en', 'fr'], landlocked: true },
+  BJ: { name: 'Benin', home: ['Cotonou', 6.37, 2.39], cont: 'africa', water: ['Atlantic Ocean'], langs: ['fr'] },
+  TG: { name: 'Togo', home: ['Lome', 6.13, 1.22], cont: 'africa', water: ['Atlantic Ocean'], langs: ['fr'] },
   MZ: { name: 'Mozambique', home: ['Maputo', -25.97, 32.57], cont: 'africa', water: ['Indian Ocean'], langs: ['pt'] },
   // Europe and the north
   NO: { name: 'Norway', home: ['Tromso', 69.65, 18.96], cont: 'europe', water: ['North Sea', 'Norwegian Sea', 'Barents Sea'], langs: ['no'], fjords: true, border: ['SE', 'RU', 'FIN'] },
@@ -41,6 +45,7 @@ export const FACTS = {
   UY: { name: 'Uruguay', home: ['Montevideo', -34.9, -56.16], cont: 'samerica', water: ['Atlantic Ocean'], langs: ['es'] },
   COL: { name: 'Colombia', home: ['Bogota', 4.71, -74.07], cont: 'samerica', water: ['Pacific Ocean', 'Caribbean Sea'], langs: ['es'] },
   VE: { name: 'Venezuela', home: ['Caracas', 10.5, -66.9], cont: 'samerica', water: ['Atlantic Ocean'], langs: ['es'] },
+  PAN: { name: 'Panama', home: ['Panama City', 8.98, -79.52], cont: 'namerica', water: ['Pacific Ocean', 'Caribbean Sea'], langs: ['es'] },
   MX: { name: 'Mexico', home: ['Mexico City', 19.43, -99.13], cont: 'namerica', water: ['Pacific Ocean', 'Gulf of Mexico', 'Caribbean Sea'], langs: ['es'] },
   // Arabia
   SA: { name: 'Saudi Arabia', home: ['Riyadh', 24.71, 46.68], cont: 'asia', water: ['Red Sea'], langs: ['ar'] },

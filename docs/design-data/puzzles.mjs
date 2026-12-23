@@ -122,7 +122,7 @@ export const PUZZLES = [
 
   // ================================================================== chapter 4: hot, cold, in between
   { id: 'p4.1', chapter: 4, n: 1, title: 'The Hot Belt', d: 5, kind: 'clue', idea: 'The tropics: a belt where the sun can stand overhead.', from: 'tristan', to: ['zawadi', 'neema'],
-    board: 'world', pool: ['KEN', 'TZ', 'UG', 'ET', 'NG', 'EG', 'ZA', 'DZ', 'MZ', 'SDN', 'LBY', 'BR', 'VE', 'COL', 'PG', 'AU', 'MX', 'JP'], fragment: false,
+    board: 'world', pool: ['KEN', 'TZ', 'UG', 'ET', 'NG', 'EG', 'ZA', 'DZ', 'MZ', 'SDN', 'LBY', 'SEN', 'RW', 'BJ', 'TG'], fragment: false,
     cards: [
       { id: 'a', type: 'zone', arg: 'tropics', text: 'The sun can stand right over their towns.' },
       { id: 'b', type: 'water', arg: 'Indian Ocean', text: 'Their country has a coast on the Indian Ocean.' },
@@ -153,7 +153,7 @@ export const PUZZLES = [
 
   // ================================================================== chapter 5: say hello
   { id: 'p5.1', chapter: 5, n: 1, title: 'Hola, No Sea', d: 5, kind: 'clue', idea: 'A country with no sea coast is landlocked.', from: 'hugh', to: 'tomas', hello: 'es',
-    board: 'world', pool: ['BOL', 'PY', 'PE', 'CL', 'AR', 'UY', 'COL', 'VE', 'BR', 'MX', 'KEN', 'TZ', 'MZ', 'ZA', 'SDN', 'PG'], fragment: false,
+    board: 'world', pool: ['BOL', 'PY', 'PE', 'CL', 'AR', 'UY', 'COL', 'VE', 'BR', 'MX', 'PAN'], fragment: false,
     cards: [
       { id: 'a', type: 'landlocked', arg: true, text: 'His country has no sea coast.' },
       { id: 'b', type: 'zone', arg: 'tropics', text: 'The sun can stand right over his town.' },
@@ -162,7 +162,7 @@ export const PUZZLES = [
     expect: ['BOL'], solution: ['BOL'],
     nearMiss: { PY: 'Paraguay has no sea too. But Asunción is south of the hot belt.', PE: 'Lima is in the hot belt. Peru has a long sea coast.', COL: 'Bogotá is in the hot belt. Colombia has two sea coasts.' } },
   { id: 'p5.2', chapter: 5, n: 2, title: 'Marhaba and the Nile', d: 7, kind: 'clue', idea: 'Two countries can share a river. A sea can tell them apart.', from: 'bella', to: 'zainab', hello: 'ar',
-    board: 'world', pool: ['EG', 'SDN', 'LBY', 'SA', 'DZ', 'UG', 'ET', 'ES', 'NG', 'KEN', 'TZ', 'ZA', 'MG', 'USA', 'NO', 'JP'], fragment: false,
+    board: 'world', pool: ['EG', 'SDN', 'LBY', 'SA', 'DZ', 'UG', 'ET', 'ES', 'NG', 'KEN', 'TZ', 'ZA', 'SEN', 'RW'], fragment: false,
     cards: [
       { id: 'a', type: 'river', arg: 'Nile', text: 'The Nile River flows through her country.' },
       { id: 'b', type: 'water', arg: 'Mediterranean Sea', text: 'Her country has a coast on the Mediterranean Sea.' },
