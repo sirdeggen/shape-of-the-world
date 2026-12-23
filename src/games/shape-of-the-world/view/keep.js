@@ -3,7 +3,7 @@ import { audrey, stella, portrait } from '../art/characters.js';
 import { emblem, kindWord, kindGlyph, labelName } from '../art/emblems.js';
 import { createGlobe } from '../art/globe.js';
 import { loadGlobe } from '../logic/atlas.js';
-import { lonLatOf, HARBOUR } from '../logic/places-ll.js';
+import { lonLatOf, HOME } from '../logic/places-ll.js';
 import { KIDS, PUZZLES } from '../content/puzzles.js';
 import { PLACE } from '../content/places.js';
 import { repliesOf } from '../logic/doors.js';
@@ -133,7 +133,7 @@ export function mountGlobeRoom(ctx) {
   const pinsEl = q('.gpins');
   let atlas = ctx.atlas;
   const pts = () => {
-    const out = [{ id: 'STELLA', ll: [19, 52.5], kind: 'home' }];
+    const out = [{ id: 'STELLA', ll: HOME, kind: 'home' }];
     for (const id of doors) { const ll = lonLatOf(id, atlas); const kid = Object.values(KIDS).find((k) => k.place === id); if (ll) out.push({ id, ll, kid }); }
     const tiny = d.met.filter((m) => !doors.includes(m)).slice(0, 60).map((id) => ({ id, ll: lonLatOf(id, atlas), tiny: true })).filter((x) => x.ll);
     return [...out, ...tiny];
@@ -141,8 +141,7 @@ export function mountGlobeRoom(ctx) {
   const build = () => {
     const P = pts();
     pinsEl.innerHTML = P.map((x, i) => x.tiny ? `<i class="tinypin" data-i="${i}"></i>` : `<button type="button" class="gpin" data-i="${i}" aria-label="${ctx.esc(labelName(x.id))}"><span class="gp">${x.kid ? portrait(x.kid.look) : emblem('STELLA', '#F4B731', '#1D8F94')}</span></button>`).join('');
-    const route = [{ a: HARBOUR, b: P[0]?.ll }].filter((r) => r.b);
-    let prev = HARBOUR;
+        let prev = HOME;
     const lines = [];
     for (const x of P.filter((y) => !y.tiny && y.id !== 'STELLA')) { lines.push({ a: prev, b: x.ll, color: '#FFF8E6', lift: 0.1, width: Math.max(4, globe.size() * 0.011) }); prev = x.ll; }
     globe.setOpts({ routes: lines, after: () => sync(P) });

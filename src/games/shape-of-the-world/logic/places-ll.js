@@ -3,6 +3,8 @@ import { PLACE } from '../content/places.js';
 import { invert, WORLD_FIT, CONT_FIT } from './geo.js';
 
 export const HARBOUR = [-28, 38.5];
+/** Stella's post office, where every flight starts. */
+export const HOME = [19, 52.5];
 const HAND = {
   OK: [-97.5, 35.5], IA: [-93.5, 42], OR: [-120.5, 44], WA: [-120.5, 47.4], KEN: [37.9, 0.2], TZ: [34.9, -6.4], NO: [8.5, 61], AU: [134, -25], NZ: [172, -41],
   CL: [-71, -33], BOL: [-64.7, -16.7], EG: [30, 27], MX: [-102, 23.6], ES: [-3.7, 40.2], COL: [-74, 4.6], PE: [-75, -9.2], JP: [138, 36], SEN: [-14.5, 14.5], GB: [-2, 54], TX: [-99, 31.5], FL: [-81.7, 28],
