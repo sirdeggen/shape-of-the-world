@@ -62,7 +62,7 @@ export function createRoute(ctx, play, saved) {
     for (const [id, [name]] of Object.entries(p.nodes)) {
       const [x, y] = pos[id];
       const goal = p.goals.find((g) => g.node === id);
-      pg.insertAdjacentHTML('beforeend', `<g class="rperch" data-id="${id}" transform="translate(${x} ${y})"><circle r="${11 * k}" fill="${id === p.start ? '#F4B731' : goal ? '#E5472B' : '#FFF8E6'}" stroke="#14264A" stroke-width="${2.2 * k}"/>${goal ? `<circle r="${4 * k}" fill="#FFF8E6"/>` : ''}</g>`);
+      pg.insertAdjacentHTML('beforeend', `<g class="rperch" data-id="${id}" transform="translate(${x} ${y})"><circle r="${11 * k}" fill="${id === p.start ? '#F4B731' : goal ? '#E5472B' : '#FFF8E6'}" stroke="#14264A" stroke-width="${2.2 * k}"/>${goal ? `<circle r="${4 * k}" fill="#FFF8E6"/>` : ''}<text class="plabel" y="${25 * k}" text-anchor="middle" font-size="${15 * k}" font-family="Andika, sans-serif" font-weight="700" fill="#14264A" stroke="#F6EACB" stroke-width="${4 * k}" paint-order="stroke" stroke-linejoin="round">${ctx.esc(name.replace(/^the /, '').replace(', Europe side', ''))}</text></g>`);
     }
     layer = document.createElement('div');
     layer.className = 'route-layer';
@@ -74,8 +74,27 @@ export function createRoute(ctx, play, saved) {
   const page = (id) => { const pt = svg.createSVGPoint(); pt.x = pos[id][0]; pt.y = pos[id][1]; const q = pt.matrixTransform(svg.getScreenCTM()); return [q.x, q.y]; };
   const endOf = (kid) => (chains[kid].length ? chains[kid][chains[kid].length - 1] : p.start);
 
+  /** The perches she can try from where Stella stands: every neighbour, sea shortcuts included (the sea ones will say no). */
+  const near = (id) => {
+    const out = new Set(graph.adj.get(id) || []);
+    for (const [a, b] of p.sea) { if (a === id) out.add(b); if (b === id) out.add(a); }
+    return out;
+  };
   function draw() {
     const k = 1 / scale;
+    // only the perches she can try next are big and named; the rest shrink to dots so the map reads
+    const here = endOf(sel);
+    const tryable = near(here);
+    if (chains[sel].length) tryable.add(here);
+    svg.querySelectorAll('.rperch').forEach((g) => {
+      const id = g.dataset.id;
+      const goal = p.goals.some((x) => x.node === id);
+      const big = tryable.has(id) || goal || id === p.start || chains.fatou.includes(id) || chains.neema.includes(id);
+      const [x, y] = pos[id];
+      g.setAttribute('transform', `translate(${x} ${y}) scale(${tryable.has(id) ? 1.25 : big ? 1 : 0.42})`);
+      g.classList.toggle('near', tryable.has(id));
+      g.classList.toggle('far', !big);
+    });
     const trail = svg.querySelector('.trail');
     trail.innerHTML = '';
     p.goals.forEach((g) => {
@@ -94,7 +113,8 @@ export function createRoute(ctx, play, saved) {
 
   function renderPanel() {
     const box = play.panelEl;
-    box.innerHTML = `<div class="goals">${p.goals.map((g) => `<button type="button" class="goal ${g.kid === sel ? 'sel' : ''} ${doneGoal(g.kid) ? 'done' : ''}" data-id="goal.${g.kid}" aria-label="Letter for ${KIDS[g.kid].name}"><span class="stamp">${portrait(KIDS[g.kid].look)}</span><span class="gn">${ctx.esc(KIDS[g.kid].name)}</span><span class="gs">${ctx.esc(p.nodes[g.node][0])}</span></button>`).join('')}</div><div class="cardtag rulecard"><span class="ct-text">${ctx.esc(p.rule)}</span></div>`;
+    box.innerHTML = `<div class="goals">${p.goals.map((g) => `<button type="button" class="goal ${g.kid === sel ? 'sel' : ''} ${doneGoal(g.kid) ? 'done' : ''}" data-id="goal.${g.kid}" aria-label="Letter for ${KIDS[g.kid].name}"><span class="stamp">${portrait(KIDS[g.kid].look)}</span><span class="gn">${ctx.esc(KIDS[g.kid].name)}</span><span class="gs">${ctx.esc(p.nodes[g.node][0])}</span></button>`).join('')}</div>`;
+    if (!play.rail.querySelector('.rulecard')) play.rail.insertAdjacentHTML('afterbegin', `<div class="cardtag rulecard"><span class="ct-text">${ctx.esc(p.rule)}</span></div>`);
     box.querySelectorAll('.goal').forEach((b, i) => ctx.bind(b, () => { sel = p.goals[i].kid; draw(); play.changed(); }));
   }
 
@@ -118,8 +138,11 @@ export function createRoute(ctx, play, saved) {
   }
 
   function nearestPerch(cx, cy) {
-    let best = null; let bd = 44;
-    for (const id of Object.keys(p.nodes)) { const [x, y] = page(id); const d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; best = id; } }
+    let best = null; let bd = 60;
+    const cand = near(endOf(sel));
+    if (chains[sel].length) cand.add(endOf(sel));
+    for (const id of Object.keys(p.nodes)) {
+      if (!cand.has(id)) continue; const [x, y] = page(id); const d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; best = id; } }
     return best;
   }
 
