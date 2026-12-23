@@ -31,11 +31,19 @@ const hourOf = (d) => (d.puzzle ? d.chapter : 0);
 export function mountIntro(ctx) {
   const el = document.createElement('div');
   el.className = 'intro';
-  el.innerHTML = `<div class="fig aud"></div><div class="fig stl"></div><div class="intro-tag tag" role="status" aria-live="polite"></div>
+  el.innerHTML = `<div class="fig aud"></div><div class="fig stl"></div><div class="drips" aria-hidden="true"><i></i><i></i><i></i></div><div class="intro-tag tag" role="status" aria-live="polite"></div>
     <div class="intro-tickets">${ticket({ word: 'Skip', icon: 'skip', id: 'skip', ink: 'navy' })}${ticket({ word: 'Next', icon: 'next', id: 'next', ink: 'vermilion', main: true })}</div>`;
   const q = (s) => el.querySelector(s);
   let i = 0;
+  // four different pictures of the same harbour: the wide dawn, a close look at the wet satchel, the two of them, the pier
   const poses = [['idle', 'landing', 'wide'], ['thinking', 'droop', 'medium'], ['idle', 'idle', 'close'], ['glad', 'glad', 'two']];
+  const CROP = { wide: [1, '50% 100%'], medium: [1.45, '66% 100%'], close: [1.6, '30% 100%'], two: [1.18, '55% 100%'] };
+  const sceneEl = ctx.stage.querySelector('.scene');
+  const cloudsEl = ctx.stage.querySelector('.clouds');
+  const zoom = (crop) => {
+    const [z, o] = CROP[crop];
+    for (const e of [sceneEl, cloudsEl]) { e.style.transition = ctx.reduce ? 'none' : 'transform 700ms ease-in-out'; e.style.transformOrigin = o; e.style.transform = z === 1 ? '' : `scale(${z})`; }
+  };
   const show = () => {
     const [ap, sp, crop] = poses[i];
     el.dataset.crop = crop;
@@ -46,7 +54,7 @@ export function mountIntro(ctx) {
     q('.intro-tag').dataset.who = who;
     ctx.speakText(line);
     ctx.sfx.paper();
-    ctx.layoutNow?.();
+    zoom(crop);
     place(ctx.layout);
     q('[data-id=next]').querySelector('.word').textContent = i === 3 ? "Yes, let's go" : 'Next';
   };
@@ -57,20 +65,29 @@ export function mountIntro(ctx) {
   ctx.scene('harbour', {});
   const place = (L) => {
     const c = el.dataset.crop;
-    const big = { wide: [0.26, 0.3], medium: [0.3, 0.44], close: [0.2, 0.52], two: [0.3, 0.5] }[c];
-    const ah = L.H * (L.portrait ? big[0] * 0.9 : big[0]) * 1.1;
-    const sh = L.H * (L.portrait ? big[1] * 0.8 : big[1]) * 1.05;
-    stand(q('.aud'), L.W * (c === 'close' ? 0.12 : L.portrait ? 0.22 : 0.2), c === 'wide' ? L.H * 0.97 : L.H * 0.9, ah, 320 / 480);
-    stand(q('.stl'), L.W * (c === 'wide' ? 0.7 : c === 'close' ? 0.6 : L.portrait ? 0.72 : 0.62), c === 'wide' ? L.H * (L.portrait ? 0.47 : 0.5) : L.H * 0.9, sh, 460 / 520, 0.985);
+    // Audrey is one size in every picture (about a quarter of the height); both stand on the pier planks, never in the sea
+    const ground = L.H * 0.965;
+    const ah = L.H * (L.portrait ? 0.24 : 0.3);
+    const sh = L.H * { wide: 0.3, medium: 0.5, close: 0.48, two: 0.4 }[c];
+    stand(q('.aud'), L.W * (c === 'two' ? 0.3 : L.portrait ? 0.2 : 0.16), ground, ah, 320 / 480);
+    const sx = c === 'wide' ? 0.55 : c === 'medium' ? 0.55 : c === 'close' ? 0.52 : 0.62;
+    stand(q('.stl'), L.W * (L.portrait && c !== 'wide' ? sx + 0.1 : sx), c === 'wide' ? L.H * (L.portrait ? 0.4 : 0.44) : ground, sh, 460 / 520, 0.985);
     const tag = q('.intro-tag');
     // the caption starts to the right of the Home badge and stays in the top band, clear of both figures
     const left = Math.max(96, 100 * L.u) + 12;
     Object.assign(tag.style, { left: `${left}px`, top: `${Math.max(14, L.H * 0.02)}px`, width: `${L.W - left - 16}px`, fontSize: `${Math.max(24, 30 * L.u)}px` });
+    // the tickets sit under the caption at the right: clear of the post office, the pier and both figures
     const t = q('.intro-tickets');
-    Object.assign(t.style, { right: '16px', bottom: `${Math.max(14, L.H * 0.03)}px` });
+    Object.assign(t.style, { right: '16px', top: `${Math.max(14, L.H * 0.02) + tag.offsetHeight + 16}px`, bottom: 'auto' });
+    // wet satchel: a few drips falling from Stella's bag in the second picture
+    const dr = q('.drips');
+    dr.hidden = c !== 'medium';
+    const sr = q('.stl').getBoundingClientRect();
+    const st = ctx.stage.getBoundingClientRect();
+    Object.assign(dr.style, { left: `${sr.left - st.left + sr.width * 0.42}px`, top: `${sr.top - st.top + sr.height * 0.62}px` });
   };
   show();
-  return { el, relayout: place, test: { state: () => ({ phase: 'intro', step: i }), rects: () => ({ next: ctx.rect(q('[data-id=next]')), skip: ctx.rect(q('[data-id=skip]')) }) } };
+  return { el, relayout: place, destroy: () => zoom('wide'), test: { state: () => ({ phase: 'intro', step: i }), rects: () => ({ next: ctx.rect(q('[data-id=next]')), skip: ctx.rect(q('[data-id=skip]')) }) } };
 }
 
 /** What hangs on the wall: each finished chapter's poster first, then the posters she printed. */
