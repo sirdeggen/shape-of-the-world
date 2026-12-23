@@ -6,7 +6,7 @@ export const HUB = { gold: '#F4B731', teal: '#1D8F94', verm: '#E5472B', ultra: '
 
 export function titleAnchors(W, H, portrait) {
   return portrait
-    ? { hy: 0.5 * H, sun: [0.88 * W, 0.17 * H, 0.045 * H], globe: [0.5 * W, 0.29 * H, 0.31 * W], stella: [0.3 * W, 0.1 * H, 0.5 * W], audrey: [0.2 * W, 0.95 * H, 0.27 * H], banner: [0.5 * W, 0.595 * H, 0.9 * W, 0.12 * H], pier: 0.76 * H }
+    ? { hy: 0.5 * H, sun: [0.88 * W, 0.17 * H, 0.045 * H], globe: [0.5 * W, 0.29 * H, 0.31 * W], stella: [0.32 * W, 0.17 * H, 0.46 * W], audrey: [0.2 * W, 0.95 * H, 0.27 * H], banner: [0.5 * W, 0.595 * H, 0.9 * W, 0.12 * H], pier: 0.76 * H }
     : { hy: 0.56 * H, sun: [0.88 * W, 0.2 * H, 0.07 * H], globe: [0.58 * W, 0.46 * H, 0.28 * H], stella: [0.25 * W, 0.2 * H, 0.34 * W], audrey: [0.15 * W, 0.805 * H, 0.35 * H], banner: [0.38 * W, 0.87 * H, 0.66 * W, 0.14 * H], pier: 0.72 * H };
 }
 
