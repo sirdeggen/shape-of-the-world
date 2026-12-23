@@ -31,9 +31,10 @@ export function mountTitle(ctx) {
   loadGlobe().then((g) => globe.setOpts({ land: g.land })).catch(() => {});
 
   const soundBtn = () => {
-    const on = ctx.prefs.sound;
-    q('.title-sound').innerHTML = ticket({ word: on ? 'Sound' : 'Quiet', icon: on ? 'sound' : 'mute', ink: 'navy', id: 'sound', label: on ? 'Sound is on' : 'Sound is off' });
-    ctx.bind(q('[data-id=sound]'), () => { ctx.prefs.sound = !ctx.prefs.sound; ctx.prefs.ambient = ctx.prefs.sound; ctx.save(); soundBtn(); ctx.sfx.pluck(); });
+    // one switch for everything she hears: the voice, the sounds and the bed together
+    const on = ctx.prefs.sound || ctx.prefs.voice || ctx.prefs.ambient;
+    q('.title-sound').innerHTML = ticket({ word: on ? 'Sound' : 'Quiet', icon: on ? 'sound' : 'mute', ink: 'navy', id: 'sound', label: on ? 'Sound is on' : 'Everything is quiet' });
+    ctx.bind(q('[data-id=sound]'), () => { const next = !on; ctx.prefs.sound = next; ctx.prefs.voice = next; ctx.prefs.ambient = next; if (!next) ctx.speech.cancel(); ctx.save(); soundBtn(); if (next) ctx.sfx.pluck(); });
   };
   soundBtn();
 

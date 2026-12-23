@@ -79,7 +79,7 @@ export const PUZZLES = [
     rules: [{ r: 'N', a: 'school', b: 'market' }, { r: 'E', a: 'well', b: 'market' }, { r: 'S', a: 'house', b: 'market' }],
     solution: { school: [0, 0], well: [2, 0], house: [0, 2] },
     letter: ["Mia's friend Pilar drew no map.", 'She wrote where things are, in compass words.'] },
-  { id: 'p2.2', chapter: 2, n: 2, title: 'Beside the Bridge', d: 4, kind: 'bearing', idea: 'Beside means touching, even at a corner.', from: 'mia', to: 'pilar',
+  { id: 'p2.2', chapter: 2, n: 2, title: 'Beside the Bridge', d: 4, kind: 'bearing', idea: 'Beside means right next to it, with no gap between.', from: 'mia', to: 'pilar',
     grid: { cols: 4, rows: 3, north: 'up' }, fixed: { bridge: [1, 1] }, items: ['mill', 'bakery', 'chapel', 'house'],
     rules: [{ r: 'beside', a: 'bakery', b: 'chapel' }, { r: 'W', a: 'mill', b: 'bridge' }, { r: 'N', a: 'chapel', b: 'mill' }, { r: 'beside', a: 'mill', b: 'bakery' }, { r: 'E', a: 'house', b: 'bridge' }],
     solution: { mill: [0, 1], bakery: [0, 0], chapel: [1, 0], house: [2, 0] },
@@ -229,6 +229,6 @@ export const REPLIES = {
   p5_2: { zainab: { home: 'The pyramids near us are more than four thousand years old.', day: 'For breakfast we eat warm bread and beans.' } },
   p5_3: { sofia: { home: 'People in Mexico made chocolate drinks long before chocolate bars.', day: 'At parties we hit a piñata until the sweets fall out.' }, camila: { home: 'Bogotá is so high that we wear jackets, even near the equator.', day: 'On Sundays the big streets close, so everyone can ride bikes.' }, pilar: { home: 'Potatoes come from Peru. We have thousands of kinds.', day: 'My llama hums when she is happy.' }, lucia: { home: 'From my city we can see the snowy Andes mountains.', day: 'We greet friends with one kiss on the cheek.' }, pablo: { home: 'In Spain storks nest on church towers. They are Stella\'s cousins!', day: 'We eat dinner very late, at nine o\'clock.' } },
   p6_1: { haru: { home: 'At home we take off our shoes at the door.', day: 'I fold paper cranes. Origami means folding paper.' } },
-  p6_2: { fatou: { home: 'Storks come to our fields every winter and eat grasshoppers.', day: 'I dance to the sabar drum.' }, neema: { home: 'Storks pass over our town on their long trip south.', day: "I help on my family's farm, where we grow maize." } },
+  p6_2: { fatou: { home: 'Storks come to our fields every winter and eat grasshoppers.', day: 'I dance to the sabar drum.' }, neema: { home: 'Storks fly over Tanzania on their long trip south.', day: "I help on my family's farm, where we grow maize." } },
   p6_3: { leif: { home: 'Thank you for flying so far north!', day: 'Come back in June. The sun will wait for you.' }, haru: { home: 'Thank you! The crane on my desk is for you.', day: 'I will fold one for Stella too.' }, jack: { home: 'Thanks for coming all this way!', day: 'There is always room on our beach.' }, pilar: { home: 'Thank you! My llama says hello.', day: 'Next time I will draw you a map.' }, zawadi: { home: 'Asante, Audrey! That means thank you.', day: 'Come and watch the dhows with me.' } },
 };

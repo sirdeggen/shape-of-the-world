@@ -99,7 +99,7 @@ export const NOTES = {
 };
 
 export const GROWNUPS = {
-  teaches: 'Reading maps and a globe: the shapes of continents, seas, states and countries; compass words and why north is not always up; neighbours; the hot belt, the polar circles and why the seasons flip south of the equator; languages and a first word in nine of them; why the shortest way round a ball is curved; and why storks go round the sea. It also practises listening and respect: copying how someone says hello, asking before assuming, and mending a mistake.',
+  teaches: 'Reading maps and a globe: the shapes of continents, seas, states and countries; compass words and why north is not always up; neighbours; the hot belt, the polar circles and why the seasons flip south of the equator; languages and a first word in {n} of them; why the shortest way round a ball is curved; and why storks go round the sea. It also practises listening and respect: copying how someone says hello, asking before assuming, and mending a mistake.',
   question: 'Stella flies round the sea instead of over it. What would you do if you could not fly over the water?',
   doThis: 'Find north with a compass, or with the sun at noon, and draw a map of one room with a compass rose on it. Then give it to someone and ask them to find the treasure using only compass words.',
   credits: 'Map shapes: Natural Earth and the U.S. Census Bureau (both public domain). Fonts: League Gothic and Andika (SIL Open Font Licence). Facts were checked against standard references; if you find a mistake, tell us.',

@@ -85,6 +85,15 @@ export function mount(root, { audio, onHome } = {}) {
       bubble.style.width = `${where.w}px`;
       bubble.style.maxWidth = `${layout.W - 16}px`;
       bubble.classList.toggle('cap', Boolean(where.cap));
+      bubble.classList.toggle('tail', Boolean(where.head));
+      if (where.head) {
+        // a spoken line sits just above the speaker's head with its tail pointing down at it
+        const bw = bubble.offsetWidth;
+        const left = Math.max(8, Math.min(layout.W - bw - 8, where.head[0] - bw / 2));
+        bubble.style.left = `${left}px`;
+        bubble.style.top = `${Math.max(8, where.head[1] - bubble.offsetHeight - 22)}px`;
+        bubble.style.setProperty('--tail', `${Math.max(22, Math.min(bw - 22, where.head[0] - left))}px`);
+      }
       // a line in the caption band is centred in it; any other line slides up rather than hang below its limit
       if (where.cap) bubble.style.top = `${where.y + Math.max(0, (where.h - bubble.offsetHeight) / 2)}px`;
       else if (where.maxBottom) bubble.style.top = `${Math.max(where.minTop ?? 4, Math.min(where.y, where.maxBottom - bubble.offsetHeight))}px`;

@@ -46,12 +46,31 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     if (stPose) stEl.innerHTML = stella(stPose);
   };
   const childSays = (text, speak) => ctx.say(text, { who: kid.name.toLowerCase(), hold: true, speak: false, at: bubbleSpot('kid') }) || (speak && ctx.speakText(speak));
+  /** Where a line sits: above the speaker's head with a tail pointing at it, or in the caption strip for the narrator. */
   const bubbleSpot = (who) => {
     const L = ctx.layout;
-    return who === 'kid' ? { x: L.W * (L.portrait ? 0.1 : 0.34), y: L.H * (L.portrait ? 0.4 : 0.3), w: L.W * (L.portrait ? 0.8 : 0.34) } : { x: L.W * (L.portrait ? 0.1 : 0.08), y: L.H * (L.portrait ? 0.4 : 0.3), w: L.W * (L.portrait ? 0.8 : 0.36) };
+    const st = ctx.stage.getBoundingClientRect();
+    const headOf = (e, f = 0.04) => { const r = e.getBoundingClientRect(); return [r.left - st.left + r.width * 0.5, r.top - st.top + r.height * f]; };
+    const w = Math.min(L.W * 0.9, L.W * (L.portrait ? 0.7 : 0.34));
+    if (who === 'kid') return { head: headOf(kidEl), w };
+    if (who === 'aud') return { head: headOf(audEl), w };
+    if (who === 'stella') return { head: headOf(stEl, 0.04), w };
+    return { x: L.W * 0.16, y: 10, w: L.W * 0.68, h: L.H * 0.1, cap: true };
+  };
+  const childHello = () => {
+    ctx.say(kid.hello[0], { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false, hold: true });
+    ctx.speakText(kid.hello[1]);
+    kidEl.classList.add('hop');
+    later(() => kidEl.classList.remove('hop'), 900);
   };
   const stellaSays = (text) => { ctx.say(text, { who: 'stella', at: bubbleSpot('stella') }); };
 
+  // tapping the child repeats the hello
+  kidEl.style.pointerEvents = 'auto';
+  kidEl.setAttribute('role', 'button');
+  kidEl.tabIndex = 0;
+  kidEl.setAttribute('aria-label', `Hear ${kid.name} say hello`);
+  ctx.bind(kidEl, () => { if (d.step === 'hello') ctx.speakText(kid.hello[1]); });
   const peeked = puzzle.id === 'p3.3' && cur.state?.choice === 'peek';
   const closedKept = puzzle.id === 'p3.3' && cur.state?.choice === 'keep';
   /** She peeked: the flap is open, so she tapes it and says sorry before the hello (mending is the good act). */
@@ -77,7 +96,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
   const sorry = () => {
     ctx.sfx.tick();
     card.hidden = true;
-    ctx.say('Sorry I peeked.', { who: 'audrey', at: bubbleSpot('stella') });
+    ctx.say('Sorry I peeked.', { who: 'audrey', at: bubbleSpot('aud') });
     ctx.speakText('Sorry I peeked.');
     tickets.innerHTML = '';
     later(() => { setPose('glad', 'idle', 'glad'); const t = 'Thank you for telling me. The tape is a good fix.'; ctx.say(t, { who: kid.name.toLowerCase(), at: bubbleSpot('kid'), speak: false }); ctx.speakText(t); later(() => { d.mended = true; stepHello(true); }, ctx.reduce ? 600 : 3600); }, 1500);
@@ -88,8 +107,10 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     d.step = 'hello';
     setPose('idle', 'idle', 'idle');
     ctx.sfx.knock();
-    ctx.say(DOOR.opens(kid.name), { who: 'narrator', at: bubbleSpot('stella') });
-    later(() => { if (d.step === 'hello') stellaSays(DOOR.sayHello(kid.name)); }, ctx.reduce ? 200 : 1500);
+    ctx.say(DOOR.opens(kid.name), { who: 'narrator', at: bubbleSpot('narr') });
+    // the child says hello first, aloud and in writing; then Stella asks Audrey to answer the same way
+    later(() => { if (d.step === 'hello') childHello(); }, ctx.reduce ? 150 : 1000);
+    later(() => { if (d.step === 'hello') ctx.say(DOOR.sayHello(kid.name), { who: 'stella', at: bubbleSpot('stella'), hold: true }); }, ctx.reduce ? 600 : 3400);
     tickets.innerHTML = cards.map((c, i) => ticket({ word: c.text, icon: 'wave', ink: 'navy', id: `hello.${i}`, label: `Say ${c.text}` })).join('');
     cards.forEach((c, i) => ctx.bind(tickets.children[i], () => pickHello(i)));
     ctx.speech.prepare([...cards.map((c) => c.text), DOOR.greet(kid.hello[0]), replies.home, replies.day]);
@@ -171,7 +192,7 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     showLabel(placeName);
     ctx.save();
     store.flush();
-    later(() => ctx.say(DOOR.label(placeName), { who: 'narrator', at: bubbleSpot('stella') }), 900);
+    later(() => ctx.say(DOOR.label(placeName), { who: 'narrator', at: bubbleSpot('narr') }), 900);
     later(() => nextStep(info, chapterComplete), ctx.reduce ? 1200 : 2600);
   };
   const showLabel = (name) => {
@@ -222,11 +243,13 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     const art = q('.door-art-wrap');
     const dh = L.H * (L.portrait ? 0.34 : 0.5);
     const dw = dh * (300 / 420);
-    const ground = L.H * (L.portrait ? 0.82 : 0.88);
+    // everyone stands on one ground line above the ticket row, so no ticket sits across anybody's feet
+    const ground = L.H * (L.portrait ? 0.76 : 0.79);
     Object.assign(art.style, { width: `${dw}px`, height: `${dh}px`, left: `${L.portrait ? L.W * 0.5 : L.W * 0.6}px`, top: `${ground - dh}px` });
-    stand(kidEl, L.W * (L.portrait ? 0.45 : 0.56), ground + 6, L.H * (L.portrait ? 0.3 : 0.42), 320 / 480);
-    stand(audEl, L.W * (L.portrait ? 0.18 : 0.2), ground + (L.portrait ? 24 : 36), L.H * (L.portrait ? 0.27 : 0.36), 320 / 480);
-    stand(stEl, L.W * (L.portrait ? 0.86 : 0.9), ground - dh * 0.7, L.H * 0.2, 460 / 520);
+    const fig = L.H * (L.portrait ? 0.3 : 0.4);
+    stand(kidEl, L.W * (L.portrait ? 0.45 : 0.52), ground + 4, fig, 320 / 480);
+    stand(audEl, L.W * (L.portrait ? 0.17 : 0.19), ground + 4, fig * 0.95, 320 / 480);
+    stand(stEl, L.W * (L.portrait ? 0.86 : 0.9), ground + 4, L.H * (L.portrait ? 0.24 : 0.3), 460 / 520, 0.985);
     Object.assign(tickets.style, { left: '0', right: '0', bottom: `${Math.max(14, L.H * 0.03)}px` });
     Object.assign(card.style, { width: `${Math.min(L.W * 0.9, 600 * Math.max(0.8, L.u))}px`, top: `${L.portrait ? L.H * 0.06 : L.H * 0.04}px`, transform: 'translate(-50%, 0) rotate(-1deg)' });
   };
