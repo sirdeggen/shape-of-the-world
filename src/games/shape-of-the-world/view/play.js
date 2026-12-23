@@ -12,7 +12,8 @@ import { createRoute } from './play/route.js';
 import { createString, createTour } from './play/globeplay.js';
 
 const KINDS = { inlay: createInlay, bearing: createBearing, clue: createClue, route: createRoute, string: createString, tour: createTour };
-export const LETTER_NAME = (p) => (Array.isArray(p.from) ? 'Audrey' : p.from === 'audrey' ? 'Audrey' : (CAST[p.from]?.name || KIDS[p.from]?.name || 'a friend'));
+const nameOf = (k) => CAST[k]?.name || KIDS[k]?.name || 'a friend';
+export const LETTER_NAME = (p) => (Array.isArray(p.from) ? (p.from.length === 2 ? p.from.map(nameOf).join(' and ') : 'five friends') : nameOf(p.from));
 
 /**
  * The play screen: a letter gives the task, the board is the material, the tray holds what she moves, Stella helps.
@@ -217,10 +218,19 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
     const rib = q('.title-ribbon');
     rib.hidden = small;
     const len = chapter.name.length;
-    const avail = (L.portrait ? 340 : 330) * L.u;
-    const fs = Math.max(22, Math.min(42 * L.u, (avail - 70) / (len * 0.46)));
-    if (L.portrait) Object.assign(rib.style, { left: `${L.W * 0.5}px`, top: `${L.hdr.h + 2}px`, height: `${Math.max(46, 46 * L.u)}px`, fontSize: `${fs}px`, transform: 'none' });
-    else Object.assign(rib.style, { left: `${L.W * 0.405}px`, top: `${12 * L.u}px`, height: `${Math.max(56, 60 * L.u)}px`, fontSize: `${fs}px`, transform: 'translateX(-50%)' });
+    const fit = () => {
+      const bk = ctx.rect(q('[data-id=back]'));
+      const hp = ctx.rect(q('[data-id=help]'));
+      const st = ctx.stage.getBoundingClientRect();
+      if (!bk || !hp || !bk.w) return;
+      const gapL = bk.x + bk.w - st.left + 14;
+      const gapR = hp.x - st.left - 14;
+      const avail = L.portrait ? L.W - 2 * 14 - 40 : gapR - gapL;
+      const fs = Math.max(22, Math.min(40 * L.u, (avail - 70) / (len * 0.46)));
+      if (L.portrait) Object.assign(rib.style, { left: `${L.W * 0.5}px`, top: `${L.hdr.h + 2}px`, height: `${Math.max(46, 46 * L.u)}px`, fontSize: `${fs}px`, transform: 'none' });
+      else Object.assign(rib.style, { left: `${(gapL + gapR) / 2}px`, top: `${12 * L.u}px`, height: `${Math.max(56, 60 * L.u)}px`, fontSize: `${fs}px`, transform: 'translateX(-50%)' });
+    };
+    requestAnimationFrame(fit);
     kind?.relayout?.(L);
     settlePanel(L);
   }

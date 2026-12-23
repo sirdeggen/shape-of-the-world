@@ -231,7 +231,6 @@ export function createBearing(ctx, play, saved) {
     undo() { const last = [...p.items].reverse().find((k) => at[k]); if (last) { delete at[last]; ctx.sfx.pluck(); renderAll(); play.changed(); } },
     firstDoor: () => ({ place: 'PE' }),
     onPost() {},
-    onSolvedDoor: () => ({ place: 'PE' }),
     testState: () => ({ seated: Object.keys(at), placed: JSON.parse(JSON.stringify(at)) }),
     testRects: () => ({ rules: p.rules.map((_, i) => ctx.rect(play.panelEl.querySelector(`[data-id="rule.${i}"]`))) }),
     solution() {

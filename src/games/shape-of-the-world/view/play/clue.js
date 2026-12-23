@@ -6,6 +6,7 @@ import { loadAtlas } from '../../logic/atlas.js';
 import { FACTS } from '../../content/facts.js';
 import { PLACE } from '../../content/places.js';
 import { KIDS } from '../../content/puzzles.js';
+import { kidAt } from '../../logic/doors.js';
 import { HINT, NOTES, DOOR, WORDS } from '../../content/story.js';
 import { icon } from '../../art/icons.js';
 import { ticket, speaker } from '../../art/ui.js';
@@ -214,7 +215,7 @@ export function createClue(ctx, play, saved) {
       ctx.sfx.tick();
       solvedDoor = placeId;
       play.changed();
-      play.solved({ line: p.sealed && state.choice === 'peek' ? undefined : `The post can find ${KIDS[p.expect.includes(placeId) && typeof p.to === 'string' ? p.to : Object.values(KIDS).find((k) => k.place === placeId)?.name?.toLowerCase() || 'them'].name || 'them'} now.`.replace('find undefined', 'find them') });
+      play.solved({ line: `The post can find ${KIDS[kidAt(p, placeId)]?.name || 'them'} now.` });
       ghost(placeId);
       return;
     }
@@ -380,7 +381,6 @@ export function createClue(ctx, play, saved) {
         },
       };
     },
-    undoDisabled() { if (assign) { const last = [...letters].reverse().find((l) => state.flags[l.id]); if (last) { svg.querySelector(`.flag[data-place="${state.flags[last.id]}"]`)?.remove(); delete state.flags[last.id]; sel = last.id; renderChips(); renderCards(null); play.changed(); } } else { svg?.querySelector('.flags').replaceChildren(); delete state.flags.main; renderCards(null); play.changed(); } },
     firstDoor: () => (assign ? { place: p.expectAssign[letters[0].id], kid: letters[0].to, short: true } : { place: solvedDoor || state.flags.main || p.expect?.[0] }),
     onPost() {},
     testState: () => ({ placed: { ...state.flags }, seated: Object.values(state.flags), door: null }),

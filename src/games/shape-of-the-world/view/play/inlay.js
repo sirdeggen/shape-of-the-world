@@ -3,7 +3,7 @@ import { PLACE } from '../../content/places.js';
 import { STAMP_LINES, ANTARCTICA_MORE, NOTES, POST_LINES, HINT } from '../../content/story.js';
 import { loadAtlas } from '../../logic/atlas.js';
 import { regionFrame, boxCenter } from '../../logic/placing.js';
-import { rng, hashSeed } from '../paint-shared.js';
+import { rng, hashSeed } from '../../art/paint.js';
 import { ticket } from '../../art/ui.js';
 
 /** Ink of each continent's plate (every continent keeps its colour in every picture). */

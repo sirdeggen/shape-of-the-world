@@ -162,10 +162,10 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
     store.addMet(d.place);
     const info = doorsFor(puzzle, { found: d.place });
     const asked = { ...(store.data.done[id]?.asked || {}), [kidId]: [...heard] };
-    const before = Object.keys(store.data.done).filter((x) => PUZZLES.find((p) => p.id === x)?.chapter === puzzle.chapter).length;
+    const count = () => PUZZLES.filter((p) => p.chapter === puzzle.chapter && store.data.done[p.id]).length;
+    if (cur.chapterBefore === undefined) cur.chapterBefore = count() - (store.data.done[id] ? 1 : 0);
     store.finish(id, [d.place], asked, Boolean(d.peeked));
-    const doneNow = PUZZLES.filter((p) => p.chapter === puzzle.chapter && store.data.done[p.id]).length;
-    const chapterComplete = before < 3 && doneNow === 3 && !store.data.done[id]?.rested;
+    const chapterComplete = cur.chapterBefore < 3 && count() === 3;
     showLabel(placeName);
     ctx.save();
     store.flush();
@@ -190,12 +190,13 @@ export function mountDoor(ctx, { id, from = 'flight' }) {
       return;
     }
     const optional = info.optional.filter((o) => !doneDoors.includes(o.place));
+    cur.chapterComplete = chapterComplete;
     if (optional.length && puzzle.expect?.length > 1) {
       stellaSays(DOOR.another);
       setPose('idle', 'idle', 'thinking');
       tickets.innerHTML = ticket({ word: 'Another door', icon: 'door', ink: 'teal', id: 'another' }) + ticket({ word: 'Not now', icon: 'back', ink: 'navy', id: 'notnow' });
       ctx.bind(tickets.children[0], () => { const nx = optional[0]; cur.door = { place: nx.place, kid: nx.kid, step: 'hello', helloOk: false, asked: [], short: false }; ctx.go('door', { id, from: 'door' }); });
-      ctx.bind(tickets.children[1], () => leave(chapterComplete));
+      ctx.bind(tickets.children[1], () => leave(cur.chapterComplete));
       return;
     }
     leave(chapterComplete);
