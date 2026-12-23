@@ -2,13 +2,13 @@
   "id": "/",
   "name": "Shape of the World",
   "short_name": "World",
-  "description": "Shape of the World — standalone iPad web game.",
+  "description": "Fly letters with a stork, and read the world like a map.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F5EFE4",
-  "theme_color": "#E6D5B8",
+  "background_color": "#14264A",
+  "theme_color": "#274BA0",
   "lang": "en",
   "icons": [
     {

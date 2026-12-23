@@ -12,13 +12,10 @@
     "atlas": "node scripts/build-atlas.mjs"
   },
   "devDependencies": {
-    "vite": "^6.3.5",
     "d3-geo": "^3.1.1",
     "topojson-client": "^3.1.0",
     "us-atlas": "^3.0.1",
+    "vite": "^6.3.5",
     "world-atlas": "^2.0.2"
-  },
-  "dependencies": {
-    "matter-js": "^0.20.0"
   }
 }
