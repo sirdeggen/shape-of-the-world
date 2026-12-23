@@ -8,6 +8,7 @@ import { verandaAnchors } from '../art/scenes/veranda.js';
 import { sceneFor, SCENE_OF } from './scene-for.js';
 import { posterThumb } from '../art/poster.js';
 import { labelHtml } from './keep.js';
+import { PROPS } from './chapter-props.js';
 import { createGlobe } from '../art/globe.js';
 import { loadGlobe } from '../logic/atlas.js';
 import { lonLatOf, HOME } from '../logic/places-ll.js';
@@ -252,9 +253,14 @@ export function mountChapter(ctx, { chapter = 1, justDone = null, rest = false }
   const ps = PUZZLES.filter((p) => p.chapter === chapter);
   const el = document.createElement('div');
   el.className = 'chapter-table';
+  el.dataset.ch = String(chapter);
+  const prop = PROPS[chapter];
+  // a finished letter wears a postmark ring with wavy cancel lines and a gold tick, not a red wax seal
+  const POSTMARK = '<i class="postmark" aria-hidden="true"><svg viewBox="0 0 120 60"><circle cx="30" cy="30" r="24" fill="none" stroke="#14264A" stroke-width="4"/><circle cx="30" cy="30" r="17" fill="#F4B731" stroke="#14264A" stroke-width="3"/><path d="M21 31 L28 38 L40 23" fill="none" stroke="#14264A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 18 q8 -6 16 0 t16 0 t16 0 M58 32 q8 -6 16 0 t16 0 t16 0 M58 46 q8 -6 16 0 t16 0 t16 0" fill="none" stroke="#14264A" stroke-width="4" stroke-linecap="round"/></svg></i>';
   el.innerHTML = `<div class="ribbon ct-title"><span>${ctx.esc(c.name)}</span></div>
-    <div class="table"></div>
-    <div class="envs">${ps.map((p, i) => `<button type="button" class="env ${d.done[p.id] ? 'done' : ''}" data-id="letters.${p.id}" style="--rot:${[-4, 3, -2][i]}deg" aria-label="Letter ${i + 1}: ${ctx.esc(p.title)}${d.done[p.id] ? ', posted' : ''}"><span class="env-n">${i + 1}</span><span class="env-t">${ctx.esc(p.title)}</span>${d.done[p.id] ? '<i class="seal"></i>' : ''}</button>`).join('')}</div>
+    <div class="table prop">${prop.back}</div>
+    <div class="envs">${ps.map((p, i) => `<button type="button" class="env ${d.done[p.id] ? 'done' : ''}" data-id="letters.${p.id}" style="--rot:${[-4, 3, -2][i]}deg;--i:${i}" aria-label="Letter ${i + 1}: ${ctx.esc(p.title)}${d.done[p.id] ? ', posted' : ''}"><span class="env-n">${i + 1}</span><span class="env-t">${ctx.esc(p.title)}</span>${d.done[p.id] ? POSTMARK : ''}</button>`).join('')}</div>
+    ${prop.front ? `<div class="table-front prop">${prop.front}</div>` : ''}
     <div class="fig aud"></div><div class="fig stl"></div>
     <div class="ct-back">${ticket({ word: 'Back', icon: 'back', id: 'back' })}</div>`;
   const q = (s) => el.querySelector(s);
@@ -267,14 +273,34 @@ export function mountChapter(ctx, { chapter = 1, justDone = null, rest = false }
   ctx.home(false);
   const relayout = (L) => {
     const rib = q('.ct-title');
-    Object.assign(rib.style, { left: `${L.W / 2}px`, top: `${L.H * (L.portrait ? 0.12 : 0.1)}px`, height: `${Math.max(64, 74 * L.u)}px`, fontSize: `${Math.max(34, 60 * L.u)}px`, transform: 'translateX(-50%)' });
+    // the title starts to the right of the Back ticket and shrinks to fit, so the two never meet
+    const fitTitle = () => {
+      const bk = ctx.rect(q('[data-id=back]'));
+      const st = ctx.stage.getBoundingClientRect();
+      const minLeft = bk ? bk.x + bk.w - st.left + 22 : 200;
+      const fs0 = Math.max(34, 60 * L.u);
+      const w0 = c.name.length * 0.43 * fs0 + 96;
+      const row = L.portrait ? 0.12 : null;
+      const avail = L.portrait ? L.W - 24 : L.W - minLeft - 16;
+      const fs = w0 > avail ? Math.max(24, (avail - 96) / (c.name.length * 0.43)) : fs0;
+      const cx = L.portrait ? L.W / 2 : Math.max(L.W / 2, minLeft + (c.name.length * 0.43 * fs + 96) / 2);
+      Object.assign(rib.style, { left: `${cx}px`, top: `${row ? L.H * row : 14}px`, height: `${Math.max(56, fs * 1.2)}px`, fontSize: `${fs}px`, transform: 'translateX(-50%)' });
+    };
+    requestAnimationFrame(fitTitle);
     const t = q('.table');
-    // three big envelopes fill the middle; Audrey and Stella stand in the margins outside them
-    const geo = L.narrow ? { x: 0.05, w: 0.9, top: 0.3, h: 0.5 } : L.portrait ? { x: 0.05, w: 0.9, top: 0.43, h: 0.32 } : { x: 0.2, w: 0.6, top: 0.46, h: 0.4 };
-    Object.assign(t.style, { left: `${L.W * (geo.x - 0.015)}px`, width: `${L.W * (geo.w + 0.03)}px`, top: `${L.H * (geo.top + geo.h * 0.28)}px`, height: `${L.H * geo.h * 0.8}px` });
+    // each chapter lays its three envelopes out in its own place: rail, wall, fence, towel, strings, basket
+    const GEO = {
+      1: { x: 0.2, w: 0.62, top: 0.5, h: 0.36 }, 2: { x: 0.2, w: 0.62, top: 0.4, h: 0.44 }, 3: { x: 0.22, w: 0.58, top: 0.46, h: 0.4 },
+      4: { x: 0.2, w: 0.62, top: 0.5, h: 0.38 }, 5: { x: 0.2, w: 0.62, top: 0.36, h: 0.44 }, 6: { x: 0.2, w: 0.6, top: 0.46, h: 0.36 },
+    };
+    const geo = L.narrow ? { x: 0.05, w: 0.9, top: 0.3, h: 0.5 } : L.portrait ? { ...GEO[chapter], x: 0.05, w: 0.9, top: GEO[chapter].top + 0.02 } : GEO[chapter];
+    const tr = L.narrow ? [geo.x - 0.015, geo.w + 0.03, geo.top + geo.h * 0.28, geo.h * 0.8] : [geo.x - 0.015, geo.w + 0.03, geo.top - 0.02, geo.h + 0.07];
+    Object.assign(t.style, { left: `${L.W * tr[0]}px`, width: `${L.W * tr[1]}px`, top: `${L.H * tr[2]}px`, height: `${L.H * tr[3]}px` });
+    const tf = q('.table-front');
+    if (tf) Object.assign(tf.style, { left: `${L.W * tr[0]}px`, width: `${L.W * tr[1]}px`, top: `${L.H * (tr[2] + tr[3] * 0.58)}px`, height: `${L.H * tr[3] * 0.42}px` });
     const e = q('.envs');
     Object.assign(e.style, { left: `${L.W * geo.x}px`, width: `${L.W * geo.w}px`, top: `${L.H * geo.top}px`, height: `${L.H * geo.h}px` });
-    stand(q('.aud'), L.W * (L.portrait ? 0.1 : 0.095), L.H * 0.985, L.H * (L.portrait ? 0.22 : 0.32), 320 / 480);
+    stand(q('.aud'), L.W * (L.portrait ? 0.1 : 0.095), L.H * 0.985, L.H * (L.portrait ? 0.24 : 0.32), 320 / 480);
     stand(q('.stl'), L.W * (L.portrait ? 0.9 : 0.905), L.H * 0.985, L.H * (L.portrait ? 0.24 : 0.34), 460 / 520, 0.985);
     Object.assign(q('.ct-back').style, { left: `${Math.max(72, 76 * L.u) + 28}px`, top: '12px' });
   };
