@@ -25,7 +25,8 @@ const CH_ART = [
 ];
 /** A pile of cases with their straps and a hat box, flat inks (the mailbag's floor in tall layouts). */
 const LUGGAGE = '<svg viewBox="0 0 200 144" preserveAspectRatio="xMidYMax meet"><rect x="8" y="78" width="130" height="62" rx="6" fill="#C98F2D" stroke="#14264A" stroke-width="4"/><path d="M52 78 V140 M94 78 V140" stroke="#14264A" stroke-width="5"/><rect x="62" y="102" width="20" height="14" fill="#F4B731" stroke="#14264A" stroke-width="3"/><rect x="30" y="34" width="96" height="46" rx="6" fill="#1D8F94" stroke="#14264A" stroke-width="4"/><path d="M62 34 V80 M94 34 V80" stroke="#14264A" stroke-width="4"/><path d="M70 34 V24 H86 V34" fill="none" stroke="#14264A" stroke-width="5"/><ellipse cx="164" cy="104" rx="30" ry="34" fill="#E5472B" stroke="#14264A" stroke-width="4"/><path d="M134 96 H194 M134 114 H194" stroke="#14264A" stroke-width="3"/><circle cx="164" cy="70" r="6" fill="#14264A"/><rect x="96" y="40" width="22" height="26" fill="#F6EACB" stroke="#14264A" stroke-width="2" transform="rotate(8 107 53)"/></svg>';
-const hourOf = (d) => (d.puzzle ? d.chapter : 0);
+/** The veranda window shows the hour of the chapter she is on (dawn before she has posted anything). */
+const hourOf = (d) => (Object.keys(d.done).length ? d.chapter : 0);
 
 /** The four-panel opening. */
 export function mountIntro(ctx) {

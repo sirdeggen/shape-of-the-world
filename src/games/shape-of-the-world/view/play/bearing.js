@@ -117,6 +117,7 @@ export function createBearing(ctx, play, saved) {
     clearTimeout(errTimer);
     errTimer = setTimeout(paintArrows, 2000);
     if (solved()) {
+      smokeUp();
       boardEl.querySelector('.smoke').classList.add('on');
       play.solved({ line: `${W.N.length ? 'The house is the door.' : ''}` });
       play.pose('glad', 'glad', 3000);
@@ -186,6 +187,37 @@ export function createBearing(ctx, play, saved) {
     }
   }
 
+  /**
+   * The village is printed as a flat-colour map under the squares: furrowed fields in two inks, a river that runs through the
+   * bridge's square (or across the map when there is no bridge) and a dashed road crossing it. The squares keep their thin grid.
+   */
+  function paintGround(gw, gh, cell) {
+    if (!(gw > 20 && gh > 20 && cell > 10)) return;
+    let svg = grid.querySelector('.bground');
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'bground'); svg.setAttribute('aria-hidden', 'true'); grid.prepend(svg); }
+    svg.setAttribute('viewBox', `0 0 ${gw} ${gh}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.style.width = '100%'; svg.style.height = '100%';
+    let body = '';
+    for (const c of cells) {
+      const x = c.c * cell; const y = c.r * cell;
+      const olive = (c.c + c.r) % 2 === 0;
+      body += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${olive ? '#CFD97A' : '#F0CF73'}"/>`;
+      const n = 6;
+      for (let i = 1; i < n; i += 1) body += `<path d="M${x + (i * cell) / n} ${y + 3} V${y + cell - 3}" stroke="${olive ? '#A9B84E' : '#D9B04A'}" stroke-width="2.4" stroke-linecap="round" opacity="0.8"/>`;
+    }
+    const bridge = fixed.bridge;
+    const rx = bridge ? (bridge[0] + 0.5) * cell : gw * 0.58;
+    const w = cell * 0.34;
+    const riv = `M${rx - cell * 0.35} 0 C${rx + cell * 0.45} ${gh * 0.22} ${rx - cell * 0.45} ${gh * 0.5} ${rx + cell * 0.1} ${gh * 0.72} S${rx - cell * 0.1} ${gh * 0.95} ${rx} ${gh}`;
+    body += `<path d="${riv}" fill="none" stroke="#14264A" stroke-width="${w + 8}" stroke-linecap="round" opacity="0.35"/><path d="${riv}" fill="none" stroke="#F6EACB" stroke-width="${w + 5}" stroke-linecap="round"/><path d="${riv}" fill="none" stroke="#5BB4DC" stroke-width="${w}" stroke-linecap="round"/><path d="${riv}" fill="none" stroke="#FFF8E6" stroke-width="2.4" stroke-dasharray="6 14" stroke-linecap="round" opacity="0.8"/>`;
+    const ry = (bridge ? bridge[1] + 0.5 : g.rows * 0.5) * cell;
+    body += `<path d="M0 ${ry} H${gw}" stroke="#14264A" stroke-width="${cell * 0.16 + 4}" opacity="0.3"/><path d="M0 ${ry} H${gw}" stroke="#F6EACB" stroke-width="${cell * 0.16}"/><path d="M0 ${ry} H${gw}" stroke="#B3481F" stroke-width="3" stroke-dasharray="10 12"/>`;
+    // the thin printed grid of the squares
+    for (let i = 1; i < g.cols; i += 1) body += `<path d="M${i * cell} 0 V${gh}" stroke="#14264A" stroke-width="2.4" opacity="0.5"/>`;
+    for (let i = 1; i < g.rows; i += 1) body += `<path d="M0 ${i * cell} H${gw}" stroke="#14264A" stroke-width="2.4" opacity="0.5"/>`;
+    svg.innerHTML = body;
+  }
   function layoutBoard() {
     const r = boardEl.getBoundingClientRect();
     const pad = 12;
@@ -199,14 +231,25 @@ export function createBearing(ctx, play, saved) {
     Object.assign(grid.style, { left: `${Math.max(pad, (free - gw) / 2)}px`, top: `${(r.height - gh) / 2}px`, width: `${gw}px`, height: `${gh}px` });
     Object.assign(rose.style, { width: `${rs}px`, height: `${rs}px`, right: `${Math.max(6, (gutter - rs) / 2)}px`, top: `${Math.max(8, (r.height - rs) / 2 - r.height * 0.12)}px` });
     boardEl.style.setProperty('--cell', `${cellSize}px`);
+    paintGround(gw, gh, cellSize);
     paintArrows();
   }
 
+  /** The chimney smoke rises from the house sticker's roof wherever the house stands. */
+  const smokeUp = () => {
+    const sm = boardEl.querySelector('.smoke');
+    const h = boardEl.querySelector('.badge[data-id=house]');
+    if (!sm || !h) return;
+    const b = boardEl.getBoundingClientRect();
+    const r = h.getBoundingClientRect();
+    sm.style.setProperty('--sx', `${r.left - b.left + r.width * 0.58}px`);
+    sm.style.setProperty('--sy', `${Math.max(4, r.top - b.top - 86)}px`);
+  };
   const undoStack = [];
   renderAll();
   layoutBoard();
   if (g.north !== 'up' && !saved) ctx.later(() => { play.say('Look at the rose. North points this way.'); rose.classList.add('pulse'); setTimeout(() => rose.classList.remove('pulse'), 3000); roseSaid = true; }, 2000);
-  if (solved()) { boardEl.querySelector('.smoke').classList.add('on'); play.solved({}); }
+  if (solved()) { smokeUp(); boardEl.querySelector('.smoke').classList.add('on'); play.solved({}); }
 
   const nextHint = () => {
     const open = p.rules.find((r) => status(r) !== 'true');
@@ -216,7 +259,7 @@ export function createBearing(ctx, play, saved) {
 
   return {
     serialise: () => ({ at: JSON.parse(JSON.stringify(at)) }),
-    relayout() { layoutBoard(); renderAll(); },
+    relayout() { layoutBoard(); renderAll(); smokeUp(); },
     hint(level) {
       const rule = nextHint();
       if (!rule) return null;
