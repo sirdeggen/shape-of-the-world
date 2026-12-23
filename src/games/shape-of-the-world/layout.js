@@ -12,6 +12,7 @@ export function computeLayout(W, H, mode = '') {
   const px = (r) => ({ x: r.x * u, y: r.y * u, w: r.w * u, h: r.h * u });
   const tk = Math.max(64, 72 * u);
   const m = 24;
+  const capH = narrow ? 58 / u : 70;
   const hdrH = Math.max(84, 84 * u) / u;
   let d;
   if (!portrait) {
@@ -33,18 +34,19 @@ export function computeLayout(W, H, mode = '') {
     d.letter.h = d.audrey.ground - Math.max(d.audrey.h, d.stella.h) - d.letter.y - 12;
   } else {
     const boardW = Wd - 48;
-    const boardY = hdrH + (narrow ? 8 : 40);
-    const boardH = Hd * 0.40 + (narrow ? 60 : 0);
+    // the caption band (Stella's lines) sits between the buttons and the board; the board gives up the room it takes
+    const boardY = hdrH + 80;
+    const boardH = Hd * 0.40 - 40;
     const panelY = boardY + boardH + 10;
-    const bandH = Math.min(250, Hd * 0.24);
+    const bandH = Math.min(mode === 'roomy' ? 205 : 250, Hd * 0.24);
     const ground = Hd - 14;
     const panelH = Math.max(150, ground - bandH - panelY - 10);
     if (narrow) {
       // a phone: the tray runs the full width; the two figures stand small at its ends
-      const trayH = 196 / u;
+      const trayH = (mode === 'rows' ? 120 : 196) / u;
       const g2 = Hd - 6 / u;
-      const bY = hdrH + 8;
-      const bH = Math.max(250 / u, Hd * 0.28);
+      const bY = hdrH + 8 + capH + 4 / u;
+      const bH = Math.max(210 / u, Hd * 0.25);
       const pY = bY + bH + 8 / u;
       d = {
         board: { x: 6 / u, y: bY, w: Wd - 12 / u, h: bH },
@@ -63,8 +65,12 @@ export function computeLayout(W, H, mode = '') {
       ledge: { x: 0, y: ground, w: Wd, h: Hd - ground },
     };
   }
+  // where Stella's line may sit: beside the title in the header band (landscape) or in its own strip above the board
+  d.caption = portrait
+    ? { x: narrow ? 6 / u : 24, y: hdrH + 4 / u, w: narrow ? Wd - 12 / u : Wd - 48, h: capH }
+    : { x: Wd * 0.228, y: 8, w: Wd * 0.356, h: d.board.y - 14 };
   const rects = {};
-  for (const k of ['board', 'tray', 'letter', 'ledge']) rects[k] = px(d[k]);
+  for (const k of ['board', 'tray', 'letter', 'ledge', 'caption']) rects[k] = px(d[k]);
   return {
     W, H, u, Wd, Hd, portrait, narrow, tk, ...rects,
     audrey: { cx: d.audrey.cx * u, h: d.audrey.h * u, ground: d.audrey.ground * u },

@@ -206,7 +206,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   trayEl.addEventListener('pointerdown', autoFold, true);
   if (useSaved) fold(true);
 
-  ctx.layoutMode = puzzle.kind === 'clue' ? 'rows' : '';
+  ctx.layoutMode = puzzle.kind === 'clue' ? 'rows' : puzzle.kind === 'bearing' ? 'roomy' : '';
   ctx.scene(SCENE_OF[puzzle.chapter] || 'harbour', { play: true });
   ctx.veil(false);
   ctx.home(false);
@@ -241,7 +241,7 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
       const gapR = hp.x - st.left - 14;
       const avail = L.portrait ? L.W - 2 * 14 - 40 : gapR - gapL;
       const fs = Math.max(22, Math.min(40 * L.u, (avail - 70) / (len * 0.46)));
-      if (L.portrait) Object.assign(rib.style, { left: `${L.W * 0.5}px`, top: `${L.hdr.h + 2}px`, height: `${Math.max(46, 46 * L.u)}px`, fontSize: `${fs}px`, transform: 'none' });
+      if (L.portrait) Object.assign(rib.style, { left: `${L.W * 0.5}px`, top: `${L.caption.y + (L.caption.h - Math.max(46, 46 * L.u)) / 2}px`, height: `${Math.max(46, 46 * L.u)}px`, fontSize: `${Math.min(fs, 34 * L.u + 4)}px`, transform: 'translateX(-50%)' });
       else Object.assign(rib.style, { left: `${(gapL + gapR) / 2}px`, top: `${12 * L.u}px`, height: `${Math.max(56, 60 * L.u)}px`, fontSize: `${fs}px`, transform: 'translateX(-50%)' });
     };
     requestAnimationFrame(fit);
@@ -276,18 +276,8 @@ export function mountPlay(ctx, { id, resume = false, fresh = false }) {
   return {
     el, relayout,
     destroy() { destroyed = true; clearTimeout(postTimer); hand.destroy(); clearTimeout(idleTimer); clearTimeout(poseTimer); kind?.destroy?.(); },
-    /** Stella's line sits just under the letter (never over the board) and above the figures or the tray. */
-    bubbleAt() {
-      const L = ctx.layout;
-      const st = ctx.stage.getBoundingClientRect();
-      const pr = panel.getBoundingClientRect();
-      let top = pr.bottom - st.top + 8;
-      // not enough room under an open letter: fold it to its stamp and use the space it frees
-      const room = (L.portrait ? L.tray.y - 6 : Math.min(L.stella.ground - L.stella.h, L.audrey.ground - L.audrey.h) - 6);
-      if (top + 96 > room && !panel.classList.contains('folded')) { fold(true); top = panel.getBoundingClientRect().bottom - st.top + 8; }
-      if (L.portrait) return { x: L.letter.x, y: top, w: L.letter.w, maxBottom: L.tray.y - 6, minTop: L.letter.y };
-      return { x: L.letter.x, y: top, w: L.letter.w, maxBottom: Math.min(L.stella.ground - L.stella.h, L.audrey.ground - L.audrey.h) - 6, minTop: L.letter.y };
-    },
+    /** Stella's line has its own strip: beside the title in the header (landscape) or above the board, never over it. */
+    bubbleAt() { return ctx.captionSpot(); },
     atlasReady: () => kind?.atlasReady?.(),
     test: {
       state: () => ({ puzzleId: puzzle.id, kind: puzzle.kind, phase, canFly: phase === 'solved' && puzzle.chapter !== 1, canPost: phase === 'solved' && puzzle.chapter === 1, ...(kind?.testState?.() || {}) }),

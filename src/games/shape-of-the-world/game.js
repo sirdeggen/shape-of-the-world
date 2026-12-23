@@ -84,8 +84,10 @@ export function mount(root, { audio, onHome } = {}) {
       bubble.style.top = `${where.y}px`;
       bubble.style.width = `${where.w}px`;
       bubble.style.maxWidth = `${layout.W - 16}px`;
-      // a line never hangs below its limit: it slides up instead (a view gives maxBottom for the band it may use)
-      if (where.maxBottom) bubble.style.top = `${Math.max(where.minTop ?? 4, Math.min(where.y, where.maxBottom - bubble.offsetHeight))}px`;
+      bubble.classList.toggle('cap', Boolean(where.cap));
+      // a line in the caption band is centred in it; any other line slides up rather than hang below its limit
+      if (where.cap) bubble.style.top = `${where.y + Math.max(0, (where.h - bubble.offsetHeight) / 2)}px`;
+      else if (where.maxBottom) bubble.style.top = `${Math.max(where.minTop ?? 4, Math.min(where.y, where.maxBottom - bubble.offsetHeight))}px`;
       bubble.classList.remove('in');
       void bubble.offsetWidth;
       bubble.classList.add('in');
@@ -94,8 +96,8 @@ export function mount(root, { audio, onHome } = {}) {
     hush() { clearTimeout(bubbleTimer); bubble.hidden = true; },
     /** The band where a line may sit when the view names none: the strip under the top row, clear of the buttons. */
     captionSpot() {
-      const hdr = layout.hdr.h || 84;
-      return { x: layout.W * 0.2, y: hdr + 6, w: layout.W * 0.6, maxBottom: layout.H * 0.4 };
+      const c = layout.caption;
+      return { x: c.x, y: c.y, w: c.w, h: c.h, cap: true };
     },
     /** Repeat the last line (the Hear ticket). */
     hear() { if (lastLine) speech.speak(lastLine); },
