@@ -441,3 +441,19 @@
 .tray .rail:has(.cards) .flagtray { transform: scale(0.85); transform-origin: right center; }
 [data-orient='portrait'] .l-body .cards { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 [data-orient='portrait'] .l-body .cardtag { min-height: 0; }
+
+/* a phone: figures stand inside the ends of the tray; the tray keeps room for them */
+.narrow .tray .rail { padding: 0 64px; }
+.narrow .tray.has-undo .rail { width: calc(100% - 20px); padding-right: 100px; }
+.narrow .title-top { left: calc(max(72px, var(--u) * 76) + 20px); }
+.narrow .title-top .ticket .word { font-size: 24px; }
+.narrow .title-top .stub { width: 52px; }
+.narrow .title-sound .ticket { width: 64px; min-width: 64px; }
+.narrow .title-sound .word { display: none; }
+.narrow .title-sound .stub { border-right: 0; margin: 0; width: 100%; }
+.narrow .title-sound .face { padding-right: 0; }
+.narrow .resume { font-size: 16px; }
+.narrow .tray .undo { right: 76px; }
+.narrow .tray .rail .badge.sticker { width: 58px; margin-bottom: 12px; }
+.narrow .tray .rail .badge .bn { font-size: 13px; }
+.narrow .tray .rail { gap: 6px; }

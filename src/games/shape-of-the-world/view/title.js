@@ -73,7 +73,7 @@ export function mountTitle(ctx) {
     Object.assign(b.style, { left: `${bx - bw / 2}px`, top: `${by - bh / 2}px`, width: `${bw}px`, height: `${bh}px` });
     b.style.setProperty('--bh', `${bh}px`);
     const t = q('.title-tickets');
-    if (L.portrait) Object.assign(t.style, { left: '0', right: '0', bottom: `${Math.max(14, L.H * 0.025)}px`, top: 'auto' });
+    if (L.portrait) Object.assign(t.style, { left: `${L.narrow ? L.W * 0.3 : 0}px`, right: '8px', bottom: `${Math.max(14, L.H * 0.025)}px`, top: 'auto' });
     else Object.assign(t.style, { left: `${bx + bw / 2 + 24}px`, right: '16px', top: `${a.pier - Math.max(70, 70 * L.u)}px`, bottom: 'auto' });
   };
   relayout(layout);

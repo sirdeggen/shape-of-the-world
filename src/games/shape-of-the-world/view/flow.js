@@ -55,27 +55,51 @@ export function mountIntro(ctx) {
   return { el, relayout: place, test: { state: () => ({ phase: 'intro', step: i }), rects: () => ({ next: ctx.rect(q('[data-id=next]')), skip: ctx.rect(q('[data-id=skip]')) }) } };
 }
 
+/** The veranda's furniture, shared by the veranda and the resting scenes: desk, trunk, globe, press and the poster wall. */
+function verandaDecor(ctx, el, go) {
+  const d = ctx.store.data;
+  const poster = d.posters.slice(-6).reverse();
+  const frames = Array.from({ length: 6 }, (_, i) => `<div class="pframe">${poster[i] ? posterThumb(poster[i]) : '<i class="blank"></i>'}</div>`).join('');
+  el.insertAdjacentHTML('afterbegin', `
+    <div class="wall-posters">${frames}</div>
+    <button type="button" class="thing desk" data-id="letters" aria-label="Letters"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M10 70 H190 V86 H10 Z" fill="#8B5A2B"/><path d="M22 86 V144 M178 86 V144" stroke="#14264A" stroke-width="10"/><g transform="rotate(-6 80 56)"><rect x="40" y="22" width="80" height="50" fill="#FFF8E6" stroke="#14264A" stroke-width="3"/><path d="M40 22 L80 52 L120 22" fill="none" stroke="#14264A" stroke-width="3"/><circle cx="80" cy="52" r="7" fill="#E5472B"/></g><g transform="rotate(7 130 58)"><rect x="96" y="30" width="76" height="44" fill="#FFF8E6" stroke="#14264A" stroke-width="3"/><path d="M96 30 L134 58 L172 30" fill="none" stroke="#14264A" stroke-width="3"/></g></svg><span class="cap">Letters</span></button>
+    <button type="button" class="thing trunk" data-id="trunk" aria-label="Trunk"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M14 40 Q14 14 100 14 Q186 14 186 40 V132 H14 Z" fill="#8B5A2B"/><path d="M14 52 H186" stroke="#14264A" stroke-width="5"/><rect x="86" y="46" width="28" height="24" fill="#F4B731" stroke="#14264A" stroke-width="3"/><rect x="26" y="70" width="40" height="30" rx="4" fill="#FFF8E6" transform="rotate(-6 46 85)"/><circle cx="140" cy="88" r="18" fill="#1D8F94"/><path d="M14 132 H186" stroke="#14264A" stroke-width="8"/></svg><span class="cap">Trunk</span></button>
+    <button type="button" class="thing globe" data-id="globe" aria-label="Globe"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 190 V150 M60 190 H140" stroke="#C98F2D" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="90" r="64" fill="#274BA0" stroke="#14264A" stroke-width="4"/><path d="M62 70 Q80 48 100 60 Q108 80 92 100 Q84 120 70 110 Q54 90 62 70 Z M110 84 Q130 70 142 88 Q140 110 120 118 Q104 106 110 84 Z" fill="#F4B731"/><path d="M36 90 H164 M100 26 V154" stroke="#F6EACB" stroke-width="2" opacity="0.5"/></svg><span class="cap">Globe</span></button>
+    <button type="button" class="thing press" data-id="press" aria-label="Press"><svg viewBox="0 0 200 150" aria-hidden="true"><rect x="30" y="50" width="140" height="22" fill="#14264A"/><rect x="40" y="72" width="120" height="58" fill="#1D8F94"/><path d="M60 24 H140 V50 H60 Z" fill="#E5472B"/><circle cx="100" cy="37" r="9" fill="#F4B731"/><rect x="48" y="94" width="104" height="30" fill="#FFF8E6"/><path d="M58 104 H130 M58 114 H112" stroke="#14264A" stroke-width="3"/></svg><span class="cap">Press</span></button>`);
+  const q = (s) => el.querySelector(s);
+  ctx.bind(q('[data-id=letters]'), () => ctx.go('mailbag'));
+  ctx.bind(q('[data-id=trunk]'), () => ctx.go('trunk', go));
+  ctx.bind(q('[data-id=globe]'), () => ctx.go('globeroom'));
+  ctx.bind(q('[data-id=press]'), () => ctx.go('press'));
+  return (L, spots) => {
+    const cell = (sel, cx, cy, w, h) => { const e = q(sel); Object.assign(e.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` }); };
+    const big = Math.max(120, 140 * L.u);
+    if (!L.portrait) {
+      cell('.desk', L.W * 0.7, L.H * 0.74, big * 1.5, big * 1.2);
+      cell('.trunk', L.W * 0.14, L.H * 0.74, big * 1.5, big * 1.15);
+      cell('.globe', L.W * 0.5, L.H * 0.57, big * 1.7, big * 1.7);
+      cell('.press', L.W * 0.9, L.H * 0.74, big * 1.2, big * 1.1);
+    } else {
+      cell('.desk', L.W * 0.5, L.H * 0.86, big * 1.4, big * 1.1);
+      cell('.trunk', L.W * 0.18, L.H * 0.84, big * 1.35, big * 1.05);
+      cell('.globe', L.W * 0.5, L.H * 0.64, big * 1.8, big * 1.8);
+      cell('.press', L.W * 0.84, L.H * 0.84, big * 1.15, big * 1.05);
+    }
+    const wp = q('.wall-posters');
+    const [px, py, pw, ph] = L.portrait ? [L.W * 0.06, L.H * 0.4, L.W * 0.88, L.H * 0.13] : [L.W * 0.04, L.H * 0.52, L.W * 0.92, L.H * 0.14];
+    Object.assign(wp.style, { left: `${px}px`, top: `${py}px`, width: `${pw}px`, height: `${ph}px` });
+  };
+}
+
 /** The post office veranda: the desk, the trunk, the globe and the press. */
 export function mountVeranda(ctx, { first = false } = {}) {
   const { store } = ctx;
   const d = store.data;
   const el = document.createElement('div');
   el.className = 'veranda';
-  const poster = d.posters.slice(-6).reverse();
-  const frames = Array.from({ length: 6 }, (_, i) => `<div class="pframe">${poster[i] ? posterThumb(poster[i]) : '<i class="blank"></i>'}</div>`).join('');
-  el.innerHTML = `
-    <div class="wall-posters">${frames}</div>
-    <button type="button" class="thing desk" data-id="letters" aria-label="Letters"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M10 70 H190 V86 H10 Z" fill="#8B5A2B"/><path d="M22 86 V144 M178 86 V144" stroke="#14264A" stroke-width="10"/><g transform="rotate(-6 80 56)"><rect x="40" y="22" width="80" height="50" fill="#FFF8E6" stroke="#14264A" stroke-width="3"/><path d="M40 22 L80 52 L120 22" fill="none" stroke="#14264A" stroke-width="3"/><circle cx="80" cy="52" r="7" fill="#E5472B"/></g><g transform="rotate(7 130 58)"><rect x="96" y="30" width="76" height="44" fill="#FFF8E6" stroke="#14264A" stroke-width="3"/><path d="M96 30 L134 58 L172 30" fill="none" stroke="#14264A" stroke-width="3"/></g></svg><span class="cap">Letters</span></button>
-    <button type="button" class="thing trunk" data-id="trunk" aria-label="Trunk"><svg viewBox="0 0 200 150" aria-hidden="true"><path d="M14 40 Q14 14 100 14 Q186 14 186 40 V132 H14 Z" fill="#8B5A2B"/><path d="M14 52 H186" stroke="#14264A" stroke-width="5"/><rect x="86" y="46" width="28" height="24" fill="#F4B731" stroke="#14264A" stroke-width="3"/><rect x="26" y="70" width="40" height="30" rx="4" fill="#FFF8E6" transform="rotate(-6 46 85)"/><circle cx="140" cy="88" r="18" fill="#1D8F94"/><path d="M14 132 H186" stroke="#14264A" stroke-width="8"/></svg><span class="cap">Trunk</span></button>
-    <button type="button" class="thing globe" data-id="globe" aria-label="Globe"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 190 V150 M60 190 H140" stroke="#C98F2D" stroke-width="10" stroke-linecap="round"/><circle cx="100" cy="90" r="64" fill="#274BA0" stroke="#14264A" stroke-width="4"/><path d="M62 70 Q80 48 100 60 Q108 80 92 100 Q84 120 70 110 Q54 90 62 70 Z M110 84 Q130 70 142 88 Q140 110 120 118 Q104 106 110 84 Z" fill="#F4B731"/><path d="M36 90 H164 M100 26 V154" stroke="#F6EACB" stroke-width="2" opacity="0.5"/></svg><span class="cap">Globe</span></button>
-    <button type="button" class="thing press" data-id="press" aria-label="Press"><svg viewBox="0 0 200 150" aria-hidden="true"><rect x="30" y="50" width="140" height="22" fill="#14264A"/><rect x="40" y="72" width="120" height="58" fill="#1D8F94"/><path d="M60 24 H140 V50 H60 Z" fill="#E5472B"/><circle cx="100" cy="37" r="9" fill="#F4B731"/><rect x="48" y="94" width="104" height="30" fill="#FFF8E6"/><path d="M58 104 H130 M58 114 H112" stroke="#14264A" stroke-width="3"/></svg><span class="cap">Press</span></button>
-    <div class="fig aud"></div><div class="fig stl"></div>
-    <div class="veranda-top">${ticket({ word: 'Grown-ups', icon: 'grown', ink: 'teal', id: 'grownups' })}</div>`;
+  el.innerHTML = `<div class="fig aud"></div><div class="fig stl"></div><div class="veranda-top">${ticket({ word: 'Grown-ups', icon: 'grown', ink: 'teal', id: 'grownups' })}</div>`;
   const q = (s) => el.querySelector(s);
-  ctx.bind(q('[data-id=letters]'), () => ctx.go('mailbag'));
-  ctx.bind(q('[data-id=trunk]'), () => ctx.go('trunk'));
-  ctx.bind(q('[data-id=globe]'), () => ctx.go('globeroom'));
-  ctx.bind(q('[data-id=press]'), () => ctx.go('press'));
+  const decor = verandaDecor(ctx, el, { from: 'veranda' });
   ctx.bind(q('[data-id=grownups]'), () => ctx.go('grownups', { from: 'veranda' }));
   q('.aud').innerHTML = audrey('idle');
   q('.stl').innerHTML = stella('idle');
@@ -83,26 +107,9 @@ export function mountVeranda(ctx, { first = false } = {}) {
   ctx.veil(false);
   ctx.home(false);
   const relayout = (L) => {
-    const cell = (sel, cx, cy, w, h) => { const e = q(sel); Object.assign(e.style, { left: `${cx - w / 2}px`, top: `${cy - h / 2}px`, width: `${w}px`, height: `${h}px` }); };
-    const big = Math.max(120, 140 * L.u);
-    if (!L.portrait) {
-      cell('.desk', L.W * 0.7, L.H * 0.78, big * 1.5, big * 1.2);
-      cell('.trunk', L.W * 0.14, L.H * 0.78, big * 1.5, big * 1.15);
-      cell('.globe', L.W * 0.5, L.H * 0.6, big * 1.7, big * 1.7);
-      cell('.press', L.W * 0.9, L.H * 0.78, big * 1.2, big * 1.1);
-      stand(q('.aud'), L.W * 0.33, L.H * 0.97, L.H * 0.3, 320 / 480);
-      stand(q('.stl'), L.W * 0.62, L.H * 0.9, L.H * 0.26, 460 / 520);
-    } else {
-      cell('.desk', L.W * 0.5, L.H * 0.88, big * 1.4, big * 1.1);
-      cell('.trunk', L.W * 0.18, L.H * 0.85, big * 1.35, big * 1.05);
-      cell('.globe', L.W * 0.5, L.H * 0.64, big * 1.8, big * 1.8);
-      cell('.press', L.W * 0.84, L.H * 0.85, big * 1.15, big * 1.05);
-      stand(q('.aud'), L.W * 0.28, L.H * 0.78, L.H * 0.22, 320 / 480);
-      stand(q('.stl'), L.W * 0.76, L.H * 0.72, L.H * 0.2, 460 / 520);
-    }
-    const wp = q('.wall-posters');
-    const [px, py, pw, ph] = L.portrait ? [L.W * 0.06, L.H * 0.4, L.W * 0.88, L.H * 0.13] : [L.W * 0.04, L.H * 0.52, L.W * 0.92, L.H * 0.14];
-    Object.assign(wp.style, { left: `${px}px`, top: `${py}px`, width: `${pw}px`, height: `${ph}px` });
+    decor(L);
+    if (!L.portrait) { stand(q('.aud'), L.W * 0.33, L.H * 0.97, L.H * 0.3, 320 / 480); stand(q('.stl'), L.W * 0.7, L.H * 0.665, L.H * 0.25, 460 / 520, 0.985); }
+    else { stand(q('.aud'), L.W * 0.28, L.H * 0.78, L.H * 0.22, 320 / 480); stand(q('.stl'), L.W * 0.5, L.H * 0.815, L.H * 0.2, 460 / 520, 0.985); }
   };
   relayout(ctx.layout);
   if (first && !d.stickers.includes('STELLA')) {
@@ -194,6 +201,7 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   el.innerHTML = `<div class="fig stl"></div><div class="fig aud"></div>
     <div class="rest-tickets">${ticket({ word: 'Stay and look', icon: 'eye', id: 'stay' })}${ticket({ word: 'Next chapter', icon: 'next', id: 'next' })}${ticket({ word: 'Free play', icon: 'press', id: 'free' })}</div>`;
   const q = (s) => el.querySelector(s);
+  const decor = verandaDecor(ctx, el, { from: 'rest', chapter });
   q('.stl').innerHTML = stella('idle');
   q('.aud').innerHTML = audrey('idle');
   ctx.scene('veranda', { hour: chapter });
@@ -208,8 +216,9 @@ export function mountRest(ctx, { chapter = 1, ending = false }) {
   ctx.bind(q('[data-id=next]'), () => ctx.go(chapter >= 6 ? 'mailbag' : 'chapter', { chapter: Math.min(6, chapter + 1) }));
   ctx.bind(q('[data-id=free]'), () => ctx.go('press'));
   const relayout = (L) => {
-    stand(q('.aud'), L.W * 0.3, L.H * 0.97, L.H * (L.portrait ? 0.24 : 0.32), 320 / 480);
-    stand(q('.stl'), L.W * 0.62, L.H * 0.9, L.H * (L.portrait ? 0.24 : 0.3), 460 / 520);
+    decor(L);
+    stand(q('.aud'), L.W * 0.3, L.H * (L.portrait ? 0.8 : 0.9), L.H * (L.portrait ? 0.22 : 0.28), 320 / 480);
+    stand(q('.stl'), L.portrait ? L.W * 0.5 : L.W * 0.7, L.portrait ? L.H * 0.815 : L.H * 0.665, L.H * (L.portrait ? 0.2 : 0.25), 460 / 520, 0.985);
   };
   relayout(ctx.layout);
   const lines = ending ? ENDING.map((e) => e.line) : [CHAPTER_REST[chapter]];

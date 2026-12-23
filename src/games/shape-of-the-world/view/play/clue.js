@@ -381,7 +381,7 @@ export function createClue(ctx, play, saved) {
       };
     },
     undoDisabled() { if (assign) { const last = [...letters].reverse().find((l) => state.flags[l.id]); if (last) { svg.querySelector(`.flag[data-place="${state.flags[last.id]}"]`)?.remove(); delete state.flags[last.id]; sel = last.id; renderChips(); renderCards(null); play.changed(); } } else { svg?.querySelector('.flags').replaceChildren(); delete state.flags.main; renderCards(null); play.changed(); } },
-    firstDoor: () => ({ place: solvedDoor || state.flags.main || p.expect?.[0] }),
+    firstDoor: () => (assign ? { place: p.expectAssign[letters[0].id], kid: letters[0].to, short: true } : { place: solvedDoor || state.flags.main || p.expect?.[0] }),
     onPost() {},
     testState: () => ({ placed: { ...state.flags }, seated: Object.values(state.flags), door: null }),
     testRects: () => ({ cards: [...cardsEl.querySelectorAll('.cardtag')].map((e) => ctx.rect(e)), keep: ctx.rect(play.boardEl.querySelector('[data-id=keep]')), peek: ctx.rect(play.boardEl.querySelector('[data-id=peek]')) }),

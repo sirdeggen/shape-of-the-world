@@ -38,7 +38,22 @@ export function computeLayout(W, H) {
     const bandH = Math.min(250, Hd * 0.24);
     const ground = Hd - 14;
     const panelH = Math.max(150, ground - bandH - panelY - 10);
-    d = {
+    if (narrow) {
+      // a phone: the tray runs the full width; the two figures stand small at its ends
+      const trayH = 150 / u;
+      const g2 = Hd - 6 / u;
+      const bY = hdrH + 8;
+      const bH = Math.max(300 / u, Hd * 0.34);
+      const pY = bY + bH + 8 / u;
+      d = {
+        board: { x: 6 / u, y: bY, w: Wd - 12 / u, h: bH },
+        letter: { x: 6 / u, y: pY, w: Wd - 12 / u, h: Math.max(120 / u, g2 - trayH - 8 / u - pY) },
+        tray: { x: 6 / u, y: g2 - trayH, w: Wd - 12 / u, h: trayH },
+        audrey: { cx: 40 / u, h: 118 / u, ground: g2 },
+        stella: { cx: Wd - 40 / u, h: 122 / u, ground: g2 },
+        ledge: { x: 0, y: g2, w: Wd, h: Hd - g2 },
+      };
+    } else d = {
       board: { x: 24, y: boardY, w: boardW, h: boardH },
       letter: { x: 24, y: panelY, w: boardW, h: panelH },
       tray: { x: 24 + Math.min(130, Wd * 0.17), y: ground - bandH + 4, w: boardW - Math.min(130, Wd * 0.17) * 2, h: bandH - 4 },
